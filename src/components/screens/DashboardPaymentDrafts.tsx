@@ -4,11 +4,7 @@ import { draftSummary } from '../../services/transactionDraftSummary';
 import { formatCurrency } from '../../services/numberFormat';
 import { UiButton } from '../ui/Controls';
 import { SavedDraftCard } from '../ui/SavedDraftCard';
-import {
-  TaxPayAssessmentYearFilter,
-  TaxPayTableState,
-  TaxPayUnifiedTableSection,
-} from '../ui/TaxPayDataTable';
+import { TaxPayTableState } from '../ui/TaxPayDataTable';
 import { useAccountIdentity } from '../../services/accountIdentity';
 import { useTaxState } from '../../services/taxState';
 import { CATEGORY_LABELS } from '../../data/paymentHeads';
@@ -22,12 +18,6 @@ import {
 } from '../../services/accountPaymentFormDrafts';
 import { assertResumablePaymentDraft } from './PaymentDraftEntryGate';
 import { formatUiDateTime } from '../../utils/timeFormat';
-import {
-  collectAssessmentYearOptions,
-  countActiveTableFilters,
-  downloadTableCsv,
-  normalizeAssessmentYearValue,
-} from '../../utils/unifiedTableHelpers';
 
 type Catalog = {
   ownerKey: string;
@@ -37,7 +27,7 @@ type Catalog = {
 };
 
 /** Reuse the original account-owned SQL drafts and the existing payment modal.
- * Renders compact SavedDraftCard items inside the unified search/filter/download register.
+ * Renders compact SavedDraftCard items inside Follow-ups without search or filter controls.
  */
 export const DashboardPaymentDrafts: React.FC<{
   language: 'en' | 'bn';
@@ -71,12 +61,7 @@ export const DashboardPaymentDrafts: React.FC<{
   const [pendingDelete, setPendingDelete] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [searchQuery, setSearchQuery] = useState('');
-  const [yearFilter, setYearFilter] = useState('all');
-  const [filtersOpen, setFiltersOpen] = useState(false);
   const copy = SAVED_DRAFTS_COPY[language];
-  const bn = language === 'bn';
-  const tr = (en: string, bengali: string) => (bn ? bengali : en);
 
   useEffect(() => {
     let active = true;
@@ -118,9 +103,6 @@ export const DashboardPaymentDrafts: React.FC<{
           summary.heads.length > 0
             ? summary.heads.join(' · ')
             : (CATEGORY_LABELS[draft.service]?.[language] ?? draft.service);
-        const normalizedYears = summary.years
-          .map((year) => normalizeAssessmentYearValue(year))
-          .filter(Boolean);
         const ayLabel = summary.years.length > 0 ? summary.years.join(', ') : undefined;
         const dateText = formatUiDateTime(draft.updated_at, language, { fallback: '—' });
         const amountText =
@@ -131,9 +113,7 @@ export const DashboardPaymentDrafts: React.FC<{
         const recipientLabel = namedRecipient ? `${copy.forPrefix}: ${namedRecipient.name}` : null;
         return {
           draft,
-          summary,
           cardTitle,
-          normalizedYears,
           ayLabel,
           dateText,
           amountText,
@@ -143,62 +123,12 @@ export const DashboardPaymentDrafts: React.FC<{
     [catalog.rows, language, copy.forPrefix],
   );
 
-  const availableYears = useMemo(
-    () =>
-      collectAssessmentYearOptions(
-        summarizedRows.flatMap((item) => item.normalizedYears),
-      ),
-    [summarizedRows],
-  );
-
-  const filteredRows = useMemo(() => {
-    const query = searchQuery.trim().toLowerCase();
-    return summarizedRows.filter((item) => {
-      if (yearFilter !== 'all' && !item.normalizedYears.includes(yearFilter)) {
-        return false;
-      }
-      if (!query) return true;
-      const haystack = [
-        item.cardTitle,
-        item.ayLabel ?? '',
-        item.recipientLabel ?? '',
-        item.amountText ?? '',
-        item.dateText,
-      ]
-        .join(' ')
-        .toLowerCase();
-      return haystack.includes(query);
-    });
-  }, [summarizedRows, searchQuery, yearFilter]);
-
-  const activeFilterCount = countActiveTableFilters([yearFilter]);
-
-  const exportDraftsCsv = () => {
-    if (!filteredRows.length) return;
-    downloadTableCsv(
-      `Sohojkor_saved_drafts_${yearFilter}.csv`,
-      [
-        tr('Draft', 'খসড়া'),
-        tr('Assessment year', 'করবর্ষ'),
-        tr('Recipient', 'প্রাপক'),
-        tr('Amount', 'পরিমাণ'),
-        tr('Updated', 'হালনাগাদ'),
-      ],
-      filteredRows.map((item) => [
-        item.cardTitle,
-        item.ayLabel ?? '',
-        item.recipientLabel ?? '',
-        item.amountText ?? '',
-        item.dateText,
-      ]),
-    );
-  };
-
-  const sectionHeader = (countText?: string) => (
+  const sectionHeader = (refreshButton?: React.ReactNode) => (
     <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
       <h3 id="dashboard-payment-drafts-title" className="text-base font-semibold text-taxpay-text">
-        {copy.title}{countText ? <span className="ml-1.5 font-normal text-taxpay-muted">{countText}</span> : null}
+        {copy.title}
       </h3>
+      {refreshButton}
     </div>
   );
 
@@ -272,125 +202,81 @@ export const DashboardPaymentDrafts: React.FC<{
   const loading = !catalogOwnerMatches || catalog.status === 'loading';
 
   return (
-    <div
+    <section
       id="dashboard-payment-drafts"
       tabIndex={-1}
       data-testid="dashboard-payment-drafts"
+      aria-labelledby="dashboard-payment-drafts-title"
+      aria-busy={loading ? 'true' : undefined}
       className="rounded-2xl border border-taxpay-border bg-white p-4 sm:p-5"
     >
-      <TaxPayUnifiedTableSection
-        id="dashboard-payment-drafts-title"
-        language={language}
-        title={copy.title}
-        ariaLabel={copy.title}
-        count={loading ? 0 : filteredRows.length}
-        total={loading ? undefined : catalog.rows.length}
-        countLabel={tr('drafts', 'খসড়া')}
-        searchValue={searchQuery}
-        onSearchChange={setSearchQuery}
-        searchPlaceholder={tr('Search saved drafts…', 'সংরক্ষিত খসড়া খুঁজুন…')}
-        searchLabel={tr('Search saved drafts', 'সংরক্ষিত খসড়া খুঁজুন')}
-        filterLabel={tr('Filters', 'ফিল্টার')}
-        filtersOpen={filtersOpen}
-        onToggleFilters={() => setFiltersOpen((open) => !open)}
-        activeFilterCount={activeFilterCount}
-        filters={
-          <TaxPayAssessmentYearFilter
-            id="dashboard-drafts-ay-filter"
-            language={language}
-            value={yearFilter}
-            options={availableYears}
-            onChange={setYearFilter}
-          />
-        }
-        onDownload={exportDraftsCsv}
-        downloadLabel={tr('Download CSV', 'CSV ডাউনলোড')}
-        downloadDisabled={loading || filteredRows.length === 0}
-        toolbarActions={
-          !loading ? (
-            <UiButton
-              type="button"
-              variant="quiet"
-              onClick={retry}
-              disabled={Boolean(busyId)}
-              className="px-2.5 py-1.5 text-sm font-semibold"
-            >
-              <RefreshCw size={15} aria-hidden="true" />
-              <span>{copy.refresh}</span>
-            </UiButton>
-          ) : undefined
-        }
-        clearFiltersLabel={tr('Clear all', 'সব ফিল্টার মুছুন')}
-        onClearFilters={() => {
-          setSearchQuery('');
-          setYearFilter('all');
-        }}
-        activeFilters={[
-          ...(searchQuery.trim()
-            ? [{ key: 'search', label: tr('Search: ', 'অনুসন্ধান: ') + searchQuery.trim(), onRemove: () => setSearchQuery('') }]
-            : []),
-          ...(yearFilter !== 'all'
-            ? [{ key: 'year', label: tr('Assessment year: ', 'করবর্ষ: ') + yearFilter, onRemove: () => setYearFilter('all') }]
-            : []),
-        ]}
-      >
-        {loading ? (
-          <TaxPayTableState>{copy.loading}</TaxPayTableState>
-        ) : catalog.status === 'error' ? (
-          <TaxPayTableState tone="error" title={copy.loadError} />
-        ) : catalog.rows.length === 0 ? (
-          <div
-            className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-dashed border-taxpay-border bg-white p-4"
-            data-testid="dashboard-drafts-empty"
+      {sectionHeader(
+        !loading ? (
+          <UiButton
+            type="button"
+            variant="quiet"
+            onClick={retry}
+            disabled={Boolean(busyId)}
+            className="!min-h-0 px-2.5 py-1.5 text-sm font-semibold"
           >
-            <p className="text-sm text-taxpay-muted">{copy.emptyDescription}</p>
-            {onStartPayment ? (
-              <UiButton type="button" variant="outline" onClick={onStartPayment} className="text-sm">
-                {copy.startPayment} <ArrowRight size={15} className="ml-1 inline" aria-hidden="true" />
-              </UiButton>
-            ) : null}
-          </div>
-        ) : filteredRows.length === 0 ? (
-          <TaxPayTableState>
-            {tr('No saved drafts match the selected filters.', 'নির্বাচিত ফিল্টারে কোনো সংরক্ষিত খসড়া পাওয়া যায়নি।')}
-          </TaxPayTableState>
-        ) : (
-          <div data-testid="dashboard-draft-cards" className="grid gap-3">
-            {filteredRows.map((item) => (
-              <SavedDraftCard
-                key={item.draft.id}
-                draftId={item.draft.id}
-                title={item.cardTitle}
-                assessmentYear={item.ayLabel}
-                savedDateLabel={item.dateText}
-                savedDateIso={item.draft.updated_at}
-                amountLabel={item.amountText}
-                recipientLabel={item.recipientLabel}
-                busy={Boolean(busyId)}
-                opening={busyId === item.draft.id}
-                confirmingDelete={pendingDelete === item.draft.id}
-                labels={{
-                  continueWork: copy.continueWork,
-                  opening: copy.opening,
-                  delete: copy.delete,
-                  confirmDelete: copy.confirmDelete,
-                  cancel: copy.cancel,
-                }}
-                onContinue={() => void resume(item.draft)}
-                onRequestDelete={() => void remove(item.draft)}
-                onConfirmDelete={() => void remove(item.draft)}
-                onCancelDelete={() => setPendingDelete(null)}
-              />
-            ))}
-          </div>
-        )}
+            <RefreshCw size={15} aria-hidden="true" />
+            <span>{copy.refresh}</span>
+          </UiButton>
+        ) : undefined,
+      )}
 
-        {error ? (
-          <p role="alert" className="mt-3 text-sm text-taxpay-error">
-            {error}
-          </p>
-        ) : null}
-      </TaxPayUnifiedTableSection>
-    </div>
+      {loading ? (
+        <TaxPayTableState>{copy.loading}</TaxPayTableState>
+      ) : catalog.status === 'error' ? (
+        <TaxPayTableState tone="error" title={copy.loadError} />
+      ) : summarizedRows.length === 0 ? (
+        <div
+          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-dashed border-taxpay-border bg-white p-4"
+          data-testid="dashboard-drafts-empty"
+        >
+          <p className="text-sm text-taxpay-muted">{copy.emptyDescription}</p>
+          {onStartPayment ? (
+            <UiButton type="button" variant="outline" onClick={onStartPayment} className="text-sm">
+              {copy.startPayment} <ArrowRight size={15} className="ml-1 inline" aria-hidden="true" />
+            </UiButton>
+          ) : null}
+        </div>
+      ) : (
+        <div data-testid="dashboard-draft-cards" className="grid gap-3">
+          {summarizedRows.map((item) => (
+            <SavedDraftCard
+              key={item.draft.id}
+              draftId={item.draft.id}
+              title={item.cardTitle}
+              assessmentYear={item.ayLabel}
+              savedDateLabel={item.dateText}
+              savedDateIso={item.draft.updated_at}
+              amountLabel={item.amountText}
+              recipientLabel={item.recipientLabel}
+              busy={Boolean(busyId)}
+              opening={busyId === item.draft.id}
+              confirmingDelete={pendingDelete === item.draft.id}
+              labels={{
+                continueWork: copy.continueWork,
+                opening: copy.opening,
+                delete: copy.delete,
+                confirmDelete: copy.confirmDelete,
+                cancel: copy.cancel,
+              }}
+              onContinue={() => void resume(item.draft)}
+              onRequestDelete={() => void remove(item.draft)}
+              onConfirmDelete={() => void remove(item.draft)}
+              onCancelDelete={() => setPendingDelete(null)}
+            />
+          ))}
+        </div>
+      )}
+
+      {error ? (
+        <p role="alert" className="mt-3 text-sm text-taxpay-error">
+          {error}
+        </p>
+      ) : null}
+    </section>
   );
 };
