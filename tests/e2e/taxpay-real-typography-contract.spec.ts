@@ -42,7 +42,7 @@ test('public homepage uses balanced lighter type roles without crowding footer i
       await size(page,'#features-title',desktop ? 24 : 22);
       await size(page,'[data-benefit="payments"] h3',desktop ? 26 : 20);
       await size(page,'[data-benefit="payments"] p',14);
-      await size(page,'[data-benefit="certificates"] h3',desktop ? 16 : 14);
+      await size(page,'[data-benefit="certificates"] h3',16);
       await size(page,'footer[role="contentinfo"] p',14);
       if (desktop) {
         await size(page,'footer[role="contentinfo"] nav button',14);

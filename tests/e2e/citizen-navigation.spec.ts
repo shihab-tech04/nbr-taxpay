@@ -46,8 +46,8 @@ test('logged-out and signed-in mobile headers share the approved white shell wit
  await expect(publicHeader.getByRole('button',{name:'Notifications'})).toHaveCount(0);
  const guestDock=page.getByTestId('public-unified-bottom-nav');
  await expect(guestDock).toBeVisible();
- await expect(guestDock.locator('button')).toHaveCount(5);
- await expect(guestDock.getByRole('button',{name:'Help',exact:true})).toBeVisible();
+ await expect(guestDock.locator('button')).toHaveCount(4);
+ await expect(guestDock.getByRole('button',{name:'Pay tax',exact:true})).toBeVisible();
  const guestColor=await publicHeader.evaluate(el=>getComputedStyle(el).backgroundColor);
  const guestLogoBackground=await publicHeader.getByTestId('home2-sohojkor-logo').evaluate(el=>getComputedStyle(el).backgroundColor);
  await page.goto('/?action=taxpayer_home');
@@ -68,22 +68,17 @@ test('logged-out and signed-in mobile headers share the approved white shell wit
  await expect(accountMenu.getByRole('button',{name:'Overview',exact:true})).toBeVisible();
 });
 
-test('public mobile navigation keeps shared Help and EN/BN without account-only items',async({page})=>{
+test('public mobile navigation keeps floating pill tabs and EN/BN without account-only items',async({page})=>{
  await page.setViewportSize({width:375,height:812});
  await page.goto('/?action=user_guide');
  const dock=page.getByTestId('public-unified-bottom-nav');
  await expect(dock).toBeVisible();
- await expect(dock.getByRole('button',{name:'Help',exact:true})).toBeVisible();
+ await expect(dock.getByRole('button',{name:'Pay tax',exact:true})).toBeVisible();
  await expect(page.getByTestId('unified-top-nav').getByRole('button',{name:'Log in',exact:true})).toBeVisible();
  await expect(dock.getByRole('button',{name:'Beneficiaries'})).toHaveCount(0);
  await expect(page.getByRole('combobox',{name:'Demo role'})).toHaveCount(0);
- await dock.getByRole('button',{name:'Help',exact:true}).click();
- await page.getByTestId('home2-chat-action').click();
- await expect(page.locator('#public-help-panel')).toBeVisible();
- await page.keyboard.press('Escape');
- await expect(page.locator('#public-help-panel')).toHaveCount(0);
  await setWorkspaceLanguage(page,'bn');
- await expect(dock.getByRole('button',{name:'সহায়তা',exact:true})).toBeVisible();
+ await expect(dock.getByRole('button',{name:'কর পরিশোধ করুন',exact:true})).toBeVisible();
 });
 
 test('public information header and sections fit all requested widths',async({page},info)=>{
@@ -302,7 +297,7 @@ test('public header keeps unified layout within the approved width and routes to
 test('public mobile navigation opens guide and report in EN/BN without exposing private navigation',async({page},info)=>{
  test.skip(info.project.name!=='mobile-375','Mobile navigation at 375px');
  await page.goto('/?action=landing');
- await page.getByTestId('home2-root').getByRole('navigation',{name:'Home'}).getByRole('button',{name:'Guide'}).click();
+ await page.getByTestId('home2-root').getByTestId('public-unified-bottom-nav').getByRole('button',{name:'Guide'}).click();
  await expect(page.getByRole('heading',{name:'Sohojkor user guide'})).toBeVisible();
  const dock=page.getByTestId('public-unified-bottom-nav');
  await expect(dock).toBeVisible();

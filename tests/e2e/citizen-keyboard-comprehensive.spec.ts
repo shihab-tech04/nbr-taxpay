@@ -20,8 +20,8 @@ test('Public skip link and FAQ disclosure work with keyboard alone', async ({ pa
   await expect(faq).not.toHaveAttribute('open');
 });
 
-test('Home 2 mobile Help menu supports keyboard entry and restores focus after Escape', async ({ page }) => {
-  await page.setViewportSize({ width: 375, height: 812 });
+test('Home 2 Help menu and mobile floating dock support keyboard entry and Escape focus return', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto('/?action=landing');
   const trigger = page.getByTestId('home2-help-trigger');
   await trigger.focus();
@@ -38,6 +38,15 @@ test('Home 2 mobile Help menu supports keyboard entry and restores focus after E
   await page.keyboard.press('Escape');
   await expect(trigger).toHaveAttribute('aria-expanded', 'false');
   await expect(trigger).toBeFocused();
+
+  await page.setViewportSize({ width: 375, height: 812 });
+  const dock = page.getByTestId('public-unified-bottom-nav');
+  await expect(dock).toBeVisible();
+  const guideTab = dock.getByRole('button', { name: 'Guide', exact: true });
+  await guideTab.focus();
+  await expect(guideTab).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/action=user_guide/);
 });
 
 test('Travel Tax dialog keeps keyboard entry, close, and trigger focus return while receipt lookup is full page', async ({ page }) => {
