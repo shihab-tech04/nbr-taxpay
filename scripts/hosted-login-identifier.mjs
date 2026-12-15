@@ -12,7 +12,7 @@ export async function hostedLoginIdentifier(dialog, language = 'en') {
 }
 
 export async function fillHostedLoginIdentifier(dialog, userId) {
-  const match = /^user(\d+)$/.exec(userId);
+  const match = /^user([1-9]|[12][0-9]|30)$/.exec(userId);
   const tin = match ? sampleTinForUserNumber(Number(match[1])) : null;
   if (!tin) throw new Error('Unknown fictional TaxPay account');
   const { field, legacy } = await hostedLoginIdentifier(dialog);

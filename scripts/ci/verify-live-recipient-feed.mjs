@@ -1,3 +1,4 @@
+import {fillHostedLoginIdentifier} from '../hosted-login-identifier.mjs';
 import {chromium,expect} from '@playwright/test';
 import {readFile} from 'node:fs/promises';
 
@@ -59,7 +60,7 @@ try{
    });
    await page.goto(url('taxpayer_login'),{waitUntil:'domcontentloaded',timeout:45000});
    const sign=page.getByRole('dialog',{name:hostedLoginTitle});
-   await sign.getByRole('textbox',{name:'User ID'}).fill(id);
+   await fillHostedLoginIdentifier(sign,id);
    await sign.getByLabel('Password',{exact:true}).fill(id);
    const noticeList=page.waitForResponse(response=>{
     try{return response.url().includes('/taxpay-guest-beneficiaries')&&
