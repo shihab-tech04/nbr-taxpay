@@ -87,7 +87,7 @@
 /* Reference desktop shell: 4 separated cards inside a sticky left rail. */
 .taxpayer-reference-rail {
   display: none;
-  width: var(--taxpay-rail-width, 224px);
+  width: var(--taxpay-rail-width, 246px);
   padding: 0;
   background: transparent;
   border: 0;
@@ -140,7 +140,7 @@
   color: var(--color-taxpay-muted);
   font-size: 16px;
   line-height: 1.4;
-  font-weight: var(--taxpay-weight-action, 600);
+  font-weight: 400;
   text-align: left;
   overflow-wrap: break-word;
 }
@@ -177,6 +177,7 @@
   background: var(--color-taxpay-background);
   color: var(--color-taxpay-text);
   font-size: 14px;
+  font-weight: 400;
 }
 .taxpayer-reference-rail-bottom p {
   padding: 12px 5px 0;
@@ -331,14 +332,14 @@
 
 /* Desktop shell geometry (B01 / D1):
  * - <= 900px: desktop rail hidden, mobile header + dock active.
- * - 901..1000px: 196px rail + 20px gutter + flexible main within 16px inset.
- * - >= 1001px: 224px rail + 32px gutter + flexible main within 1752px centered shell (16px inset).
+ * - 901..1000px: 216px rail + 20px gutter + flexible main within 16px inset.
+ * - >= 1001px: 246px rail + 32px gutter + flexible main within 1752px centered shell (16px inset).
  * - Public, guest, Officer, and transaction payment flows are excluded. */
 @media (min-width: 901px) {
   .taxpay-citizen-shell.taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) {
     --taxpay-shell-max-width: 1752px;
     --taxpay-shell-inset: 16px;
-    --taxpay-rail-width: 196px;
+    --taxpay-rail-width: 216px;
     --taxpay-shell-gutter: 20px;
     display: grid;
     grid-template-columns: var(--taxpay-rail-width) minmax(0, 1fr);
@@ -432,7 +433,7 @@
 }
 @media (min-width: 1001px) {
   .taxpay-citizen-shell.taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) {
-    --taxpay-rail-width: 224px;
+    --taxpay-rail-width: 246px;
     --taxpay-shell-gutter: 32px;
   }
 }

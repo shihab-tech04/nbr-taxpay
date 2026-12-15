@@ -403,7 +403,7 @@
   .citizen-bottom-nav__item[aria-current="page"] {
     background:var(--citizen-primary-light);
     color:var(--citizen-primary-dark);
-    font-weight: 600;
+    font-weight: 400;
   }
   .citizen-pay--expanded {
     right:calc(23px + env(safe-area-inset-right));
@@ -1596,7 +1596,7 @@
 .citizen-dialog__link[aria-current="page"] {
   background:var(--citizen-primary-light); color:var(--citizen-primary-dark);
   border-color:color-mix(in srgb, var(--citizen-primary) 24%, transparent);
-  font-weight:600; border-radius:12px;
+  font-weight:400; border-radius:12px;
 }
 .citizen-dialog__account {
   flex:0 0 auto; padding:14px 4px 4px; border-top:1px solid var(--citizen-border);

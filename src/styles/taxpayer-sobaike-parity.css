@@ -100,7 +100,7 @@
   border-radius: 12px;
   font-size: 16px;
   line-height: 24px;
-  font-weight: var(--taxpay-weight-action, 600);
+  font-weight: 400;
   color: var(--color-taxpay-muted);
 }
 .taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) .taxpayer-reference-links button:hover {
@@ -114,7 +114,7 @@
   background: var(--color-taxpay-light, #EAF2FF);
   border-color: color-mix(in srgb, var(--color-taxpay-primary, #2C5EAD) 24%, transparent);
   color: var(--color-taxpay-dark, #1E4484);
-  font-weight: 600;
+  font-weight: 400;
   box-shadow: none;
 }
 .taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) .taxpayer-reference-links button[aria-current="page"] > svg {
@@ -130,6 +130,7 @@
   border-radius: 12px;
   font-size: 14px;
   line-height: 22px;
+  font-weight: 400;
   background: var(--color-taxpay-surface);
   border-color: var(--color-taxpay-border);
   color: var(--color-taxpay-muted);
@@ -142,7 +143,7 @@
   background: var(--color-taxpay-light, #EAF2FF);
   border-color: color-mix(in srgb, var(--color-taxpay-primary, #2C5EAD) 24%, transparent);
   color: var(--color-taxpay-dark, #1E4484);
-  font-weight: 600;
+  font-weight: 400;
 }
 .taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) .taxpayer-reference-rail-bottom button[aria-current="page"] > svg {
   color: var(--color-taxpay-primary, #2C5EAD);
@@ -393,7 +394,7 @@
   background: var(--color-taxpay-light, #EAF2FF);
   border-color: color-mix(in srgb, var(--color-taxpay-primary, #2C5EAD) 24%, transparent);
   color: var(--color-taxpay-dark, #1E4484);
-  font-weight: 600;
+  font-weight: 400;
   border-radius: 12px;
 }
 .taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) .citizen-dialog__section-label {
@@ -1035,7 +1036,7 @@
   .taxpay-citizen-shell.taxpay-public-mobile-shell .citizen-bottom-nav__item[aria-current="page"] {
     background:var(--color-taxpay-surface);
     color:var(--color-taxpay-text);
-    font-weight:700;
+    font-weight:400;
   }
   .taxpay-citizen-shell.taxpay-public-mobile-shell .citizen-pay--guest-floating {
     right:calc(8px + env(safe-area-inset-right));

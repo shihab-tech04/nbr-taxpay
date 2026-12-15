@@ -205,7 +205,7 @@ test('signed-in headings and navigation retain semantic hierarchy on every viewp
           const nav=page.locator('.taxpayer-reference-links > button').nth(1);
           await expect(nav).toBeVisible();
           expect(await nav.evaluate(el=>Number(getComputedStyle(el).fontWeight)),
-            'inactive navigation action at '+width+'/'+lang).toBe(600);
+            'inactive navigation action at '+width+'/'+lang).toBe(400);
         }
 
         if(route==='taxpayer_home'){

@@ -792,7 +792,7 @@ test('Phase 1 Rev05 logged-in main content fills the centered 1752px shell with 
           overflow:document.documentElement.scrollWidth-document.documentElement.clientWidth};
       });
       expect(measure.authenticated).toBe(true);
-      const railWidth=width<=1000?196:224;
+      const railWidth=width<=1000?216:246;
       const gutter=width<=1000?20:32;
       const inset=Math.max(16,(width-1720)/2);
       expect(Math.abs(measure.railWidth-railWidth),JSON.stringify({width,lang,measure})).toBeLessThanOrEqual(2);

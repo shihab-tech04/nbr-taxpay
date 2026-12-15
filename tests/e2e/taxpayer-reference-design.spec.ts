@@ -69,7 +69,7 @@ test('reference desktop rail preserves contextual demo routes and selected state
   await expect(page.getByRole('button',{name:'Manage taxpayer authorizations'})).toHaveCount(0);
   await rail.getByRole('button',{name:'Overview',exact:true}).click();
   const main = page.locator('main');
-  expect(await main.evaluate(el => Math.round(el.getBoundingClientRect().left))).toBe(272);
+  expect(await main.evaluate(el => Math.round(el.getBoundingClientRect().left))).toBe(294);
   await page.screenshot({path:'test-results/screenshots/taxpayer-reference-desktop-1600.png',fullPage:false});
   await rail.getByRole('button',{name:'Tax ledger'}).click();
   await expect(rail.getByRole('button',{name:'Tax ledger'})).toHaveAttribute('aria-current','page');
@@ -80,14 +80,14 @@ test('reference desktop rail preserves contextual demo routes and selected state
   await expect(page.locator('.taxpay-taxpayer-reference')).toBeVisible();
 });
 
-test('approved desktop rail adapts between 901px and 1000px and locks 224px rail + 1752px shell above 1000px without duplicating Pay',async({page},info)=>{
+test('approved desktop rail adapts between 901px and 1000px and locks 246px rail + 1752px shell above 1000px without duplicating Pay',async({page},info)=>{
   test.skip(info.project.name!=='desktop-1280','One responsive desktop rail matrix');
   await page.setViewportSize({width:1600,height:900});
   await openSampleTaxpayer(page);
   const rail=page.getByRole('complementary',{name:'Taxpayer desktop navigation'});
   for (const width of [901,1000,1001,1024,1199,1200,1280,1366,1439,1440,1600,1752,1920,2048]) {
     await page.setViewportSize({width,height:900});
-    const expectedRailWidth = width <= 1000 ? 196 : 224;
+    const expectedRailWidth = width <= 1000 ? 216 : 246;
     const expectedGutter = width <= 1000 ? 20 : 32;
     const expectedLeft = width <= 1752 ? 16 : (width - 1720) / 2;
     const railBox = await rail.boundingBox();
