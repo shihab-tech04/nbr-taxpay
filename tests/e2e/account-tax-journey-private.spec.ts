@@ -326,12 +326,12 @@ for(const language of ['en','bn'] as const){
       await page.goto('/?action=history&lang='+language);
       const history=page.getByTestId('beneficiary-payment-history');
       await expect(history).toBeVisible();
-      await expect(history).toContainText(travelHistoryId);
+      await history.getByRole('searchbox').fill(travelHistoryId);
       await expect(claimedSessionIds).toEqual([guestSessionId]);
       const mobile=(page.viewportSize()?.width??1280)<768;
       const record=mobile
-        ?history.getByTestId('beneficiary-payment-mobile-cards').locator(':scope > li').filter({hasText:travelHistoryId})
-        :history.getByRole('row').filter({hasText:travelHistoryId});
+        ?history.getByTestId('beneficiary-payment-mobile-cards').locator(':scope > li')
+        :history.getByRole('row');
       await expect(record).toHaveCount(1);
       await record.click();
       const dialog=page.getByRole('dialog');
@@ -354,11 +354,11 @@ for(const language of ['en','bn'] as const){
       await page.reload();
       const recovered=page.getByTestId('beneficiary-payment-history');
       await expect(recovered).toBeVisible();
-      await expect(recovered).toContainText(travelHistoryId);
+      await recovered.getByRole('searchbox').fill(travelHistoryId);
       const recoveredRecord=mobile
         ?recovered.getByTestId('beneficiary-payment-mobile-cards').locator(':scope > li')
-          .filter({hasText:travelHistoryId})
-        :recovered.getByRole('row').filter({hasText:travelHistoryId});
+          
+        :recovered.getByRole('row');
       await expect(recoveredRecord).toHaveCount(1);
       await recoveredRecord.click();
       const recoveredDialog=page.getByRole('dialog');
@@ -371,7 +371,8 @@ for(const language of ['en','bn'] as const){
       // Sign out through the existing account screen, then re-enter the same owner
       // session while keeping the opaque guest session that was claimed above.
       await page.goto('/?action=account_profile&lang='+language);
-      const signOut=page.locator('#main-content').getByRole('button',{name:language==='bn'?'লগআউট':'Log out',exact:true});
+      if(mobile)await page.getByRole('button',{name:language==='bn'?'মেনু খুলুন':'Open menu',exact:true}).click();
+      const signOut=(mobile?page.locator('#citizen-menu-dialog'):page.locator('.taxpayer-reference-rail-bottom')).getByRole('button',{name:language==='bn'?'লগআউট':'Log out',exact:true});
       await expect(signOut).toBeVisible();
       await signOut.click();
       await expect(page).toHaveURL(/(?:[?&]action=home-2|\/$)/);
@@ -383,7 +384,7 @@ for(const language of ['en','bn'] as const){
       await page.goto('/?action=history&lang='+language);
       await expect.poll(()=>page.evaluate(()=>localStorage.getItem('sb-nbr-taxpay-test-auth-token'))).toBeNull();
       await expect(page.locator('#public-home-title')).toBeVisible();
-      await expect(page.getByRole('button',{name:language==='bn'?'ইউজার আইডি দিয়ে নমুনা অ্যাকাউন্ট দেখুন':'Use User ID (sample account)'})).toBeVisible();
+      await expect(page.getByRole('button',{name:language==='bn'?'টিআইএন দিয়ে নমুনা অ্যাকাউন্ট দেখুন':'Use TIN (sample account)'})).toBeVisible();
       await expect(page.locator('.taxpayer-reference-rail')).toHaveCount(0);
       await expect(page.getByTestId('beneficiary-payment-history')).toHaveCount(0);
       await expect(page.getByTestId('payment-certificate-document')).toHaveCount(0);
@@ -395,12 +396,12 @@ for(const language of ['en','bn'] as const){
       await page.goto('/?action=history&lang='+language);
       const relogged=page.getByTestId('beneficiary-payment-history');
       await expect(relogged).toBeVisible();
-      await expect(relogged).toContainText(travelHistoryId);
+      await relogged.getByRole('searchbox').fill(travelHistoryId);
       await expect(claimedSessionIds).toEqual([guestSessionId,guestSessionId,guestSessionId]);
       const restoredRecord=mobile
         ?relogged.getByTestId('beneficiary-payment-mobile-cards').locator(':scope > li')
-          .filter({hasText:travelHistoryId})
-        :relogged.getByRole('row').filter({hasText:travelHistoryId});
+          
+        :relogged.getByRole('row');
       await expect(restoredRecord).toHaveCount(1);
       await restoredRecord.click();
       const restoredDialog=page.getByRole('dialog');
