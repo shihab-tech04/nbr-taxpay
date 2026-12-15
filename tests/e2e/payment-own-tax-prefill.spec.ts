@@ -5,7 +5,8 @@ import { enterTaxPayService, openLegacyTaxServiceChoice } from './pay-tax-entry-
 test('already signed-in user2 pays own tax with prefilled locked account identity', async ({ page }) => {
   await page.goto('/?action=taxpayer_login');
   const login = page.getByRole('dialog', { name: 'Login to your sohojkor account' });
-  await login.getByLabel('TIN',{exact:true}).fill(testLoginTin('user2'));
+  await login.locator('#taxpayer-login-user-id').fill(testLoginTin('user2'));
+  await expect(login.locator('#taxpayer-login-user-id')).toHaveValue(testLoginTin('user2'));
   await login.getByLabel('Password', { exact: true }).fill('user2');
   await login.getByRole('button', { name: 'Login' }).click();
   await expect(login).toHaveCount(0);
@@ -51,7 +52,8 @@ test('already signed-in user2 pays own tax with prefilled locked account identit
 
 test('changing from own tax to another taxpayer shows saved beneficiary lists without manual TIN entry', async ({ page }) => {
   await page.goto('/?action=taxpayer_login');
-  await page.getByLabel('TIN',{exact:true}).fill(testLoginTin('user1'));
+  await page.locator('#taxpayer-login-user-id').fill(testLoginTin('user1'));
+  await expect(page.locator('#taxpayer-login-user-id')).toHaveValue(testLoginTin('user1'));
   await page.getByLabel('Password', { exact: true }).fill('user1');
   await page.getByTestId('taxpayer-login-submit').click();
   await page.goto('/?action=landing');
@@ -80,7 +82,8 @@ test('changing from own tax to another taxpayer shows saved beneficiary lists wi
 
 test('own Other Tax keeps the account taxpayer without saved beneficiary controls', async ({ page }) => {
   await page.goto('/?action=taxpayer_login');
-  await page.getByLabel('TIN',{exact:true}).fill(testLoginTin('user1'));
+  await page.locator('#taxpayer-login-user-id').fill(testLoginTin('user1'));
+  await expect(page.locator('#taxpayer-login-user-id')).toHaveValue(testLoginTin('user1'));
   await page.getByLabel('Password', { exact: true }).fill('user1');
   await page.getByTestId('taxpayer-login-submit').click();
   await page.goto('/?action=landing');
@@ -106,7 +109,8 @@ test('own Other Tax keeps the account taxpayer without saved beneficiary control
 
 test('standalone payment form also recognizes an existing account session', async ({ page }) => {
   await page.goto('/?action=taxpayer_login');
-  await page.getByLabel('TIN',{exact:true}).fill(testLoginTin('user3'));
+  await page.locator('#taxpayer-login-user-id').fill(testLoginTin('user3'));
+  await expect(page.locator('#taxpayer-login-user-id')).toHaveValue(testLoginTin('user3'));
   await page.getByLabel('Password', { exact: true }).fill('user3');
   await page.getByTestId('taxpayer-login-submit').click();
   await page.goto('/?action=guest');

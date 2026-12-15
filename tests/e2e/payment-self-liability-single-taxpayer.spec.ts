@@ -42,7 +42,8 @@ test('walk-in self shows NBR disclaimer only after sample TIN search', async ({ 
 test('signed-in self has no saved beneficiary or additional taxpayer controls', async ({ page }) => {
   await page.goto('/?action=taxpayer_login');
   const login = page.getByRole('dialog', { name: 'Login to your sohojkor account' });
-  await login.getByLabel('TIN',{exact:true}).fill(testLoginTin('user1'));
+  await login.locator('#taxpayer-login-user-id').fill(testLoginTin('user1'));
+  await expect(login.locator('#taxpayer-login-user-id')).toHaveValue(testLoginTin('user1'));
   await login.getByLabel('Password', { exact: true }).fill('user1');
   await login.getByRole('button', { name: 'Login' }).click();
   await page.goto('/?action=landing&lang=en');
