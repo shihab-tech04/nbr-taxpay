@@ -18,7 +18,7 @@ import {
   TaxPayTablePagination,
   TaxPayTableState,
 } from '../ui/TaxPayDataTable';
-import { ASSESSMENT_YEARS } from '../../data/mockData';
+import { ASSESSMENT_YEARS } from '../../data/taxConstants';
 import { collectAssessmentYearOptions, countActiveTableFilters, downloadTableCsv, paginateRows } from '../../utils/unifiedTableHelpers';
 import { filterOwnedLocalCorrections, resolveCorrectionSourceAttribution } from '../../utils/correctionAttribution';
 import type { ChallanReceipt, CorrectionRequest } from '../../types/tax';

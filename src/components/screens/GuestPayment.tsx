@@ -1,6 +1,4 @@
 import React, { useContext, useEffect, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
-import { ArrowLeft, ArrowRight, ChevronDown, CreditCard, FileText, ReceiptText } from 'lucide-react';
 import '../../styles/taxpay-service-choice.css';
 import '../../styles/taxpay-payment-form.css';
 import { TaxpayerTinSearchResultCard } from '../ui/TaxpayerTinLookup';
@@ -9,7 +7,6 @@ import { backendConfigured } from '../../services/supabaseClient';
 import { BLOCKED_HEAD_IDS, CATEGORY_LABELS } from '../../data/paymentHeads';
 import { V11_PAYMENT_OPTIONS } from '../../data/v11PaymentOptions';
 import type { ChallanReceipt, PaymentCategory } from '../../types/tax';
-import { formatCurrency } from '../../services/numberFormat';
 import { UI_STRINGS } from '../../services/localization';
 import { TaxPayModalFooterTarget } from '../ui/TaxPayModal';
 import { type PaymentMethodGroup } from '../ui/PaymentMethodSelector';
@@ -73,6 +70,7 @@ import {
   type LifecycleStage,
   type PaymentPhase,
 } from './guest-payment/constants';
+import { GuestPaymentEmbeddedFooter } from './guest-payment/GuestPaymentEmbeddedFooter';
 import {
   buildGuestPaymentDraftSubmission,
   formatPreviewHeadLabel,
@@ -1794,110 +1792,39 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({
         )}
       </div>
 
-      {embedded && modalFooterTarget && createPortal(
-        <div className="payment-flow-embedded__footer-actions">
-          {mobilePaymentFooter && (unifiedFlow ? step === 2 : step <= 3) && (
-            <details key={step} className="payment-flow-embedded__mobile-summary" data-testid="mobile-payment-calculation">
-              <summary className="payment-flow-embedded__mobile-summary-toggle" data-testid="mobile-payment-calculation-toggle">
-                <span className="payment-flow-embedded__mobile-summary-heading">
-                  <ReceiptText size={18} aria-hidden="true" />
-                  {language === 'bn' ? 'পেমেন্টের হিসাব' : 'Payment calculation'}
-                </span>
-                <strong className="payment-flow-embedded__mobile-summary-total">
-                  {mobileSummaryTotal === null ? '—' : formatCurrency(mobileSummaryTotal, language)}
-                </strong>
-                <ChevronDown size={18} className="payment-flow-embedded__mobile-summary-chevron" aria-hidden="true" />
-              </summary>
-              <div className="payment-flow-embedded__mobile-summary-details" data-testid="mobile-payment-calculation-details">
-                {paymentCalculation}
-              </div>
-            </details>
-          )}
-          {step === 1 ? (
-            <>
-              {!unifiedFlow && (
-                <button type="button" className="tax-service-choice__cancel" onClick={onBackToService}>
-                  <ArrowLeft size={17} aria-hidden="true" />{commonCopy.btnBack}
-                </button>
-              )}
-              {(signedInAccount || unsignedGuestDrafts) && isPaymentDraftService(category) && (
-                <div className="payment-flow-embedded__draft-actions" ref={setDraftFooterTarget} />
-              )}
-              <button
-                type="button"
-                className="tax-service-choice__continue"
-                aria-label={unifiedFlow ? (language === 'bn' ? 'পেমেন্ট খাতে এগিয়ে যান' : 'Continue to payment head') : (language === 'bn' ? 'খাত ও পরিমাণে এগিয়ে যান' : 'Continue to purpose & amount')}
-                onClick={handleStep1Next}
-                disabled={!canContinueStep1}
-              >
-                <span className="payment-flow-embedded__action-long">
-                  {unifiedFlow ? (language === 'bn' ? 'পেমেন্ট খাতে এগিয়ে যান' : 'Continue to payment head') : (language === 'bn' ? 'খাত ও পরিমাণে এগিয়ে যান' : 'Continue to purpose & amount')}
-                </span>
-                <span className="payment-flow-embedded__action-short" aria-hidden="true">{language === 'bn' ? 'পরিমাণ' : 'Amount'}</span>
-                <ArrowRight size={18} aria-hidden="true" />
-              </button>
-            </>
-          ) : step === 2 ? (
-            <>
-              {!unifiedFlow && (
-                <button type="button" className="tax-service-choice__cancel" onClick={() => { clearValidationError(); setStep(1); }}>
-                  <ArrowLeft size={17} aria-hidden="true" />{commonCopy.btnBack}
-                </button>
-              )}
-              {(signedInAccount || unsignedGuestDrafts) && isPaymentDraftService(category) && (
-                <div className="payment-flow-embedded__draft-actions" ref={setDraftFooterTarget} />
-              )}
-              <button
-                type="button"
-                className="tax-service-choice__continue"
-                aria-label={unifiedFlow ? (language === 'bn' ? 'চূড়ান্ত পর্যালোচনায় যান' : 'Continue to final preview') : (language === 'bn' ? 'পেমেন্ট চ্যানেলে এগিয়ে যান' : 'Continue to payment channel')}
-                onClick={handleStep2Next}
-                disabled={!initialReuse && otherBatch && (!batchValid || !storyAmountSupported)}
-              >
-                <span className="payment-flow-embedded__action-long">
-                  {unifiedFlow ? (language === 'bn' ? 'চূড়ান্ত পর্যালোচনায় যান' : 'Continue to final preview') : (language === 'bn' ? 'পেমেন্ট চ্যানেলে এগিয়ে যান' : 'Continue to payment channel')}
-                </span>
-                <span className="payment-flow-embedded__action-short" aria-hidden="true">
-                  {unifiedFlow ? (language === 'bn' ? 'পর্যালোচনা' : 'Preview') : (language === 'bn' ? 'চ্যানেল' : 'Channel')}
-                </span>
-                <ArrowRight size={18} aria-hidden="true" />
-              </button>
-            </>
-          ) : step === 3 ? (
-            <>
-              {!unifiedFlow && (
-                <button type="button" className="tax-service-choice__cancel" onClick={() => setStep(2)} disabled={isProcessing}>
-                  <ArrowLeft size={17} aria-hidden="true" />{commonCopy.btnBack}
-                </button>
-              )}
-              <button
-                type="button"
-                className="tax-service-choice__continue"
-                onClick={unifiedFlow && !unifiedCheckout ? openUnifiedCheckout : handleExecutePayment}
-                disabled={
-                  accountContactPending || batchRecoveryError || isProcessing || !storyAmountSupported || (otherBatch && !batchValid) ||
-                  (Boolean(initialReuse && !otherBatch) && !OTHER_TAX_YEARS.some(year => year === assessmentYear)) ||
-                  ((!unifiedFlow || unifiedCheckout) && (!paymentChannel || !paymentMethod || !acknowledged))
-                }
-                aria-busy={isProcessing}
-              >
-                {unifiedFlow && !unifiedCheckout ? (
-                  <>{language === 'bn' ? 'পেমেন্ট করুন' : 'Make payment'} <ArrowRight size={18} aria-hidden="true" /></>
-                ) : (
-                  <>
-                    {paymentChannel === 'OTC' ? <FileText size={18} aria-hidden="true" /> : <CreditCard size={18} aria-hidden="true" />}
-                    {paymentChannel === 'OTC'
-                      ? (language === 'bn' ? 'পেমেন্ট-স্লিপ নিন' : 'Get payment slip')
-                      : unifiedFlow
-                        ? (language === 'bn' ? 'পরিশোধ নিশ্চিত করুন' : 'Confirm payment')
-                        : (language === 'bn' ? `${formatCurrency(totalAmount, language)} পরিশোধ করুন` : `Pay ${formatCurrency(totalAmount, language)}`)}
-                  </>
-                )}
-              </button>
-            </>
-          ) : null}
-        </div>,
-        modalFooterTarget,
+      {embedded && modalFooterTarget && (
+        <GuestPaymentEmbeddedFooter
+          language={language}
+          modalFooterTarget={modalFooterTarget}
+          step={step}
+          unifiedFlow={unifiedFlow}
+          unifiedCheckout={unifiedCheckout}
+          mobilePaymentFooter={mobilePaymentFooter}
+          mobileSummaryTotal={mobileSummaryTotal}
+          paymentCalculation={paymentCalculation}
+          signedInAccount={signedInAccount}
+          unsignedGuestDrafts={unsignedGuestDrafts}
+          category={category}
+          backLabel={commonCopy.btnBack}
+          canContinueStep1={canContinueStep1}
+          step2Disabled={!initialReuse && otherBatch && (!batchValid || !storyAmountSupported)}
+          step3Disabled={
+            accountContactPending || batchRecoveryError || isProcessing || !storyAmountSupported || (otherBatch && !batchValid) ||
+            (Boolean(initialReuse && !otherBatch) && !OTHER_TAX_YEARS.some(year => year === assessmentYear)) ||
+            ((!unifiedFlow || unifiedCheckout) && (!paymentChannel || !paymentMethod || !acknowledged))
+          }
+          isProcessing={isProcessing}
+          paymentChannel={paymentChannel}
+          totalAmount={totalAmount}
+          setDraftFooterTarget={setDraftFooterTarget}
+          onBackToService={onBackToService}
+          onStep1Next={handleStep1Next}
+          onBackToStep1={() => { clearValidationError(); setStep(1); }}
+          onStep2Next={handleStep2Next}
+          onBackToStep2={() => setStep(2)}
+          onOpenUnifiedCheckout={openUnifiedCheckout}
+          onExecutePayment={handleExecutePayment}
+        />
       )}
     </div>
   );

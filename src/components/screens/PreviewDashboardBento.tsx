@@ -1,6 +1,6 @@
 import React, {useEffect, useMemo, useRef, useState} from 'react';
 import {ArrowRight, FileCheck2, RefreshCcw} from 'lucide-react';
-import {ASSESSMENT_YEARS} from '../../data/mockData';
+import {ASSESSMENT_YEARS} from '../../data/taxConstants';
 import {getDemoStoryPaymentHistory,simulationCategoryLabels} from '../../services/simulatedPaymentsApi';
 import {createPaymentHistoryRefresh} from '../../services/paymentHistoryRefresh';
 import {activePreviewSession} from '../../services/previewAccountSession';
@@ -19,6 +19,7 @@ import {buildHeroServiceSlices, DashboardEmptyState, DashboardJourneySectionShel
 import {formatDashboardChartMoney, serviceForCategory, type DashboardChartRecord} from './dashboardBentoAnalytics';
 import {PaymentLifecycleDetails, type PaymentLifecycleRecord} from './EventBasedTaxLedger';
 import {TaxPayModal} from '../ui/TaxPayModal';
+import {CompactJourneyTimeline} from '../ui/CompactJourneyTimeline';
 import {UiButton,UiSelect} from '../ui/Controls';
 import {ReceiptView} from '../common/ReceiptView';
 import {useTaxState} from '../../services/taxState';
@@ -483,16 +484,15 @@ export const PreviewDashboardBento:React.FC<Props>=({profileId,demoUserId,name,l
         headerAction={journeyRows.length>0?<UiButton type="button" variant="quiet" className="taxpay-unified-text-link !min-h-0 !p-0 text-sm" onClick={()=>onNavigate('history',{dashboardYear:year})}>
           {tr('View all activity','সব কার্যক্রম দেখুন')} <ArrowRight size={15} aria-hidden="true"/>
         </UiButton>:undefined}>
-        {journeyRows.length?<ol className="taxpay-unified-timeline">
-          {journeyRows.slice(0,5).map(row=><li key={row.id} data-journey-role={row.role}>
-            <div><strong>{row.role==='recipient'?tr('Paid on your behalf','আপনার পক্ষে পরিশোধিত'):tr('Recorded payment','নথিভুক্ত পেমেন্ট')}</strong>
-              <p>{formatDate(row.date)}</p></div>
-            <strong className="tabular-nums">{money(row.amountMinor,language)}</strong>
-            <UiButton type="button" variant="quiet" className="taxpay-unified-text-link !min-h-0 !p-0 text-sm" onClick={()=>openJourneyDetail(row)}>
-              {tr('Details','বিস্তারিত')}
-            </UiButton>
-          </li>)}
-        </ol>:<DashboardEmptyState icon="journey"
+        {journeyRows.length?<CompactJourneyTimeline items={journeyRows.slice(0,5).map(row=>({
+          key:row.id,
+          dataRole:row.role,
+          title:row.role==='recipient'?tr('Paid on your behalf','আপনার পক্ষে পরিশোধিত'):tr('Recorded payment','নথিভুক্ত পেমেন্ট'),
+          subtitle:formatDate(row.date),
+          amount:money(row.amountMinor,language),
+          primaryActionLabel:tr('Details','বিস্তারিত'),
+          onPrimaryAction:()=>openJourneyDetail(row),
+        }))}/>:<DashboardEmptyState icon="journey"
           title={valid?tr('Your tax journey is empty','আপনার কর যাত্রা ফাঁকা')
             :visible.phase==='loading'?tr('Loading your tax journey…','আপনার কর যাত্রা লোড হচ্ছে…')
             :tr('Payment activity unavailable','পেমেন্ট কার্যক্রম পাওয়া যায়নি')}

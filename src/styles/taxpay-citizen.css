@@ -2687,6 +2687,9 @@
 .taxpay-citizen-shell .taxpay-modal.taxpayer-authorization-modal {
   width: min(100%, var(--taxpay-modal-width-standard-sm));
 }
+.taxpay-citizen-shell .taxpay-modal.taxpayer-login-modal {
+  width: min(100%, var(--taxpay-modal-width-login));
+}
 .taxpay-citizen-shell .taxpay-modal.received-payment-cards-modal {
   width: min(100%, 640px);
   max-height: min(94dvh, 860px);

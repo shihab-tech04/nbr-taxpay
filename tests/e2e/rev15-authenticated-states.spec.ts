@@ -790,21 +790,16 @@ test.describe('Rev15 Mocked-Backend Preview States — P2-11, P2-12 (#taxpay-dem
     await expect(page.getByTestId('dashboard-payment-drafts').getByRole('alert')).toBeVisible();
     await page.getByTestId('dashboard-payment-drafts').getByRole('button', { name: 'Refresh' }).click();
 
-    if (info.project.name === 'desktop-1280') {
-      const draftTable = page.getByTestId('dashboard-draft-table');
-      await assertFullTableContract(draftTable, 'DashboardPaymentDrafts');
-      await draftTable.locator('tbody tr').first().click();
-    } else {
-      const cards = page.getByTestId('dashboard-draft-cards');
-      await expect(cards).toBeVisible();
-      await cards.getByRole('button').first().click();
-    }
-
-    const draftModal = page.locator('.taxpay-modal[role="dialog"]').last();
-    await expect(draftModal).toBeVisible();
-    await expect(draftModal.getByRole('button', { name: 'Continue' })).toBeVisible();
-    await page.keyboard.press('Escape');
-    await expect(page.locator('.taxpay-modal[role="dialog"]')).toHaveCount(0);
+    const cards = page.getByTestId('dashboard-draft-cards');
+    await expect(cards).toBeVisible();
+    await expect(page.getByTestId('dashboard-draft-table')).toHaveCount(0);
+    const firstCard = cards.locator('[data-draft-id]').first();
+    await expect(firstCard).toBeVisible();
+    await expect(firstCard.getByRole('button', { name: 'Continue' })).toBeVisible();
+    await firstCard.getByRole('button', { name: /Delete/ }).click();
+    await expect(firstCard.getByRole('button', { name: 'Confirm delete' })).toBeVisible();
+    await firstCard.getByRole('button', { name: 'Cancel' }).click();
+    await expect(firstCard.getByRole('button', { name: /Delete/ })).toBeVisible();
 
     // 3. PaymentDetailView receipt modal + preserved .receipt-view__financial-table (desktop)
     await page.goto(`/?action=payment_details&transactionId=${PAYMENT_ID}&returnTo=history&demoUser=user1&lang=en`);

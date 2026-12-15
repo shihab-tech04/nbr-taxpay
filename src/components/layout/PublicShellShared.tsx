@@ -289,7 +289,7 @@ export function Home2DesktopFooterBar({ logo, c, onAction }: Home2DesktopFooterB
             <span className="h-6 w-px shrink-0 bg-[#dfe5ee]" aria-hidden="true" />
             {logo}
           </div>
-          <nav aria-label="Footer" className="flex flex-wrap items-center gap-x-0.5 gap-y-1">
+          <nav aria-label={bn ? 'ফুটার' : 'Footer'} className="flex flex-wrap items-center gap-x-0.5 gap-y-1">
             {PUBLIC_FOOTER_LINKS.map((item) =>
               item.externalHref ? (
                 <a
@@ -612,7 +612,7 @@ export function PublicMobileFooter({
     >
       <div className="overflow-hidden rounded-[20px] bg-white ring-1 ring-[#dfe5ee]">
         <nav
-          aria-label="Footer"
+          aria-label={bn ? 'ফুটার' : 'Footer'}
           className="grid grid-cols-1 divide-y divide-[#edf1f7] sm:grid-cols-3 sm:divide-x sm:divide-y-0"
         >
           {links.map((item) => {

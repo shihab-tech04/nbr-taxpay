@@ -281,7 +281,7 @@ test('REV39 R04/DASH-01: User1DemoExperience preserves explicit scenarioYear and
 
 test('REV40 B01: User1DemoExperience always exposes standard ASSESSMENT_YEARS in availableYears alongside recorded activity years', () => {
   const source = fs.readFileSync('src/components/screens/User1DemoExperience.tsx', 'utf8');
-  assert.match(source, /import\s+\{\s*ASSESSMENT_YEARS\s*\}\s+from\s+'\.\.\/\.\.\/data\/mockData';/);
+  assert.match(source, /import\s+\{\s*ASSESSMENT_YEARS\s*\}\s+from\s+'\.\.\/\.\.\/data\/(?:mockData|taxConstants)';/);
   assert.match(
     source,
     /const availableYears = useMemo\(\s*\(\) =>[\s\S]*?'2026-2027'[\s\S]*?\.\.\.ASSESSMENT_YEARS[\s\S]*?activityRecords/,

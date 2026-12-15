@@ -156,7 +156,7 @@ export const HeadCatalogue: React.FC = () => {
               <p className="text-sm font-bold text-taxpay-text">{t.legal}</p>
               <p className="text-sm text-taxpay-text">{t.noCode}</p>
               <p className="text-sm text-taxpay-text">{t.applicability}</p>
-              <p className="text-sm text-taxpay-text">Source SHA-256: <code className="break-all">{V11_HEAD_SOURCE.sourceSha256}</code></p>
+              <p className="text-sm text-taxpay-text">{language === 'bn' ? 'সোর্স SHA-256:' : 'Source SHA-256:'} <code className="break-all">{V11_HEAD_SOURCE.sourceSha256}</code></p>
             </div>
           </div>
         </div>

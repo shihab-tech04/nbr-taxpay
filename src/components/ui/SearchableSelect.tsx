@@ -21,6 +21,7 @@ interface SearchableSelectProps {
   required?: boolean;
   disabled?: boolean;
   className?: string;
+  language?: 'en' | 'bn';
   /** Opt-in viewport portal for menus inside clipped payment-stage shells. */
   viewportPortal?: boolean;
 }
@@ -45,10 +46,13 @@ export function matchSearchableOptions(options:SearchableSelectOption[],query:st
 }
 
 export function SearchableSelect({
-  id,value,onChange,options,placeholder='Select an option',
-  searchPlaceholder='Search options',emptyLabel='No matching options',
-  ariaLabel,required,disabled,className='',viewportPortal=false
+  id,value,onChange,options,placeholder,
+  searchPlaceholder,emptyLabel,
+  ariaLabel,required,disabled,className='',language='en',viewportPortal=false
 }:SearchableSelectProps){
+  const resolvedPlaceholder=placeholder??(language==='bn'?'একটি অপশন নির্বাচন করুন':'Select an option');
+  const resolvedSearchPlaceholder=searchPlaceholder??(language==='bn'?'অপশন খুঁজুন':'Search options');
+  const resolvedEmptyLabel=emptyLabel??(language==='bn'?'কোনো মিল পাওয়া যায়নি':'No matching options');
   const triggerRef=useRef<HTMLButtonElement>(null);
   const menuRef=useRef<HTMLDivElement>(null);
   const searchRef=useRef<HTMLInputElement>(null);
@@ -56,7 +60,7 @@ export function SearchableSelect({
   const [query,setQuery]=useState('');
   const [active,setActive]=useState(0);
   const [position,setPosition]=useState<MenuPosition|null>(null);
-  const label=options.find(option=>option.value===value)?.label??placeholder;
+  const label=options.find(option=>option.value===value)?.label??resolvedPlaceholder;
   const filtered=useMemo(()=>matchSearchableOptions(options,query),[options,query]);
   const enabled=useMemo(()=>filtered.map((option,index)=>option.disabled?-1:index).filter(index=>index>=0),[filtered]);
 

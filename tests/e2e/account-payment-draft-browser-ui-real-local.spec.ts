@@ -5,8 +5,7 @@ import { randomBytes, randomUUID } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { chooseBeneficiaryOption } from './beneficiarySearchableSelect';
 
-// Dashboard has responsive DOM variants; interact with the visible record only.
-const draftDetail=(page:Page)=>page.getByRole('dialog',{name:/^(Saved payment draft|সংরক্ষিত পেমেন্ট খসড়া)$/});
+// Dashboard uses card view with direct Continue/Delete controls on [data-draft-id].
 type Account = 'user23' | 'user25' | 'user27' | 'user28' | 'user29' | 'user30';
 
 /** Full React Save Draft → another browser → Continue Draft acceptance.
@@ -67,8 +66,7 @@ test('payment form drafts survive another browser, protect owner isolation and r
     await expect(firstCard).toBeVisible();
     const draftId = await firstCard.getAttribute('data-draft-id');
     expect(draftId).toBeTruthy();
-    await firstCard.click();
-    await draftDetail(dashboard).getByRole('button', { name: 'Continue' }).click();
+    await firstCard.getByRole('button', { name: 'Continue' }).click();
     const restoredModal = dashboard.getByRole('dialog', { name: 'Pay Tax' });
     // The unified account editor revalidates the taxpayer before presenting
     // the restored receipt email in Final Preview, not in the legacy identity step.
@@ -218,13 +216,12 @@ test('payment form drafts survive another browser, protect owner isolation and r
     const otherCards = unrelated.getByTestId('dashboard-payment-drafts');
     const otherCard = otherCards.locator('[data-draft-id]:visible').first();
     await expect(otherCard).toBeVisible();
-    await otherCard.click();
-    await draftDetail(unrelated).getByRole('button', { name: 'Delete' }).click();
-    await expect(draftDetail(unrelated).getByRole('button', { name: 'Confirm delete' })).toBeVisible();
-    await draftDetail(unrelated).getByRole('button', { name: 'Cancel' }).click();
+    await otherCard.getByRole('button', { name: 'Delete' }).click();
+    await expect(otherCard.getByRole('button', { name: 'Confirm delete' })).toBeVisible();
+    await otherCard.getByRole('button', { name: 'Cancel' }).click();
     await expect(otherCard).toBeVisible();
-    await draftDetail(unrelated).getByRole('button', { name: 'Delete' }).click();
-    await draftDetail(unrelated).getByRole('button', { name: 'Confirm delete' }).click();
+    await otherCard.getByRole('button', { name: 'Delete' }).click();
+    await otherCard.getByRole('button', { name: 'Confirm delete' }).click();
     await expect(otherCard).toHaveCount(0);
 
 
@@ -306,10 +303,9 @@ test('payment form drafts survive another browser and retain multiline challan r
     const dashboardDraft = second.getByTestId('dashboard-payment-drafts')
       .locator('[data-draft-id="' + savedDraftId + '"]:visible');
     await expect(dashboardDraft).toBeVisible();
-    await dashboardDraft.click();
-    await draftDetail(second).getByRole('button', { name: 'Delete' }).click();
-    await expect(draftDetail(second).getByRole('button', { name: 'Confirm delete' })).toBeVisible();
-    await draftDetail(second).getByRole('button', { name: 'Confirm delete' }).click();
+    await dashboardDraft.getByRole('button', { name: 'Delete' }).click();
+    await expect(dashboardDraft.getByRole('button', { name: 'Confirm delete' })).toBeVisible();
+    await dashboardDraft.getByRole('button', { name: 'Confirm delete' }).click();
     await expect(dashboardDraft).toHaveCount(0);
   } finally {
     await Promise.allSettled(contexts.map(context => context.close()));
@@ -368,8 +364,7 @@ test('user1 Overview shows account-scoped saved drafts with Continue and confirm
     if (page.viewportSize()!.width > 900) await expect(desktopPay).toBeVisible();
     // Preserve existing user1 financial dashboard; insert cards after the heading.
     await expect(workspace.getByRole('heading', { name: 'Payment and request summary' })).toBeVisible();
-    await savedCard.click();
-    await draftDetail(page).getByRole('button', { name: 'Continue' }).click();
+    await savedCard.getByRole('button', { name: 'Continue' }).click();
     const payment = page.getByRole('dialog', { name: 'Pay Tax' });
     await expect(payment).toHaveClass(/taxpay-v5-locked/);
     await expect(payment.getByTestId('unified-account-own').getByRole('checkbox')).toBeChecked();
@@ -445,13 +440,12 @@ test('user1 Overview shows account-scoped saved drafts with Continue and confirm
     }
     const matching = workspace.getByTestId('dashboard-payment-drafts').locator('[data-draft-id="' + id + '"]:visible');
     await expect(matching).toBeVisible();
-    await matching.click();
-    await draftDetail(page).getByRole('button', { name: 'Delete' }).click();
-    await expect(draftDetail(page).getByRole('button', { name: 'Confirm delete' })).toBeVisible();
-    await draftDetail(page).getByRole('button', { name: 'Cancel' }).click();
+    await matching.getByRole('button', { name: 'Delete' }).click();
+    await expect(matching.getByRole('button', { name: 'Confirm delete' })).toBeVisible();
+    await matching.getByRole('button', { name: 'Cancel' }).click();
     await expect(matching).toBeVisible();
-    await draftDetail(page).getByRole('button', { name: 'Delete' }).click();
-    await draftDetail(page).getByRole('button', { name: 'Confirm delete' }).click();
+    await matching.getByRole('button', { name: 'Delete' }).click();
+    await matching.getByRole('button', { name: 'Confirm delete' }).click();
     await expect(matching).toHaveCount(0);
     // Other user1 saved drafts must not be deleted or changed by this action.
     await page.reload();
@@ -644,8 +638,7 @@ for (const language of ['en', 'bn'] as const) {
     const cards = resume.getByTestId('dashboard-payment-drafts');
     const card = cards.locator('[data-draft-id="' + draftId + '"]:visible');
     await expect(card).toBeVisible();
-    await card.click();
-    await draftDetail(resume).getByRole('button', { name: continueLabel, exact: true }).click();
+    await card.getByRole('button', { name: continueLabel, exact: true }).click();
     const modal = resume.getByRole('dialog', { name: bn ? 'কর পরিশোধ' : 'Pay Tax' });
     await expect(modal.locator('#guest-assessment-year')).toHaveValue('2025-26');
     await expect(modal.locator('#guest-income-type-NON_COMPANY')).toBeChecked();

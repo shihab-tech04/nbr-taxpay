@@ -3,11 +3,13 @@ import { ArrowRight, FileCheck2, RefreshCcw } from 'lucide-react';
 import type { PaymentFormDraft } from '../../../services/accountPaymentFormDrafts';
 import type { Beneficiary } from '../../../services/beneficiaries';
 import { DEMO_USERS } from '../../../data/demoUsers';
-import { previewCorrectionStatus, type PreviewCorrectionRecord } from '../../../services/previewCorrections';
+import type { PreviewCorrectionRecord } from '../../../services/previewCorrections';
 import { activePreviewSession } from '../../../services/previewAccountSession';
 import type { Language } from '../../../types/tax';
+import { User1FollowupsRequestsPanel } from './User1FollowupsRequestsPanel';
 import { BentoPaymentAnalytics } from '../BentoPaymentAnalytics';
 import { UiButton } from '../../ui/Controls';
+import { CompactJourneyTimeline } from '../../ui/CompactJourneyTimeline';
 import { DashboardPaymentDrafts } from '../DashboardPaymentDrafts';
 import { buildHeroServiceSlices, DashboardEmptyState, DashboardJourneySectionShell, SharedTaxpayerOverview } from '../DashboardSharedComposition';
 import {
@@ -290,96 +292,18 @@ export const User1OverviewSection: React.FC<User1OverviewSectionProps> = ({
                 </div>
               )}
             </div>
-            <section
-              id="dashboard-correction-requests"
-              tabIndex={-1}
-              className={`${STORY_PANEL_CLASS} taxpay-bento-corrections`}
+            <User1FollowupsRequestsPanel
+              language={language}
               hidden={followupTab !== 'requests'}
-              aria-labelledby="dashboard-correction-requests-title"
-            >
-              <div className="taxpay-unified-followups__empty">
-                <h3 id="dashboard-correction-requests-title" className="text-base font-semibold text-taxpay-text">
-                  {tr('Correction requests', 'সংশোধনের আবেদন')}
-                </h3>
-                {authorizedPreviewScenario && !localQaScenario ? (
-                  <>
-                    {recordedCorrections.phase === 'loading' ? (
-                      <p role="status" className="text-sm text-taxpay-muted">
-                        {tr('Loading correction requests…', 'আবেদন লোড হচ্ছে…')}
-                      </p>
-                    ) : recordedCorrections.phase === 'error' ? (
-                      <div role="alert" className="space-y-2 text-sm">
-                        <p>{tr('Correction request history unavailable.', 'আবেদনের ইতিহাস পাওয়া যাচ্ছে না।')}</p>
-                        <UiButton type="button" variant="quiet" className="taxpay-unified-text-link !min-h-0 !p-0 text-sm" onClick={recordedCorrections.retry}>
-                          {tr('Retry', 'আবার চেষ্টা করুন')}
-                        </UiButton>
-                      </div>
-                    ) : recordedCorrections.rows.length ? (
-                      <ul data-testid="dashboard-recorded-corrections" className="w-full space-y-2">
-                        {recordedCorrections.rows.slice(0, 3).map((request) => (
-                          <li key={request.id} className="min-w-0 rounded-lg border border-taxpay-border p-3">
-                            <p className="break-all text-sm font-semibold text-taxpay-text">{request.originalReference}</p>
-                            <p className="text-sm text-taxpay-muted">
-                              {previewCorrectionStatus(request, language)} · {request.currentAY} → {request.proposedAY}
-                            </p>
-                            <p className="break-words text-sm text-taxpay-text">{request.reason}</p>
-                          </li>
-                        ))}
-                      </ul>
-                    ) : (
-                      <DashboardEmptyState
-                        icon="request"
-                        title={tr('No correction requests yet', 'এখনো কোনো সংশোধনের আবেদন নেই')}
-                        detail={tr('Open your requests to review their current status.', 'আবেদনগুলোর বর্তমান অবস্থা দেখতে আবেদন বিভাগে যান।')}
-                      />
-                    )}
-                    <UiButton type="button" variant="quiet" className="taxpay-unified-text-link !min-h-0 !p-0 text-sm" onClick={() => onNavigate('corrections')}>
-                      {tr('View requests', 'আবেদন দেখুন')}
-                      <ArrowRight size={15} aria-hidden="true" />
-                    </UiButton>
-                  </>
-                ) : (
-                  <>
-                    {correctionRequests.length ? (
-                      <ul data-testid="dashboard-correction-request-list" className="w-full space-y-2">
-                        {correctionRequests.map((request) => (
-                          <li key={request.id} className="min-w-0 rounded-lg border border-taxpay-border bg-white p-3">
-                            <div className="flex flex-wrap items-start justify-between gap-2">
-                              <h3 className="text-sm font-semibold text-taxpay-text">{request.title}</h3>
-                              {renderStatusBadge(request.state)}
-                            </div>
-                            <p className="mt-1 text-sm text-taxpay-muted">
-                              <time dateTime={request.date}>{formatStoryDate(request.date, bn)}</time>
-                            </p>
-                            <p className="mt-2 text-sm leading-5 text-taxpay-text">{request.detail}</p>
-                            <UiButton
-                              type="button"
-                              variant="outline"
-                              className="mt-2 text-sm inline-flex items-center gap-1.5"
-                              onClick={() => onSelectRecord(request)}
-                              aria-label={tr('View request details for ', 'আবেদনের বিস্তারিত: ') + request.title}
-                            >
-                              {tr('View details', 'বিস্তারিত দেখুন')}
-                              <ArrowRight size={15} aria-hidden="true" />
-                            </UiButton>
-                          </li>
-                        ))}
-                      </ul>
-                    ) : (
-                      <DashboardEmptyState
-                        icon="request"
-                        title={tr('No correction requests yet', 'এখনো কোনো সংশোধনের আবেদন নেই')}
-                        detail={
-                          overviewSource === 'example'
-                            ? tr('No example requests for this assessment year.', 'এই করবর্ষে কোনো উদাহরণভিত্তিক আবেদন নেই।')
-                            : tr('Correction request status is not available for this session.', 'এই সেশনে সংশোধনের আবেদনের অবস্থা পাওয়া যাচ্ছে না।')
-                        }
-                      />
-                    )}
-                  </>
-                )}
-              </div>
-            </section>
+              authorizedPreviewScenario={authorizedPreviewScenario}
+              localQaScenario={localQaScenario}
+              overviewSource={overviewSource}
+              recordedCorrections={recordedCorrections}
+              correctionRequests={correctionRequests}
+              renderStatusBadge={renderStatusBadge}
+              onSelectRecord={onSelectRecord}
+              onNavigateCorrections={() => onNavigate('corrections')}
+            />
           </>
         ),
       }}
@@ -404,39 +328,28 @@ export const User1OverviewSection: React.FC<User1OverviewSectionProps> = ({
           }
         >
           {overviewCompletedRows.length > 0 ? (
-            <ol className="taxpay-unified-timeline" aria-label={tr('Latest transactions in selected year', 'নির্বাচিত করবর্ষের সাম্প্রতিক লেনদেন')}>
-              {[...overviewCompletedRows]
+            <CompactJourneyTimeline
+              ariaLabel={tr('Latest transactions in selected year', 'নির্বাচিত করবর্ষের সাম্প্রতিক লেনদেন')}
+              items={[...overviewCompletedRows]
                 .sort(compareNewestFirst)
                 .slice(0, 5)
-                .map((item) => (
-                  <li key={item.id}>
-                    <div>
-                      <strong>{item.title}</strong>
-                      <p>
-                        <time dateTime={item.date}>{formatStoryDate(item.date, bn)}</time> · {tr(...STORY_KIND_LABELS[item.kind])}
-                      </p>
-                    </div>
-                    <strong className="tabular-nums">{formatStoryAmount(item.amount, bn)}</strong>
-                    {overviewSource === 'recorded' && <div>{renderStatusBadge(item.state)}</div>}
-                    <div className="flex flex-wrap items-center gap-2">
-                      <UiButton
-                        type="button"
-                        variant="quiet"
-                        className="taxpay-unified-text-link !min-h-0 !p-0 text-sm"
-                        onClick={() => onSelectRecord(item)}
-                        aria-label={tr('Details for ', 'বিস্তারিত: ') + item.title}
-                      >
-                        {tr('Details', 'বিস্তারিত')}
-                      </UiButton>
-                      {item.sql?.reuse && (
-                        <UiButton type="button" variant="quiet" className="taxpay-unified-text-link !min-h-0 !p-0 text-sm" onClick={() => onPayAgain(item)}>
-                          {tr('Pay again', 'আবার পরিশোধ')}
-                        </UiButton>
-                      )}
-                    </div>
-                  </li>
-                ))}
-            </ol>
+                .map((item) => ({
+                  key: item.id,
+                  title: item.title,
+                  subtitle: (
+                    <>
+                      <time dateTime={item.date}>{formatStoryDate(item.date, bn)}</time> · {tr(...STORY_KIND_LABELS[item.kind])}
+                    </>
+                  ),
+                  amount: formatStoryAmount(item.amount, bn),
+                  badge: overviewSource === 'recorded' ? renderStatusBadge(item.state) : undefined,
+                  primaryActionLabel: tr('Details', 'বিস্তারিত'),
+                  primaryActionAriaLabel: tr('Details for ', 'বিস্তারিত: ') + item.title,
+                  onPrimaryAction: () => onSelectRecord(item),
+                  secondaryActionLabel: item.sql?.reuse ? tr('Pay again', 'আবার পরিশোধ') : undefined,
+                  onSecondaryAction: item.sql?.reuse ? () => onPayAgain(item) : undefined,
+                }))}
+            />
           ) : null}
           {!overviewCompletedRows.length && !(overviewSource === 'recorded' && (sqlLoadError || sqlLoading)) && (
             <DashboardEmptyState

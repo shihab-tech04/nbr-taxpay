@@ -57,6 +57,7 @@ export const GiftTaxDoneeClassification: React.FC<GiftTaxDoneeClassificationProp
       </label>
       <SearchableSelect
         id="gift-donee-relationship"
+        language={language}
         required
         viewportPortal
         ariaLabel={t('Donee tag / relationship', 'গ্রহীতার ট্যাগ / সম্পর্ক')}

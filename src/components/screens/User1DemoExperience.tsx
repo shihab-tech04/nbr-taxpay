@@ -29,7 +29,7 @@ import { LegacyPaymentRecovery } from './PaymentHistory';
 import { CorrectionRequests } from './CorrectionRequests';
 import { activePreviewSession } from '../../services/previewAccountSession';
 import { DEMO_USERS } from '../../data/demoUsers';
-import { ASSESSMENT_YEARS } from '../../data/mockData';
+import { ASSESSMENT_YEARS } from '../../data/taxConstants';
 import { formatUiDateTime } from '../../utils/timeFormat';
 import { User1TaxpayerProfile } from './User1TaxpayerProfile';
 import { activityPaymentBeneficiaries } from '../../services/activityPaymentBeneficiaries';

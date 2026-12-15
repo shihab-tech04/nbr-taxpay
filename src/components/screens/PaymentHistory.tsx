@@ -12,7 +12,7 @@ import { AuthenticatedHistorySwitch } from './AuthenticatedHistorySwitch';
 import {useAccountIdentity} from '../../services/accountIdentity';
 import { useTaxState } from '../../services/taxState';
 import { paymentStatusLabel } from '../../services/paymentStatusDisplay';
-import { ASSESSMENT_YEARS } from '../../data/mockData';
+import { ASSESSMENT_YEARS } from '../../data/taxConstants';
 import { CATEGORY_LABELS } from '../../data/paymentHeads';
 import { formatCurrency } from '../../services/numberFormat';
 import { taxpayerPreviewReceipts } from '../../services/taxpayerEvidence';

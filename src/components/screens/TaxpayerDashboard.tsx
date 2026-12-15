@@ -27,7 +27,7 @@ import { paymentStatusLabel } from '../../services/paymentStatusDisplay';
 import { taxpayerPreviewReceipts } from '../../services/taxpayerEvidence';
 import { isReturningTaxpayer, taxpayerGreeting } from '../../services/taxpayerGreeting';
 import type { PaymentFormDraft } from '../../services/accountPaymentFormDrafts';
-import { ASSESSMENT_YEARS } from '../../data/mockData';
+import { ASSESSMENT_YEARS } from '../../data/taxConstants';
 import { CATEGORY_LABELS } from '../../data/paymentHeads';
 import { illustrativeDashboardYears } from '../../data/dashboardIllustrativeExample';
 import { formatUiDateOnly, formatUiDateTime } from '../../utils/timeFormat';

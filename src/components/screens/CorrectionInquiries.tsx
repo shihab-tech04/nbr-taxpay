@@ -284,7 +284,7 @@ export const CorrectionInquiries:React.FC<Props>=({authenticatedUserId,language,
       onChange={e=>{if(!lockOriginalReference)setOriginalReference(e.target.value);}}
       readOnly={lockOriginalReference} aria-readonly={lockOriginalReference||undefined}
       data-testid="correction-original-reference"
-      className="mt-2" placeholder="e.g. TPAY-REF-123456" autoComplete="off"/>
+      className="mt-2" placeholder={language==='bn'?'যেমন TPAY-REF-123456':'e.g. TPAY-REF-123456'} autoComplete="off"/>
     </label>
    </fieldset>
    <fieldset className="taxpay-correction-group space-y-3">

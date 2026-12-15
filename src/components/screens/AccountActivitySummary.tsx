@@ -2,7 +2,7 @@ import React, {useEffect, useState} from 'react';
 import {RefreshCcw} from 'lucide-react';
 import {supabase} from '../../services/supabaseClient';
 import {useAccountIdentity} from '../../services/accountIdentity';
-import {ASSESSMENT_YEARS} from '../../data/mockData';
+import {ASSESSMENT_YEARS} from '../../data/taxConstants';
 import {getDemoUser} from '../../data/demoUsers';
 import {sampleTinForUserNumber} from '../../data/sampleTinSuggestions';
 import {loadBeneficiaries,type Beneficiary} from '../../services/beneficiaries';
