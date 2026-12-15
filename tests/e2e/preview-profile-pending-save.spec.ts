@@ -38,7 +38,8 @@ test('failed preference write keeps profile signed in, retries, and restores sav
   });
 
   await page.goto('/?action=taxpayer_login');
-  await page.getByLabel('TIN',{exact:true}).fill(testLoginTin('user9'));
+  await page.locator('#taxpayer-login-user-id').fill(testLoginTin('user9'));
+  await expect(page.locator('#taxpayer-login-user-id')).toHaveValue(testLoginTin('user9'));
   await page.getByLabel('Password',{exact:true}).fill('user9');
   await page.getByTestId('taxpayer-login-submit').click();
   await expect(page).toHaveURL(/action=taxpayer_home/);
@@ -72,7 +73,8 @@ test('failed preference write keeps profile signed in, retries, and restores sav
   expect(await page.evaluate(()=>sessionStorage.getItem('taxpay-taxpayer-preview-user'))).toBeNull();
   expect(persistedLanguage).toBe('bn');
   await page.goto('/?action=taxpayer_login');
-  await page.getByLabel('TIN',{exact:true}).fill(testLoginTin('user9'));
+  await page.locator('#taxpayer-login-user-id').fill(testLoginTin('user9'));
+  await expect(page.locator('#taxpayer-login-user-id')).toHaveValue(testLoginTin('user9'));
   await page.getByLabel('Password',{exact:true}).fill('user9');
   await page.getByTestId('taxpayer-login-submit').click();
   await expect(page.locator('.taxpay-citizen-shell')).toHaveAttribute('lang','bn');
@@ -105,7 +107,8 @@ test('failed preference write keeps profile signed in, retries, and restores sav
   // Home 2 is the approved signed-in public shell. Its language switch and
   // dashboard entry must preserve the pending preference until sign-out retries.
   await page.goto('/?action=taxpayer_login');
-  await page.getByLabel('TIN',{exact:true}).fill(testLoginTin('user9'));
+  await page.locator('#taxpayer-login-user-id').fill(testLoginTin('user9'));
+  await expect(page.locator('#taxpayer-login-user-id')).toHaveValue(testLoginTin('user9'));
   await page.getByLabel('Password',{exact:true}).fill('user9');
   await page.getByTestId('taxpayer-login-submit').click();
   await expect(page).toHaveURL(/action=taxpayer_home/);

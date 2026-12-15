@@ -209,7 +209,8 @@ test('prior-browser Story1 recovery preserves original data without duplicating 
   });
   await page.goto('http://127.0.0.1:4173/?action=taxpayer_login');
   await page.evaluate(key=>sessionStorage.setItem('taxpay-guest-simulation-session',key),legacy);
-  await page.getByLabel('TIN',{exact:true}).fill(testLoginTin('user1'));
+  await page.locator('#taxpayer-login-user-id').fill(testLoginTin('user1'));
+  await expect(page.locator('#taxpayer-login-user-id')).toHaveValue(testLoginTin('user1'));
   await page.getByLabel('Password',{exact:true}).fill('user1');
   await page.getByTestId('taxpayer-login-submit').click();
   await expect(page).toHaveURL(/action=taxpayer_home/);

@@ -24,7 +24,8 @@ test('profile-scoped tags reconcile dashboard family/friends/clients and filter 
   });
   await page.goto('/?action=taxpayer_login');
   const login=page.getByRole('dialog',{name:'Login to your sohojkor account'});
-  await login.getByLabel('TIN',{exact:true}).fill(testLoginTin('user1'));
+  await login.locator('#taxpayer-login-user-id').fill(testLoginTin('user1'));
+  await expect(login.locator('#taxpayer-login-user-id')).toHaveValue(testLoginTin('user1'));
   await login.getByLabel('Password',{exact:true}).fill('user1');
   await login.getByRole('button',{name:'Login'}).click();
   await expect(login).toHaveCount(0);
@@ -95,7 +96,8 @@ test('unclassified saved beneficiary payments remain unassigned with an actionab
   });
   await page.goto('/?action=taxpayer_login');
   const login=page.getByRole('dialog',{name:'Login to your sohojkor account'});
-  await login.getByLabel('TIN',{exact:true}).fill(testLoginTin('user1'));
+  await login.locator('#taxpayer-login-user-id').fill(testLoginTin('user1'));
+  await expect(login.locator('#taxpayer-login-user-id')).toHaveValue(testLoginTin('user1'));
   await login.getByLabel('Password',{exact:true}).fill('user1');
   await login.getByRole('button',{name:'Login'}).click();
   await expect(login).toHaveCount(0);

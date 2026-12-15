@@ -37,7 +37,8 @@ test('beneficiary profile shows only this payer’s allocations, filters and ret
       body:JSON.stringify({success:true,simulationOnly:true,data:[record]})}));
   await page.goto('/?action=taxpayer_login');
   const login=page.getByRole('dialog',{name:'Login to your sohojkor account'});
-  await login.getByLabel('TIN',{exact:true}).fill(testLoginTin('user1'));
+  await login.locator('#taxpayer-login-user-id').fill(testLoginTin('user1'));
+  await expect(login.locator('#taxpayer-login-user-id')).toHaveValue(testLoginTin('user1'));
   await login.getByLabel('Password',{exact:true}).fill('user1');
   await login.getByRole('button',{name:'Login'}).click();
   await expect(login).toHaveCount(0);
