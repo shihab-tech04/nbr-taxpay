@@ -35,6 +35,8 @@ export function CorrectionRequestDetailsModal({
   language,
   isReport = false,
   submittedAt,
+  caseReference,
+  paymentReference,
   status,
   diffs = [],
   reason,
@@ -83,6 +85,23 @@ export function CorrectionRequestDetailsModal({
             <PaymentStatusBadge status={status} language={language} />
           </div>
         </div>
+
+        {(caseReference || paymentReference) && (
+          <dl className="grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
+            {caseReference && (
+              <div className="min-w-0">
+                <dt className="text-[#64748b]">{tr('Case reference', 'কেস রেফারেন্স')}</dt>
+                <dd className="break-all text-[#0f172a]" dir="ltr">{caseReference}</dd>
+              </div>
+            )}
+            {paymentReference && (
+              <div className="min-w-0">
+                <dt className="text-[#64748b]">{tr('Original payment reference', 'মূল পেমেন্টের রেফারেন্স')}</dt>
+                <dd className="break-all text-[#0f172a]" dir="ltr">{paymentReference}</dd>
+              </div>
+            )}
+          </dl>
+        )}
 
         {/* Requested changes 3-column table */}
         {diffs.length > 0 && (
