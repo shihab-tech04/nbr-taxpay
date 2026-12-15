@@ -292,8 +292,8 @@ test('B + C + D + E: Unified workspace page width, integrated table frames, shor
         };
       });
       expect(box.overflow, `Zero doc overflow on ${route} at ${width}px`).toBeLessThanOrEqual(2);
-      if (width <= 1000) expect(box.railWidth, `196px rail at ${width}px`).toBe(196);
-      else expect(box.railWidth, `224px rail at ${width}px`).toBe(224);
+      if (width <= 1000) expect(box.railWidth, `216px rail at ${width}px`).toBe(216);
+      else expect(box.railWidth, `246px rail at ${width}px`).toBe(246);
       measurements.push({ route, ...box });
     }
     const baseline = measurements[0];

@@ -372,7 +372,7 @@
   --taxpayer-page-weight: 700;
 }
 .taxpay-citizen-shell.taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow)
-  :is(.taxpayer-reference-links button, .taxpayer-activity-sections button,
+  :is(.taxpayer-activity-sections button,
       .taxpay-office-register__actions button, .taxpay-table-tabs button) {
   font-size: var(--taxpayer-reading-size);
   line-height: 1.5;
@@ -384,11 +384,10 @@
   line-height: 1.5;
   font-weight: var(--taxpayer-reading-weight);
 }
-/* Keep the frozen signed-in navigation action at 600, as established by
- * the real 320–1920px EN/BN typography regression contract. */
+/* Keep signed-in navigation items at normal reading weight (400). */
 .taxpay-citizen-shell.taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow)
   .taxpayer-reference-links button {
-  font-weight: var(--taxpayer-emphasis-weight);
+  font-weight: var(--taxpayer-reading-weight);
 }
 .taxpay-citizen-shell.taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow)
   :is(.taxpay-office-register__title, .taxpay-record-toolbar__heading h3) {
@@ -486,7 +485,7 @@
 
 .taxpay-citizen-shell :is(
   .public-home-nav a, .public-footer__navs a, .public-footer__navs button,
-  .public-home-login-link, .citizen-nav-link, .public-home-language,
+  .public-home-login-link, .public-home-language,
   .tax-service-choice__continue,
   .taxpay-record-toolbar__controls button, .taxpay-record-toolbar__retry,
   .taxpay-table-tabs > button,

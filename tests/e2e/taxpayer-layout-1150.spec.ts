@@ -2,8 +2,8 @@ import { expect, test } from '@playwright/test';
 
 const url = (route: string) => '/?action=' + route + '&demoUser=user1&qaScenario=1';
 // Phase 1 Rev05 approved geometry: 16px inset, 1752px shell cap,
-// 196/20px rail/gap at 901–1000, 224/32px above. No inner 1300px cap.
-const phase1MainWidth = (viewport: number) => Math.min(viewport, 1752) - 32 - (viewport <= 1000 ? 196 + 20 : 224 + 32);
+// 216/20px rail/gap at 901–1000, 246/32px above. No inner 1300px cap.
+const phase1MainWidth = (viewport: number) => Math.min(viewport, 1752) - 32 - (viewport <= 1000 ? 216 + 20 : 246 + 32);
 
 test('User1 dashboard omits the redundant register and lengthy data notice but preserves Activity records', async ({page}) => {
   await page.goto(url('taxpayer_home'));

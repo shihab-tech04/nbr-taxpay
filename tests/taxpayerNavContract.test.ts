@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import {
   DESKTOP_ACCOUNT_LINKS,
   DESKTOP_PRIMARY_LINKS,
@@ -97,4 +98,19 @@ test('drawer highlights exact destination rather than aliasing journey/correctio
   assert.equal(isDrawerRouteActive({ route: 'taxpayer_home' }, 'dashboard', {}, true), true);
   assert.equal(isDrawerRouteActive({ route: 'user_guide', category: 'security' }, 'user_guide', { category: 'security' }, false), true);
   assert.equal(isDrawerRouteActive({ route: 'user_guide', category: 'security' }, 'user_guide', {}, false), false);
+});
+
+test('desktop main navigation is 10% wider (216px/246px) and nav items never exceed font-weight 400', () => {
+  const refCss = readFileSync('src/styles/taxpay-taxpayer-reference.css', 'utf8');
+  const parityCss = readFileSync('src/styles/taxpayer-sobaike-parity.css', 'utf8');
+  const typoCss = readFileSync('src/styles/taxpay-responsive-typography.css', 'utf8');
+  const railTsx = readFileSync('src/components/layout/TaxpayerReferenceRail.tsx', 'utf8');
+
+  assert.match(refCss, /--taxpay-rail-width:\s*216px;/);
+  assert.match(refCss, /--taxpay-rail-width:\s*246px;/);
+  assert.match(parityCss, /\.taxpayer-reference-links button\s*\{[^}]*font-weight:\s*400;/s);
+  assert.match(parityCss, /\.taxpayer-reference-links button\[aria-current="page"\]\s*\{[^}]*font-weight:\s*400;/s);
+  assert.match(parityCss, /\.taxpayer-reference-rail-bottom button\[aria-current="page"\]\s*\{[^}]*font-weight:\s*400;/s);
+  assert.match(typoCss, /\.taxpayer-reference-links button\s*\{\s*font-weight:\s*var\(--taxpayer-reading-weight\);\s*\}/);
+  assert.doesNotMatch(railTsx, /account_notifications[\s\S]*font-semibold/);
 });
