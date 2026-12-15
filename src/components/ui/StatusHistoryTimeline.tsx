@@ -34,7 +34,7 @@ export function StatusHistoryTimeline({
             className="flex flex-wrap items-start justify-between gap-2 rounded-lg border border-taxpay-border bg-white px-3 py-2.5 text-sm"
           >
             <div className="min-w-0 flex-1 space-y-1">
-              <p className="font-medium text-taxpay-text">{entry.title}</p>
+              <p className="font-semibold text-taxpay-text">{entry.title}</p>
               {entry.occurredAt && (
                 <p className="text-sm text-taxpay-muted">
                   {formatUiDateTime(entry.occurredAt, language, { timeZone: 'Asia/Dhaka' })}

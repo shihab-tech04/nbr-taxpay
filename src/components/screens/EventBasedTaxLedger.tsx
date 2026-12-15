@@ -14,7 +14,8 @@ import {ArrowRight, Clock3, FileText} from 'lucide-react';
 import {TaxPayModal} from '../ui/TaxPayModal';
 import {PaymentHeadLawInfo} from '../ui/PaymentHeadLawInfo';
 import type {Language} from '../../types/tax';
-import {ASSESSMENT_YEARS} from '../../data/mockData';
+import {ASSESSMENT_YEARS} from '../../data/taxConstants';
+import {FactSummaryGrid, FactSummaryItem} from '../ui/FactSummaryGrid';
 import {EXTERNAL_LEDGER_SOURCES, type TaxAccountEvent} from '../../services/externalLedgerRecords';
 import {formatSourceHeadSection} from '../../data/v11SourceHeads';
 import {formatUiDateOnly, formatUiDateTime, formatUiTimeOnly} from '../../utils/timeFormat';
@@ -94,11 +95,8 @@ const LedgerDateTime=({value,language}:{value:string;language:Language})=>{
 };
 const pair=(en:string,bn:string,language:Language)=>language==='bn'?bn:en;
 const unavailable=(language:Language)=>pair('Not available','পাওয়া যায়নি',language);
-const Field=({title,value}:{title:string;value:React.ReactNode})=><div className="min-w-0">
-  <dt className="text-sm text-taxpay-muted">{title}</dt>
-  <dd className="mt-1 break-words text-sm font-medium text-taxpay-text">{value||'—'}</dd>
-</div>;
-const FactGrid=({children}:{children:React.ReactNode})=><dl className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{children}</dl>;
+const Field=FactSummaryItem;
+const FactGrid=FactSummaryGrid;
 const LedgerSection=({section,language}:{section:string;language:Language})=><span className="inline-flex max-w-full items-start gap-1"><span className="min-w-0 break-words">{formatSourceHeadSection(section,'source-section')}</span><PaymentHeadLawInfo ledgerSection={section} language={language}/></span>;
 
 const isCanonicalStatus=(value?:string|null):value is CanonicalPaymentStatus=>
@@ -129,11 +127,13 @@ export function PaymentLifecycleDetails({record,language}:{record:PaymentLifecyc
         <strong className="text-xl tabular-nums">{money(record.amountMinor,language)}</strong>
       </div>
       <h3 className="mb-3 text-sm font-semibold">{t('Payment identity','পেমেন্ট পরিচিতি')}</h3>
-      <FactGrid>
-        <Field title={t('Tax event ID','কর ঘটনার আইডি')} value={record.taxEventId||unavailable(language)}/>
-        <Field title={t('Payment transaction ID','পেমেন্ট লেনদেন আইডি')} value={record.transactionId||unavailable(language)}/>
-        <Field title={t('Challan / receipt no.','চালান / রসিদ নম্বর')} value={record.challanNo||unavailable(language)}/>
-      </FactGrid>
+      <FactGrid
+        items={[
+          { label: t('Tax event ID','কর ঘটনার আইডি'), value: record.taxEventId||unavailable(language) },
+          { label: t('Payment transaction ID','পেমেন্ট লেনদেন আইডি'), value: record.transactionId||unavailable(language) },
+          { label: t('Challan / receipt no.','চালান / রসিদ নম্বর'), value: record.challanNo||unavailable(language) },
+        ]}
+      />
       <div className="mt-4 grid gap-3 sm:grid-cols-2">
         <div className="rounded-lg bg-taxpay-surface-subtle p-3"><p className="text-sm text-taxpay-muted">{t('Financial receipt status','আর্থিক রসিদের অবস্থা')}</p><p className="mt-1 text-sm font-semibold">{stateText(record.financialReceiptStatus)}</p></div>
         <div className="rounded-lg bg-taxpay-surface-subtle p-3"><p className="text-sm text-taxpay-muted">{t('Tax-credit status','কর ক্রেডিটের অবস্থা')}</p><p className="mt-1 text-sm font-semibold">{stateText(record.taxCreditStatus)}</p></div>
@@ -145,16 +145,18 @@ export function PaymentLifecycleDetails({record,language}:{record:PaymentLifecyc
         <div className="rounded-lg border border-taxpay-border p-3"><p className="text-sm text-taxpay-muted">{t('Payer','পরিশোধকারী')}</p><p className="mt-1 font-semibold">{record.payerName||unavailable(language)}</p><p className="break-all text-sm text-taxpay-muted">{t('TIN','টিআইএন')}: {record.payerTin||'—'}</p></div>
         <div className="rounded-lg border border-taxpay-border p-3"><p className="text-sm text-taxpay-muted">{t('Taxpayer','করদাতা')}</p><p className="mt-1 font-semibold">{record.taxpayerName||unavailable(language)}</p><p className="break-all text-sm text-taxpay-muted">{t('TIN','টিআইএন')}: {record.taxpayerTin||'—'}</p></div>
       </div>
-      <FactGrid>
-        <Field title={t('Assessment year','করবর্ষ')} value={record.assessmentYear}/>
-        <Field title={t('Income year','আয়বর্ষ')} value={record.incomeYear||unavailable(language)}/>
-        <Field title={t('Payment type','পেমেন্টের ধরন')} value={record.paymentType}/>
-        <Field title={t('Tax zone','কর অঞ্চল')} value={record.taxZone||unavailable(language)}/>
-        <Field title={t('Tax circle','কর সার্কেল')} value={record.taxCircle||unavailable(language)}/>
-        <Field title={t('Payment channel','পেমেন্ট মাধ্যম')} value={record.channel||unavailable(language)}/>
-        <Field title={t('Date','তারিখ')} value={dateTime(record.createdAt,language)}/>
-        <Field title={t('Current status','বর্তমান অবস্থা')} value={stateText(record.status)}/>
-      </FactGrid>
+      <FactGrid
+        items={[
+          { label: t('Assessment year','করবর্ষ'), value: record.assessmentYear },
+          { label: t('Income year','আয়বর্ষ'), value: record.incomeYear||unavailable(language) },
+          { label: t('Payment type','পেমেন্টের ধরন'), value: record.paymentType },
+          { label: t('Tax zone','কর অঞ্চল'), value: record.taxZone||unavailable(language) },
+          { label: t('Tax circle','কর সার্কেল'), value: record.taxCircle||unavailable(language) },
+          { label: t('Payment channel','পেমেন্ট মাধ্যম'), value: record.channel||unavailable(language) },
+          { label: t('Date','তারিখ'), value: dateTime(record.createdAt,language) },
+          { label: t('Current status','বর্তমান অবস্থা'), value: stateText(record.status) },
+        ]}
+      />
     </section>
     {Boolean(record.allocations?.length)&&<section className="rounded-xl border border-taxpay-border bg-white p-4">
       <h3 className="mb-2 text-sm font-semibold">{t('Taxpayer allocations','করদাতা অনুযায়ী বরাদ্দ')}</h3>
@@ -173,7 +175,7 @@ export function PaymentLifecycleDetails({record,language}:{record:PaymentLifecyc
       <section className="rounded-xl border border-taxpay-border bg-white p-4">
         <h3 className="mb-3 text-sm font-semibold">{t('Activity history','কার্যক্রমের ইতিহাস')}</h3>
         {record.events.length?<ol className="space-y-3">{record.events.map(e=><li key={e.id} className="text-sm">
-          <p className="font-medium">{e.title}</p>
+          <p className="font-normal">{e.title}</p>
           <p className="text-sm text-taxpay-muted">{e.actor||t('Actor unavailable','কার্যকারী অনুপস্থিত')} · {e.source||record.source||t('Source unavailable','উৎস পাওয়া যায়নি')}</p>
           <p className="text-sm text-taxpay-muted">{dateTime(e.occurredAt,language)}</p>
         </li>)}</ol>:<p className="text-sm text-taxpay-muted">{t('No recorded history.','কোনো ইতিহাস নেই।')}</p>}
@@ -181,11 +183,13 @@ export function PaymentLifecycleDetails({record,language}:{record:PaymentLifecyc
     </div>
     <section className="rounded-xl border border-taxpay-border bg-white p-4">
       <h3 className="mb-3 text-sm font-semibold">{t('Tax treatment','কর সমন্বয়')}</h3>
-      <FactGrid>
-        <Field title={t('Liability settled','নিষ্পত্তিকৃত করদায়')} value={stateText(record.liabilitySettled)}/>
-        <Field title={t('Tax credit','কর ক্রেডিট')} value={stateText(record.taxCreditStatus)}/>
-        <Field title={t('Remaining balance','অবশিষ্ট ব্যালেন্স')} value={stateText(record.remainingBalance)}/>
-      </FactGrid>
+      <FactGrid
+        items={[
+          { label: t('Liability settled','নিষ্পত্তিকৃত করদায়'), value: stateText(record.liabilitySettled) },
+          { label: t('Tax credit','কর ক্রেডিট'), value: stateText(record.taxCreditStatus) },
+          { label: t('Remaining balance','অবশিষ্ট ব্যালেন্স'), value: stateText(record.remainingBalance) },
+        ]}
+      />
       <h3 className="mb-2 mt-4 text-sm font-semibold">{t('Where this payment counts','এই পেমেন্ট কোথায় গণনা হয়')}</h3>
       <p className="text-sm text-taxpay-muted">{t('A saved payment record is separate from Treasury settlement and tax-ledger credit. Credit is shown only when verified source events establish it.',
         'সংরক্ষিত পেমেন্ট, ট্রেজারি নিষ্পত্তি ও কর লেজারের ক্রেডিট পৃথক। যাচাইকৃত উৎসে নিশ্চিত হলেই ক্রেডিট দেখানো হয়।')}</p>
@@ -268,7 +272,7 @@ export function EventBasedTaxLedger({events,language,year,onYearChange,financial
     />
     {simulationPresentation&&<p role="note" data-testid="simulation-ledger-notice" className="rounded-lg border border-taxpay-border bg-taxpay-light p-3 text-sm font-semibold">{t('Simulation only — fictional User1 scenario postings and balances. Not official NBR liabilities, credits, challans or account transactions.','শুধু সিমুলেশন — কাল্পনিক User1-এর পোস্টিং ও ব্যালেন্স। সরকারি এনবিআর দায়, ক্রেডিট, চালান বা অ্যাকাউন্ট লেনদেন নয়।')}</p>}
     <div className="taxpay-ledger-summary-card flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-taxpay-border bg-white px-5 py-4">
-      <div><p className="text-sm font-medium text-taxpay-text">{simulationPresentation?t('Simulated ledger activity','সিমুলেশন লেজার কার্যক্রম'):t('Recorded ledger activity','নথিভুক্ত লেজার কার্যক্রম')}</p>
+      <div><p className="text-sm font-semibold text-taxpay-text">{simulationPresentation?t('Simulated ledger activity','সিমুলেশন লেজার কার্যক্রম'):t('Recorded ledger activity','নথিভুক্ত লেজার কার্যক্রম')}</p>
         <p className="mt-1 text-sm text-taxpay-muted">{t('A payment record alone does not confirm a tax credit.','শুধু পেমেন্ট রেকর্ড থাকলেই কর ক্রেডিট নিশ্চিত হয় না।')}</p></div>
       <div className="border-taxpay-border text-left sm:border-l sm:pl-5 sm:text-right">
         <p className="text-sm text-taxpay-muted">{simulationPresentation?t('Simulated balance for selected year','নির্বাচিত করবর্ষের সিমুলেশন ব্যালেন্স'):showRecordedScenarioBalance?t('Calculated balance for selected year','নির্বাচিত করবর্ষের হিসাবকৃত ব্যালেন্স'):t('Balance after eligible entries','যোগ্য এন্ট্রির পর ব্যালেন্স')}</p>
@@ -325,7 +329,7 @@ export function EventBasedTaxLedger({events,language,year,onYearChange,financial
           value={sourceFilter} onChange={e=>setSourceFilter(e.target.value)}
           className="text-sm">
           <option value="all">{t('All sources','সব উৎস')}</option>
-          <option value="SOHOJKOR">Sohojkor</option>
+          <option value="SOHOJKOR">{t('Sohojkor','সহজকর')}</option>
           {Object.entries(EXTERNAL_LEDGER_SOURCES).map(([code,label])=><option key={code} value={code}>{label}</option>)}
         </UiSelect>
       </label>}
@@ -354,7 +358,7 @@ export function EventBasedTaxLedger({events,language,year,onYearChange,financial
         ...(financialPresentation&&headFilter!=='all'?[{key:'tax-head',label:headFilter,onRemove:()=>setHeadFilter('all')}]:[]),
         ...(financialPresentation&&fromDate?[{key:'from-date',label:t('From: ','শুরু: ')+fromDate,onRemove:()=>setFromDate('')}]:[]),
         ...(financialPresentation&&toDate?[{key:'to-date',label:t('To: ','শেষ: ')+toDate,onRemove:()=>setToDate('')}]:[]),
-        ...(showExternalSources&&sourceFilter!=='all'?[{key:'source',label:sourceFilter==='SOHOJKOR'?'Sohojkor':EXTERNAL_LEDGER_SOURCES[sourceFilter as keyof typeof EXTERNAL_LEDGER_SOURCES],onRemove:()=>setSourceFilter('all')}]:[])
+        ...(showExternalSources&&sourceFilter!=='all'?[{key:'source',label:sourceFilter==='SOHOJKOR'?t('Sohojkor','সহজকর'):EXTERNAL_LEDGER_SOURCES[sourceFilter as keyof typeof EXTERNAL_LEDGER_SOURCES],onRemove:()=>setSourceFilter('all')}]:[])
       ]}/>
     <TaxPayTablePanel className="taxpay-ledger-records">
     {visible.length===0&&<TaxPayTableState>{financialPresentation&&type!=='payments'?t('No confirmed financial postings match the selected filters. Recorded payment activity remains available in Payment lifecycle.','নির্বাচিত ফিল্টারে নিশ্চিত আর্থিক পোস্টিং নেই। পেমেন্টের ধাপসমূহে নথিভুক্ত কার্যক্রম দেখা যাবে।'):t('No recorded events match the selected filters.','নির্বাচিত ফিল্টারে কোনো ঘটনা পাওয়া যায়নি।')}</TaxPayTableState>}
@@ -383,27 +387,29 @@ export function EventBasedTaxLedger({events,language,year,onYearChange,financial
         {(selected.simulationOnly&&simulationPresentation||showRecordedScenarioBalance)&&<p role="note" className="rounded-lg border border-taxpay-border bg-taxpay-light p-3 text-sm font-semibold">{t('Simulation only — no official financial effect.','শুধু সিমুলেশন — কোনো সরকারি আর্থিক প্রভাব নেই।')}</p>}
         <div className="flex items-center gap-2 text-sm text-taxpay-muted"><Clock3 size={16}/>{dateTime(selected.occurredAt,language)}</div>
         <p className="rounded-lg border border-taxpay-border bg-taxpay-light p-3 text-sm">{t('Ledger events retain their recorded source; corrections must be added as linked events.','লেজারের মূল ঘটনাটি অপরিবর্তিত থাকে; সংশোধন নতুন সংযুক্ত ঘটনা হিসেবে যোগ হয়।')}</p>
-        <FactGrid>
-          <Field title={t('Ledger entry ID','লেজার এন্ট্রি আইডি')} value={selected.id}/>
-          <Field title={t('Tax event ID','কর ঘটনার আইডি')} value={selected.taxEventId||unavailable(language)}/>
-          <Field title={t('Timestamp','সময়')} value={dateTime(selected.occurredAt,language)}/>
-          <Field title={t('Effect on balance','ব্যালেন্সের প্রভাব')} value={selected.effectMinor===null?t('None confirmed','নিশ্চিত নয়'):money(selected.effectMinor,language)}/>
-          <Field title={t('Debit (৳)','ডেবিট (৳)')} value={selected.effectMinor!==null&&selected.effectMinor>0?money(selected.effectMinor,language):'—'}/>
-          <Field title={t('Credit (৳)','ক্রেডিট (৳)')} value={selected.effectMinor!==null&&selected.effectMinor<0?money(-selected.effectMinor,language):'—'}/>
-          <Field title={t('Running balance (৳)','চলতি ব্যালেন্স (৳)')} value={canShowBalance&&selected.balanceAfterMinor!==null?money(selected.balanceAfterMinor,language):unavailable(language)}/>
-          <Field title={t('Recorded payer','নথিভুক্ত পরিশোধকারী')} value={[selected.payerName,maskTransactionTin(selected.payerTin)].filter(Boolean).join(' · ')||unavailable(language)}/>
-          <Field title={t('Recorded taxpayer','নথিভুক্ত করদাতা')} value={[selected.taxpayerName,maskTransactionTin(selected.taxpayerTin)].filter(Boolean).join(' · ')||unavailable(language)}/>
-          <Field title={t('Actor','কার্যকারী')} value={selected.actor}/>
-          <Field title={t('Source system','উৎস সিস্টেম')} value={selected.source}/>
-          {(selected.sourceCode||selected.dhara)&&<Field title={t('Dhara / section','ধারা')} value={selected.dhara?<LedgerSection section={selected.dhara} language={language}/>:t('Not supplied','উৎসে নেই')}/>}
-          {selected.creditEvidenceStatus&&<Field title={t('Tax credit evidence','কর ক্রেডিটের প্রমাণ')} value={selected.creditEvidenceStatus==='OFFICIAL_POSTING'?t('Separate official posting','স্বতন্ত্র সরকারি পোস্টিং'):t('Not verified by this record','এই রেকর্ডে যাচাই হয়নি')}/>}
-          <Field title={t('Year · component','বর্ষ · খাত')} value={selected.assessmentYear+' · '+selected.component}/>
-          <Field title={t('Amount','পরিমাণ')} value={selected.amountMinor===null?'—':money(selected.amountMinor,language)}/>
-          <Field title={t('Payment transaction','পেমেন্ট লেনদেন')} value={selected.paymentId||unavailable(language)}/>
-          <Field title={t('Challan','চালান')} value={selected.challanNo||unavailable(language)}/>
-          <Field title={t('Reference','রেফারেন্স')} value={selected.reference||'—'}/>
-          <Field title={t('Status','অবস্থা')} value={isCanonicalStatus(selected.status)?<PaymentStatusBadge status={selected.status} language={language}/>:simulationPresentation&&selected.status==='SCENARIO_POSTED'?t('Simulated posting','সিমুলেশন পোস্টিং'):selected.status||'—'}/>
-        </FactGrid>
+        <FactGrid
+          items={[
+            { label: t('Ledger entry ID','লেজার এন্ট্রি আইডি'), value: selected.id },
+            { label: t('Tax event ID','কর ঘটনার আইডি'), value: selected.taxEventId||unavailable(language) },
+            { label: t('Timestamp','সময়'), value: dateTime(selected.occurredAt,language) },
+            { label: t('Effect on balance','ব্যালেন্সের প্রভাব'), value: selected.effectMinor===null?t('None confirmed','নিশ্চিত নয়'):money(selected.effectMinor,language) },
+            { label: t('Debit (৳)','ডেবিট (৳)'), value: selected.effectMinor!==null&&selected.effectMinor>0?money(selected.effectMinor,language):'—' },
+            { label: t('Credit (৳)','ক্রেডিট (৳)'), value: selected.effectMinor!==null&&selected.effectMinor<0?money(-selected.effectMinor,language):'—' },
+            { label: t('Running balance (৳)','চলতি ব্যালেন্স (৳)'), value: canShowBalance&&selected.balanceAfterMinor!==null?money(selected.balanceAfterMinor,language):unavailable(language) },
+            { label: t('Recorded payer','নথিভুক্ত পরিশোধকারী'), value: [selected.payerName,maskTransactionTin(selected.payerTin)].filter(Boolean).join(' · ')||unavailable(language) },
+            { label: t('Recorded taxpayer','নথিভুক্ত করদাতা'), value: [selected.taxpayerName,maskTransactionTin(selected.taxpayerTin)].filter(Boolean).join(' · ')||unavailable(language) },
+            { label: t('Actor','কার্যকারী'), value: selected.actor },
+            { label: t('Source system','উৎস সিস্টেম'), value: selected.source },
+            ...(selected.sourceCode||selected.dhara ? [{ label: t('Dhara / section','ধারা'), value: selected.dhara?<LedgerSection section={selected.dhara} language={language}/>:t('Not supplied','উৎসে নেই') }] : []),
+            ...(selected.creditEvidenceStatus ? [{ label: t('Tax credit evidence','কর ক্রেডিটের প্রমাণ'), value: selected.creditEvidenceStatus==='OFFICIAL_POSTING'?t('Separate official posting','স্বতন্ত্র সরকারি পোস্টিং'):t('Not verified by this record','এই রেকর্ডে যাচাই হয়নি') }] : []),
+            { label: t('Year · component','বর্ষ · খাত'), value: selected.assessmentYear+' · '+selected.component },
+            { label: t('Amount','পরিমাণ'), value: selected.amountMinor===null?'—':money(selected.amountMinor,language) },
+            { label: t('Payment transaction','পেমেন্ট লেনদেন'), value: selected.paymentId||unavailable(language) },
+            { label: t('Challan','চালান'), value: selected.challanNo||unavailable(language) },
+            { label: t('Reference','রেফারেন্স'), value: selected.reference||'—' },
+            { label: t('Status','অবস্থা'), value: isCanonicalStatus(selected.status)?<PaymentStatusBadge status={selected.status} language={language}/>:simulationPresentation&&selected.status==='SCENARIO_POSTED'?t('Simulated posting','সিমুলেশন পোস্টিং'):selected.status||'—' },
+          ]}
+        />
         {selected.reason&&<p className="whitespace-pre-wrap break-words text-sm text-taxpay-muted">{selected.reason}</p>}
         {selected.linkedReferences?.length?<div className="text-sm"><h3 className="mb-1 font-semibold">{t('Related references','সংযুক্ত রেফারেন্স')}</h3>
           <p className="break-all text-taxpay-muted">{selected.linkedReferences.join(' · ')}</p></div>:null}

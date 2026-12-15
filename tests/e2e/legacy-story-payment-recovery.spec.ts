@@ -350,8 +350,7 @@ test('prior-browser Story1 recovery preserves original data without duplicating 
   await expect(draftsTab).toHaveAttribute('aria-pressed','true');
   const savedDraftCard=page.getByTestId('dashboard-payment-drafts').locator('[data-draft-id="'+draftId+'"]:visible');
   await expect(savedDraftCard).toBeVisible();
-  await savedDraftCard.click();
-  await page.getByRole('dialog',{name:'Saved payment draft'}).getByRole('button',{name:'Continue'}).click();
+  await savedDraftCard.getByRole('button',{name:'Continue'}).click();
   const resumed=page.getByRole('dialog',{name:'Pay Tax'});
   await expect(resumed.getByTestId('pay-again-reuse-notice')).toContainText(payment);
   // A compatible dashboard draft now resumes in the approved unified flow.

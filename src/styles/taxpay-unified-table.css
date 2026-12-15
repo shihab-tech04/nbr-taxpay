@@ -59,7 +59,7 @@
   .taxpay-taxpayer-reference .taxpay-record-page-filters {grid-template-columns:minmax(0,1fr);}
 }
 .taxpay-taxpayer-reference .taxpay-table-count {margin:0;font-size:14px;min-height:28px;}
-.taxpay-table-count__total {font-weight:500;opacity:.8;}
+.taxpay-table-count__total {font-weight: 400;opacity:.8;}
 
 /* UnifiedDataTable toolbar: title/count on the left, search/filter/actions on the right.
  * Shared by financial and service record registers; native controls remain keyboard-accessible. */
@@ -839,7 +839,7 @@ table.taxpay-unified-table {
   min-height:44px;min-width:68px;padding:0 12px;
   border:1px solid #dce3ec;border-radius:10px;
   background:#fff;color:var(--taxpay-table-text,#172033);
-  font-size:14px;font-weight:500;cursor:pointer;
+  font-size:14px;font-weight: 600;cursor:pointer;
 }
 .taxpay-table-pagination__select:focus-visible{
   outline:2px solid var(--taxpay-table-primary,#2c5ead);outline-offset:2px;
@@ -850,7 +850,7 @@ table.taxpay-unified-table {
   display:inline-flex;align-items:center;justify-content:center;gap:4px;
   border:1px solid #e5eaf0;border-radius:999px;
   background:#fff;
-  color:var(--taxpay-table-text,#172033);font-size:14px;font-weight:500;cursor:pointer;
+  color:var(--taxpay-table-text,#172033);font-size:14px;font-weight: 400;cursor:pointer;
   transition:background-color 180ms ease-in-out,border-color 180ms ease-in-out,color 180ms ease-in-out;
 }
 .taxpay-table-pagination :is(.taxpay-table-pagination__button,.taxpay-table-pagination__page):hover:not(:disabled){
@@ -1366,7 +1366,7 @@ table.taxpay-unified-table {
   display:inline-flex;align-items:center;justify-content:center;min-height:24px;
   padding:3px 8px;border-radius:var(--sobaike-radius-badge, 8px);background:var(--taxpay-table-heading,#f3f5f8);
   color:var(--taxpay-table-muted,#5f6b7a);font-size:14px;line-height:1.3;
-  white-space:nowrap;font-weight:500;
+  white-space:nowrap;font-weight: 400;
 }
 .taxpay-taxpayer-reference .taxpay-office-register__actions {
   display:flex;flex:0 1 auto;align-items:center;justify-content:flex-end;
@@ -1567,7 +1567,7 @@ table.taxpay-unified-table {
 }
 .taxpay-office-register__count,
 .taxpay-taxpayer-reference .taxpay-office-register-frame .taxpay-office-register__count {
-  padding:0;min-height:0;font-size:14px;font-weight:500;line-height:1.4;
+  padding:0;min-height:0;font-size:14px;font-weight: 400;line-height:1.4;
   background:transparent;border:0;border-radius:0;
   color:var(--taxpay-table-muted,#526071);white-space:nowrap;
   font-variant-numeric:tabular-nums;
@@ -2018,7 +2018,7 @@ table.taxpay-unified-table {
 .taxpay-taxpayer-reference .taxpay-office-register-frame
 :is(.taxpay-office-register__search-label, .taxpay-office-register__count, .taxpay-table-pagination__info) {
   font-size: var(--taxpay-register-meta);
-  font-weight: 500;
+  font-weight: 400;
   line-height: 1.5;
 }
 .taxpay-taxpayer-reference .taxpay-office-register-frame
@@ -2060,7 +2060,7 @@ table.taxpay-unified-table {
   padding: 6px 12px;
   color: var(--taxpay-table-muted, #5f6b7a);
   font-size: var(--taxpay-font-meta, .875rem);
-  font-weight: 500;
+  font-weight: 400;
   line-height: 1.5;
 }
 @media (max-width:767px) {
@@ -2454,7 +2454,7 @@ table.taxpay-unified-table {
   border-radius: 8px;
   border: 1px solid transparent;
   font-size: var(--taxpay-font-meta, .875rem);
-  font-weight: 500;
+  font-weight: 400;
   line-height: 1.35;
   white-space: normal;
   overflow-wrap: normal;

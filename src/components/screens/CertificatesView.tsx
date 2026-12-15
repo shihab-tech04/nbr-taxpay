@@ -19,6 +19,8 @@ import {TaxPayActiveFilterChips,TaxPayAssessmentYearFilter,TaxPayOfficeRegisterF
 import {formatUiDateTime} from '../../utils/timeFormat';
 import {collectAssessmentYearOptions,countActiveTableFilters,downloadTableCsv,normalizeAssessmentYearValue} from '../../utils/unifiedTableHelpers';
 import {UiButton} from '../ui/Controls';
+import {StatusNoticeCard} from '../ui/StatusNoticeCard';
+import {CERTIFICATES_NOTICE_COPY} from '../../locales/citizenCopy';
 
 type CertificatePreview = 'ANNUAL_PAYMENT' | 'WITHHOLDING_PROOF' | 'TRAVEL_CLEARANCE';
 
@@ -182,11 +184,12 @@ export const CertificatesView: React.FC<{ activityTabs?: boolean }> = ({ activit
         description={label('View issued tax credit certificates and your separately recorded payment documents.', 'ইস্যুকৃত কর ক্রেডিট সনদপত্র ও পৃথকভাবে সংরক্ষিত পেমেন্ট নথি দেখুন।')}
       />
       {activityTabs ? <TaxpayerActivityTabs actions={summaryButton} /> : <TaxpayerPageControlsRow actions={summaryButton} />}
-      <section data-testid="issued-tax-credit-certificates" className="rounded-xl border border-taxpay-border bg-white p-4 sm:p-6" aria-labelledby="issued-tax-credit-title">
-        <h2 id="issued-tax-credit-title" className="text-base font-semibold text-taxpay-text">{label('Issued tax credit certificates','ইস্যুকৃত কর ক্রেডিট সনদপত্র')}</h2>
-        <p className="mt-2 text-sm text-taxpay-muted" role="status">{label('No issuer-verified tax credit certificates are available for this account. Government-issued certificates can be viewed and downloaded only after the issuing service is connected and ownership is verified. Payment summaries below are not tax credit certificates.',
-          'এই অ্যাকাউন্টে ইস্যুকারী কর্তৃপক্ষের যাচাইকৃত কর ক্রেডিট সনদপত্র নেই। ইস্যুকারী সেবা সংযুক্ত ও মালিকানা যাচাই হলে সনদপত্র দেখা ও ডাউনলোড করা যাবে। নিচের পেমেন্ট সারসংক্ষেপ কর ক্রেডিট সনদপত্র নয়।')}</p>
-      </section>
+      <StatusNoticeCard
+        testId="issued-tax-credit-certificates"
+        titleId="issued-tax-credit-title"
+        title={CERTIFICATES_NOTICE_COPY[language].issuedTitle}
+        description={CERTIFICATES_NOTICE_COPY[language].issuedNotice}
+      />
       <h2 className="text-base font-semibold text-taxpay-text">{label('Receipts & payment records','রসিদ ও পেমেন্ট রেকর্ড')}</h2>
       <section className="rounded-xl border border-taxpay-border bg-white p-4 sm:p-6" aria-labelledby="certificate-preview-title">
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-3" role="group" aria-label={label('Choose a summary', 'সারসংক্ষেপ বাছুন')}>

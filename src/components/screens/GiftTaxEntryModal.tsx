@@ -191,13 +191,13 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
   };
 
   const doneeOptions = [
-    {value: 'clients', label: t('Clients', 'ক্লায়েন্ট'), group: t('CLIENTS', 'ক্লায়েন্ট')},
+    {value: 'clients', label: t('Clients', 'ক্লায়েন্ট'), group: t('Clients', 'ক্লায়েন্ট')},
     ...BENEFICIARY_RELATIONS.map((relation) => ({
       value: 'friends_family:' + relation,
       label: beneficiaryFinalTagLabel('friends_family', relation, language) ?? relation,
-      group: t('FRIENDS & FAMILY MEMBERS', 'বন্ধু ও পরিবারের সদস্য'),
+      group: t('Friends & family members', 'বন্ধু ও পরিবারের সদস্য'),
     })),
-    {value: 'others', label: t('Others — specify', 'অন্যান্য — লিখুন'), group: t('OTHERS', 'অন্যান্য')},
+    {value: 'others', label: t('Others — specify', 'অন্যান্য — লিখুন'), group: t('Others', 'অন্যান্য')},
   ];
   const committedDoneeClass = beneficiaryChoiceParts(committedDoneeChoice);
   const committedDoneeValid = validBeneficiaryClassification(committedDoneeClass.tag, committedDoneeClass.relationship, committedDoneeOther);

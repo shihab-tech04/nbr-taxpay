@@ -124,7 +124,7 @@
   color: var(--citizen-text, #172033);
   font-size: 14px;
   line-height: 1.45;
-  font-weight: 650;
+  font-weight: 600;
 }
 .taxpay-citizen-shell .gift-tax-field-control {
   display: block;
@@ -161,7 +161,7 @@
   color: var(--citizen-text, #172033);
   font: inherit;
   font-size: 14px;
-  font-weight: 650;
+  font-weight: 600;
   cursor: pointer;
 }
 .taxpay-citizen-shell .gift-tax-action--secondary:hover {
@@ -271,10 +271,10 @@
   vertical-align:top;
 }
 .taxpay-citizen-shell .gift-tax-preview-table tbody th {
-  text-align:left;font-weight:550;color:#566982;
+  text-align:left;font-weight: 400;color:#566982;
 }
 .taxpay-citizen-shell .gift-tax-preview-table tbody td {
-  text-align:right;color:#1a2b47;font-weight:650;
+  text-align:right;color:#1a2b47;font-weight: 600;
 }
 .taxpay-citizen-shell .gift-tax-preview-table tbody tr {border-top:1px solid #e4eaf3}
 .taxpay-citizen-shell .gift-tax-preview .unified-v5-review-total {
@@ -301,7 +301,7 @@
 }
 .taxpay-citizen-shell .gift-tax-sample-receipt__fields dt {color:#59708b;font-size:14px}
 .taxpay-citizen-shell .gift-tax-sample-receipt__fields dd {
-  text-align:right;overflow-wrap:anywhere;font-size:14px;font-weight:650;color:#1b304e;
+  text-align:right;overflow-wrap:anywhere;font-size:14px;font-weight: 600;color:#1b304e;
 }
 .taxpay-citizen-shell .gift-tax-simulation-receipt {min-width:0}
 @media(max-width:620px){

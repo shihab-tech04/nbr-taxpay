@@ -244,7 +244,10 @@ test('Phase 3: starting another checkout clears immutable Pay Again provenance',
 
 test('Phase 3: Pay Again invalid resumed draft exposes validation instead of disabling Continue',()=>{
   const source=readFileSync(new URL('../src/components/screens/GuestPayment.tsx',import.meta.url),'utf8');
-  assert.ok(source.includes('disabled={!initialReuse && otherBatch && (!batchValid || !storyAmountSupported)}'),
+  const footerSource=readFileSync(new URL('../src/components/screens/guest-payment/GuestPaymentEmbeddedFooter.tsx',import.meta.url),'utf8');
+  assert.ok(
+    source.includes('step2Disabled={!initialReuse && otherBatch && (!batchValid || !storyAmountSupported)}')
+      && footerSource.includes('disabled={step2Disabled}'),
     'Pay Again must allow the review action to report the precise error');
   assert.ok(source.includes('if (!storyAmountSupported && !(storyAmountMinor !== null && storyAmountMinor > MAX_STORY_AMOUNT_MINOR))'),
     'Invalid amounts must still be rejected before checkout');

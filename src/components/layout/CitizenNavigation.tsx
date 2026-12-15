@@ -373,7 +373,7 @@ export function CitizenNavigation() {
         >
           <div className="mx-auto flex min-h-[60px] w-full max-w-[1240px] items-center justify-between gap-3 px-4 py-2 sm:px-6">
             {unifiedBrandButton}
-            <p className="text-right text-sm font-medium text-taxpay-muted">
+            <p className="text-right text-sm font-normal text-taxpay-muted">
               {bn ? 'পেমেন্টের ধাপ · নিচের নির্দেশনা অনুসরণ করুন' : 'Payment steps · follow the instructions below'}
             </p>
           </div>

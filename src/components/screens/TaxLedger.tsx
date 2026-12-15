@@ -17,15 +17,16 @@ import {recordedActivityCategoryLabel} from '../../services/activityRecordedCate
 import {UiButton} from '../ui/Controls';
 
 function projectRecordedEvents(rows:readonly SimulationTransaction[],language:'en'|'bn'):TaxAccountEvent[]{
+  const tr=(en:string,bn:string)=>language==='bn'?bn:en;
   return rows.flatMap(tx=>{
     // Each allocation owns its assessment year and amount. A mixed-year payment
     // must never be hidden under "Multiple years" or counted against the wrong AY.
     const lines=tx.allocations.length?tx.allocations:[{
-      id:'unallocated',assessmentYear:'Unavailable',amountMinor:tx.totalMinor,category:'UNALLOCATED'
+      id:'unallocated',assessmentYear:tr('Unavailable','পাওয়া যায়নি'),amountMinor:tx.totalMinor,category:'UNALLOCATED'
     }];
     const recorded=tx.events.length?tx.events:[{
       id:'payment-record',occurredAt:tx.createdAt,
-      action:'PAYMENT_RECORD_PRESENT',note:'Payment record present in SQL'
+      action:'PAYMENT_RECORD_PRESENT',note:tr('Payment record present in SQL','SQL-এ পেমেন্ট রেকর্ড সংরক্ষিত আছে')
     }];
     return recorded.flatMap(event=>lines.map((line,index)=>({
       id:tx.transactionId+':'+event.id+':'+line.id+':'+index,
@@ -39,8 +40,8 @@ function projectRecordedEvents(rows:readonly SimulationTransaction[],language:'e
       // Recording a payment event never establishes a tax liability or credit.
       effectMinor:null,
       balanceAfterMinor:null,
-      actor:'Not recorded',
-      source:'Sohojkor payment event',
+      actor:tr('Not recorded','নথিভুক্ত নয়'),
+      source:tr('Sohojkor payment event','সহজকর পেমেন্ট ইভেন্ট'),
       payerName:tx.payer,
       taxpayerName:'beneficiary' in line&&typeof line.beneficiary==='string'?line.beneficiary:undefined,
       taxEventId:undefined,
@@ -53,16 +54,17 @@ function projectRecordedEvents(rows:readonly SimulationTransaction[],language:'e
   });
 }
 function paymentRecord(tx:SimulationTransaction,language:'en'|'bn'):PaymentLifecycleRecord{
+  const tr=(en:string,bn:string)=>language==='bn'?bn:en;
   return {
     reference:tx.id,transactionId:tx.transactionId,payerName:tx.payer,
     assessmentYear:[...new Set(tx.allocations.map(a=>a.assessmentYear))].join(', '),
     paymentType:[...new Set(tx.allocations.map(a=>simulationCategoryLabels[a.category]?.[language]||a.category))].join(', '),
     amountMinor:tx.totalMinor,createdAt:tx.createdAt,status:tx.state,
-    financialReceiptStatus:'Not verified',taxCreditStatus:'Not verified',
-    source:'TaxPay payment event',
+    financialReceiptStatus:tr('Not verified','যাচাই হয়নি'),taxCreditStatus:tr('Not verified','যাচাই হয়নি'),
+    source:tr('Sohojkor payment event','সহজকর পেমেন্ট ইভেন্ট'),
     events:tx.events.map(e=>({id:String(e.id),title:e.action.replaceAll('_',' '),
-      occurredAt:e.occurredAt,source:'Sohojkor SQL',note:e.note})),
-    allocations:tx.allocations.map(a=>({id:a.id,title:a.beneficiary+' · '+(simulationCategoryLabels[a.category]?.en||a.category),
+      occurredAt:e.occurredAt,source:tr('Sohojkor SQL','সহজকর SQL'),note:e.note})),
+    allocations:tx.allocations.map(a=>({id:a.id,title:a.beneficiary+' · '+(simulationCategoryLabels[a.category]?.[language]||a.category),
       assessmentYear:a.assessmentYear,amountMinor:a.amountMinor}))
   };
 }
@@ -120,7 +122,7 @@ export const TaxLedger:React.FC=()=>{
     }
     void load().then(rows=>{if(live)setSnapshot({key:ownerKey,rows,state:'ready',error:''});})
       .catch(error=>{if(live)setSnapshot({key:ownerKey,rows:[],state:'error',
-        error:error instanceof Error?error.message:'History unavailable'});});
+        error:error instanceof Error?error.message:t('History unavailable','ইতিহাস পাওয়া যাচ্ছে না')});});
     const onRecovered=()=>{if(live)setRevision(v=>v+1);};
     window.addEventListener('taxpay:story-payments-recovered',onRecovered);
     window.addEventListener('taxpay:received-notices-changed',onRecovered);

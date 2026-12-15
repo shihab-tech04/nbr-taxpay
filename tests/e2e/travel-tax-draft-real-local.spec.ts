@@ -137,7 +137,6 @@ test('signed-in Travel Tax draft survives refresh, rechecks passengers and stays
     await owner.reload();
 
     const dashboard = owner.getByTestId('dashboard-payment-drafts');
-    const draftDetail = owner.getByRole('dialog', { name: /^(Saved payment draft|সংরক্ষিত পেমেন্ট খসড়া)$/ });
     const draftCard = dashboard.locator('[data-draft-id]:visible').filter({ hasText: /travel tax|ভ্রমণ কর/i }).first();
     await expect(draftCard).toBeVisible();
     const draftId = await draftCard.getAttribute('data-draft-id');
@@ -190,9 +189,7 @@ test('signed-in Travel Tax draft survives refresh, rechecks passengers and stays
     await expect(owner.locator('.taxpay-citizen-shell')).toHaveAttribute('lang', 'bn');
 
     // Preview identity fields were redacted. Re-enter and recheck every passenger in the restored batch.
-    await reauthenticatedDraft.click();
-    await expect(draftDetail).toBeVisible();
-    await draftDetail.getByRole('button', { name: 'চালিয়ে যান', exact: true }).click();
+    await reauthenticatedDraft.getByRole('button', { name: 'চালিয়ে যান', exact: true }).click();
     const resumed = owner.locator('.taxpay-modal').filter({ has: owner.locator('.travel-flow') });
     const resumedFlow = resumed.locator('.travel-flow');
     await expect(resumedFlow).toHaveAttribute('data-step', '0');

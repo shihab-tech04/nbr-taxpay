@@ -5,11 +5,11 @@
 .payment-form-section__heading::-webkit-details-marker{display:none}
 .payment-form-section__heading:focus-visible{outline:3px solid #8ab5ec;outline-offset:-3px}
 .payment-form-section[open]>.payment-form-section__heading{border-bottom:1px solid #e6ebf2}
-.payment-form-section__number{display:grid;place-items:center;flex:none;width:31px;height:31px;border-radius:9px;background:#edf3ff;color:#2c5ead;font-size:14px;font-weight:800}
+.payment-form-section__number{display:grid;place-items:center;flex:none;width:31px;height:31px;border-radius:9px;background:#edf3ff;color:#2c5ead;font-size:14px;font-weight: 700}
 .payment-form-section__heading-copy{flex:1;display:grid;gap:3px}
-.payment-form-section__heading-copy strong{font-size:14px;font-weight:750}
-.payment-form-section__heading-copy small{font-size:var(--taxpay-type-body);color:#566982;font-weight:450}
-.payment-form-section__heading-copy h2{font-size:var(--taxpay-type-h3);font-weight:750;line-height:1.4;margin:0}
+.payment-form-section__heading-copy strong{font-size:14px;font-weight: 700}
+.payment-form-section__heading-copy small{font-size:var(--taxpay-type-body);color:#566982;font-weight: 400}
+.payment-form-section__heading-copy h2{font-size:var(--taxpay-type-h3);font-weight: 700;line-height:1.4;margin:0}
 .payment-form-section__heading-copy p{font-size:var(--taxpay-type-body);line-height:1.45;color:#566982;margin:0}
 .payment-form-section--static .payment-form-section__heading{cursor:default;border-bottom:1px solid #e6ebf2;min-height:0}
 .payment-form-section__chevron{flex:none;color:#71839e;transition:transform .2s}
@@ -117,13 +117,13 @@
 .payment-review__panel,.payment-review__total-card{border:1px solid #dee7f2;border-radius:14px;background:#fff;overflow:hidden}
 .payment-review__panel{padding:19px}
 .payment-review__section-title{display:flex;align-items:flex-start;gap:12px;margin-bottom:14px}
-.payment-review__section-title h2{font-size:17px;line-height:1.35;color:#142d53;font-weight:800;margin:0}
+.payment-review__section-title h2{font-size:17px;line-height:1.35;color:#142d53;font-weight: 700;margin:0}
 .payment-review__section-title p{font-size:14px;color:#405a74;margin:5px 0 0;line-height:1.5}
-.payment-review__section-number{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:#eaf3ff;color:#265da7;font-size:14px;font-weight:800;flex:none}
+.payment-review__section-number{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:#eaf3ff;color:#265da7;font-size:14px;font-weight: 700;flex:none}
 .payment-review__rows{display:grid;grid-template-columns:1fr 1fr;gap:0 19px;margin:0}
 .payment-review__rows>div{display:grid;align-content:start;gap:4px;border-bottom:1px solid #ebf0f5;padding:11px 0;min-width:0}
 .payment-review__rows dt{color:#405a74;font-size:14px;font-weight:600}
-.payment-review__rows dd{margin:0;overflow-wrap:anywhere;font-size:14px;font-weight:750;line-height:1.6;color:#183353}
+.payment-review__rows dd{margin:0;overflow-wrap:anywhere;font-size:14px;font-weight: 700;line-height:1.6;color:#183353}
 .payment-review__note{background:#f5f8fd;border-radius:9px;padding:12px;font-size:14px;color:#516884;margin:15px 0 0;overflow-wrap:anywhere}
 .payment-review__channels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
 .payment-review__channel{position:relative;display:flex;text-align:left;align-items:center;gap:12px;min-height:72px;border:1px solid var(--citizen-border);border-radius:10px;padding:12px;background:var(--citizen-surface);color:var(--citizen-primary-dark);cursor:pointer}
@@ -164,15 +164,15 @@
 .payment-review__aside{display:grid;gap:13px;position:sticky;top:0;min-width:0}
 .payment-review__total-card{background:#f6faff;padding:19px}
 .payment-review__total-label{font-size:14px;font-weight:700;color:#405a74;margin:0}
-.payment-review__total-figure{font-size:29px;font-weight:850;color:#245aa0;display:block;margin:4px 0 18px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.payment-review__total-figure{font-size:29px;font-weight: 700;color:#245aa0;display:block;margin:4px 0 18px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
 .payment-review__breakdown{border-top:1px solid #dce7f6;margin:0;padding-top:11px;display:grid;gap:11px}
 .payment-review__breakdown>div{display:flex;justify-content:space-between;gap:8px;font-size:14px;color:#405a74}
-.payment-review__breakdown dd{margin:0;color:#274361;font-size:14px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.payment-review__breakdown dd{margin:0;color:#274361;font-size:14px;font-weight: 700;font-variant-numeric:tabular-nums;white-space:nowrap}
 .payment-review__breakdown-fee{border-top:1px dashed #c9d8ea;padding-top:10px}
-.payment-review__ack{display:flex;gap:11px;align-items:flex-start;margin-top:18px;padding:14px;border:1px solid #c9daef;border-radius:11px;background:#f9fbfe;font-size:14px;line-height:1.55;font-weight:500;color:#395777;cursor:pointer}
+.payment-review__ack{display:flex;gap:11px;align-items:flex-start;margin-top:18px;padding:14px;border:1px solid #c9daef;border-radius:11px;background:#f9fbfe;font-size:14px;line-height:1.55;font-weight: 400;color:#395777;cursor:pointer}
 .payment-review__ack input{margin-top:2px}
 .payment-review__standalone-actions{grid-column:1/-1;display:flex;justify-content:space-between;gap:12px}
-.payment-review__standalone-actions button,.payment-lifecycle__actions button{min-height:44px;display:inline-flex;justify-content:center;align-items:center;gap:8px;padding:10px 16px;border-radius:10px;font-size:14px;font-weight:750}
+.payment-review__standalone-actions button,.payment-lifecycle__actions button{min-height:44px;display:inline-flex;justify-content:center;align-items:center;gap:8px;padding:10px 16px;border-radius:10px;font-size:14px;font-weight: 700}
 .payment-review__back,.payment-lifecycle__secondary{border:1px solid #cedae9;color:#45627e;background:#fff}
 .payment-review__pay,.payment-lifecycle__primary{color:white;background:#285eaa}
 .payment-review__pay:disabled{opacity:.45;cursor:not-allowed}
@@ -196,7 +196,7 @@
 .payment-lifecycle__progress-detail .payment-lifecycle__details{border-top:1px solid #e5edf6}
 .payment-receipt-details{min-width:0;width:min(100%,840px);margin:0 auto}
 .payment-receipt-details.payment-flow-embedded--receipt{width:100%;max-width:none;margin:0}
-.payment-lifecycle__heading h2{font-size:18px;font-weight:850;margin:0;line-height:1.4}
+.payment-lifecycle__heading h2{font-size:18px;font-weight: 700;margin:0;line-height:1.4}
 .payment-lifecycle__heading p{font-size:14px;color:#405a74;margin:6px 0 0;line-height:1.6}
 .payment-lifecycle__symbol{display:grid;place-items:center;width:28px;height:28px;color:#2968b2;flex:none}
 .payment-lifecycle__heading--failed .payment-lifecycle__symbol{color:#b64242}
@@ -204,14 +204,14 @@
 .payment-lifecycle__details{display:flex;flex-direction:column-reverse;gap:20px;padding:20px 21px}
 .payment-lifecycle__references{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 20px;margin:0;padding-top:16px;border-top:1px solid var(--citizen-border)}
 .payment-lifecycle__references>div{display:grid;gap:4px;min-width:0}
-.payment-lifecycle__references dt{font-size:14px;color:#405a74;font-weight:650}
-.payment-lifecycle__references dd{font-size:14px;font-weight:800;font-family:ui-monospace,monospace;overflow-wrap:anywhere;margin:0;color:#204269}
+.payment-lifecycle__references dt{font-size:14px;color:#405a74;font-weight: 600}
+.payment-lifecycle__references dd{font-size:14px;font-weight: 700;font-family:ui-monospace,monospace;overflow-wrap:anywhere;margin:0;color:#204269}
 .payment-lifecycle__timeline{list-style:none;margin:0;padding:0;display:grid;gap:11px}
-.payment-lifecycle__timeline li{display:grid;grid-template-columns:23px minmax(0,1fr);align-items:start;gap:10px;font-size:14px;font-weight:650;line-height:1.55;color:var(--citizen-text)}
+.payment-lifecycle__timeline li{display:grid;grid-template-columns:23px minmax(0,1fr);align-items:start;gap:10px;font-size:14px;font-weight: 600;line-height:1.55;color:var(--citizen-text)}
 .payment-lifecycle__timeline small{display:none}
-.payment-lifecycle__event-dot{display:grid;place-items:center;background:#e0f4eb;color:#167651;border-radius:50%;height:23px;width:23px;flex:none;font-size:14px;font-weight:800}
+.payment-lifecycle__event-dot{display:grid;place-items:center;background:#e0f4eb;color:#167651;border-radius:50%;height:23px;width:23px;flex:none;font-size:14px;font-weight: 700}
 .payment-lifecycle__event--failed .payment-lifecycle__event-dot{background:#fee4e4;color:#a92424}
-.payment-lifecycle__waiting{color:#405a74!important;font-weight:550!important}
+.payment-lifecycle__waiting{color:#405a74!important;font-weight: 400!important}
 .payment-lifecycle__waiting .payment-lifecycle__event-dot{background:#edf1f6;color:#728ba7}
 .payment-lifecycle__result{display:flex;align-items:flex-start;gap:10px;margin:0 20px 16px;padding:11px 13px;border-radius:9px;font-size:14px;line-height:1.55}
 .payment-lifecycle__result p{margin:0}
@@ -251,7 +251,7 @@
 .taxpay-taxpayer-list__limit{font-size:14px;color:#526681;margin:0}
 .taxpay-taxpayer-row__confirmation{display:flex;flex-wrap:wrap;align-items:center;gap:8px;border-top:1px solid #e6ebf2;padding-top:12px}
 .taxpay-taxpayer-row__confirmation p{flex-basis:100%;margin:0;font-size:14px;color:#813040}
-.taxpay-taxpayer-row__confirmation button{border-radius:8px;min-height:44px;padding:0 13px;font-size:14px;font-weight:650;border:1px solid #dce5f0}
+.taxpay-taxpayer-row__confirmation button{border-radius:8px;min-height:44px;padding:0 13px;font-size:14px;font-weight: 600;border:1px solid #dce5f0}
 .taxpay-taxpayer-row__confirmation button:first-of-type{background:#a3283c;color:white;border-color:#a3283c}
 @media(max-width:575px){.taxpay-taxpayer-row{padding:12px}.taxpay-taxpayer-row__fields{grid-template-columns:minmax(0,1fr);gap:12px}}
 
@@ -277,7 +277,7 @@
   border-top: 1px solid var(--citizen-border, #dce5f0);
 }
 .payment-form-summary__taxpayers > h3 {
-  margin: 0 0 .2rem; font-size: 14px; font-weight: 750;
+  margin: 0 0 .2rem; font-size: 14px; font-weight: 700;
   color: var(--citizen-text, #172b4d);
 }
 .payment-form-summary__taxpayer {
@@ -300,7 +300,7 @@
 .payment-form-summary__taxpayer-name small { color: var(--citizen-muted, #526880); font-size: 14px; overflow-wrap: anywhere; }
 .payment-form-summary__taxpayer-total {
   flex: none; color: var(--citizen-primary-dark, #245aa0);
-  font-size: 14px; font-weight: 800; white-space: nowrap;
+  font-size: 14px; font-weight: 700; white-space: nowrap;
 }
 .payment-form-summary__taxpayer > summary > svg { flex: none; transition: transform .15s ease; }
 .payment-form-summary__taxpayer[open] > summary > svg { transform: rotate(180deg); }
@@ -350,7 +350,7 @@
 }
 .payment-form-summary__taxpayer-show-all small {
   font-size: 14px;
-  font-weight: 500;
+  font-weight: 400;
   color: var(--citizen-muted, #526880);
 }
 .payment-form-summary__taxpayer-show-all:hover { border-color: var(--citizen-primary, #2c5ead); background: #e5efff; }
@@ -559,7 +559,7 @@
   border-bottom: 1px solid #e2e7ec;
   color: #45566d;
   font-size: 14px;
-  font-weight: 650;
+  font-weight: 600;
   background: #fafbfc;
 }
 .payment-wizard-review .unified-v3-review__table th:last-child,
@@ -607,7 +607,7 @@
 }
 .payment-wizard-review .unified-v5-review-total__row output {
   font-size: 23px;
-  font-weight: 750;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
   color: #1b3550;
   margin-left: auto;
@@ -839,7 +839,7 @@
   position: absolute;
   inset-inline-start: 0;
   color: var(--citizen-primary-dark);
-  font-weight: 800;
+  font-weight: 700;
 }
 .payment-flow-embedded--receipt .walkin-result-benefits__actions { display: flex; flex-wrap: wrap; gap: 10px; }
 .payment-flow-embedded--receipt .walkin-result-benefits__actions button {

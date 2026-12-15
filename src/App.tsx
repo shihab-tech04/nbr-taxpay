@@ -221,7 +221,7 @@ const MainRouter: React.FC = () => {
           </p>}
           {sampleJourneysEnabled && !checkingIdentity && currentRoute !== 'beneficiaries' && (
             <nav aria-label="Local taxpayer UI review" className="mx-auto mt-4 flex max-w-[1100px] flex-wrap gap-2">
-              <button type="button" className="min-h-11 rounded-lg border border-taxpay-primary px-4 py-2 text-sm font-medium text-taxpay-primary"
+              <button type="button" className="min-h-11 rounded-lg border border-taxpay-primary px-4 py-2 text-sm font-semibold text-taxpay-primary"
                 onClick={() => { setUserRole('TAXPAYER_INDIVIDUAL'); navigate('taxpayer_home'); }}>
                 {language === 'bn' ? 'করদাতা ওয়ার্কস্পেস দেখুন' : 'Explore taxpayer workspace'}
               </button>

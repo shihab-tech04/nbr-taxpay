@@ -69,7 +69,7 @@ export const DashboardSummaryMetricStrip: React.FC<DashboardSummaryMetricStripPr
                 <UiButton
                   variant="outline"
                   onClick={item.onClick}
-                  className="mt-3 self-start !px-3 text-sm font-medium"
+                  className="mt-3 self-start !px-3 text-sm font-normal"
                 >
                   {item.actionLabel}
                 </UiButton>

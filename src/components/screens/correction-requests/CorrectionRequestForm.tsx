@@ -1,17 +1,13 @@
 import React from 'react';
 import { CheckCircle2 } from 'lucide-react';
-import { UiButton, UiInput, UiSelect, UiTextarea } from '../../ui/Controls';
-import { ASSESSMENT_YEARS } from '../../../data/mockData';
-import { formatSourceHeadSection } from '../../../data/v11SourceHeads';
-import { formatCurrency } from '../../../services/numberFormat';
+import { UiButton, UiTextarea } from '../../ui/Controls';
 import type { ChallanReceipt, Language } from '../../../types/tax';
 import {
-  activeProposedHeads,
-  correctionReceiptDescription,
-  formatCorrectionAllocationText,
   type FieldErrorMap,
   type HistoricalCorrectionReference,
 } from './helpers';
+import { CorrectionReferenceFields } from './CorrectionReferenceFields';
+import { CorrectionProposedFields } from './CorrectionProposedFields';
 
 export interface CorrectionRequestFormProps {
   formId: string;
@@ -198,234 +194,51 @@ export const CorrectionRequestForm: React.FC<CorrectionRequestFormProps> = ({
         </div>
       ) : visibleReceipts.length || visibleHistorical.length ? (
         <form id={formId} onSubmit={onSubmit} className="taxpay-correction-form space-y-5 text-base" aria-busy={busy} data-testid="correction-request-form" noValidate>
-          <fieldset className="taxpay-correction-group">
-            <legend className="taxpay-correction-group__legend">{tr('Payment details', 'পরিশোধের বিবরণ')}</legend>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              <div className="min-w-0">
-                <label htmlFor="correction-challan" className="block text-sm font-semibold text-taxpay-text mb-1">
-                  {tr('Payment reference *', 'পরিশোধের রেফারেন্স *')}
-                </label>
-                {!isReferenceLocked && totalReferenceCount > 5 && (
-                  <div className="mb-2">
-                    <UiInput
-                      type="search"
-                      value={referenceSearch}
-                      disabled={busy}
-                      onChange={(e) => onReferenceSearchChange(e.target.value)}
-                      aria-label={tr('Filter payment references', 'পরিশোধের রেফারেন্স খুঁজুন')}
-                      placeholder={tr('Filter by reference, service or year', 'রেফারেন্স, সেবা বা করবর্ষ দিয়ে খুঁজুন')}
-                    />
-                  </div>
-                )}
-                <UiSelect
-                  ref={challanRef}
-                  id="correction-challan"
-                  value={selectedChallanNo}
-                  aria-invalid={Boolean(fieldErrors.challan)}
-                  aria-describedby={fieldErrors.challan ? 'correction-challan-error' : undefined}
-                  onChange={(e) => onSelectChallanNo(e.target.value)}
-                  disabled={isReferenceLocked || busy}
-                >
-                  {!selectedChallanNo && <option value="" disabled>{tr('Select a payment', 'পেমেন্ট নির্বাচন করুন')}</option>}
-                  {filteredHistorical.map((r) => (
-                    <option key={r.reference} value={r.reference}>
-                      {r.reference} — {r.title} — {formatCurrency(r.amount, language)} ({r.year})
-                    </option>
-                  ))}
-                  {filteredReceipts.map((r) => (
-                    <option key={r.paymentTransactionId || r.id || r.challanNo} value={r.challanNo}>
-                      {r.challanNo} — {correctionReceiptDescription(r, language)} — {formatCurrency(r.totalAmount, language)} ({r.assessmentYear})
-                    </option>
-                  ))}
-                </UiSelect>
-                {fieldErrors.challan && <p id="correction-challan-error" className="mt-1 text-sm font-medium text-taxpay-error">{fieldErrors.challan}</p>}
-              </div>
+          <CorrectionReferenceFields
+            language={language}
+            busy={busy}
+            isReferenceLocked={isReferenceLocked}
+            isAllocationLocked={isAllocationLocked}
+            totalReferenceCount={totalReferenceCount}
+            referenceSearch={referenceSearch}
+            onReferenceSearchChange={onReferenceSearchChange}
+            selectedChallanNo={selectedChallanNo}
+            onSelectChallanNo={onSelectChallanNo}
+            filteredHistorical={filteredHistorical}
+            filteredReceipts={filteredReceipts}
+            displayedTin={displayedTin}
+            unavailablePlaceholder={unavailablePlaceholder}
+            requiresAllocation={requiresAllocation}
+            allocationIndex={allocationIndex}
+            onAllocationIndexChange={onAllocationIndexChange}
+            indexedAllocations={indexedAllocations}
+            allocations={allocations}
+            selectedHistorical={selectedHistorical}
+            fieldErrors={fieldErrors}
+            challanRef={challanRef}
+            allocationRef={allocationRef}
+          />
 
-              <div className="min-w-0">
-                <label htmlFor="correction-tin" className="block text-sm font-semibold text-taxpay-text mb-1">
-                  {tr('Taxpayer e-TIN', 'করদাতার ই-টিআইএন')}
-                </label>
-                <UiInput
-                  id="correction-tin"
-                  type="text"
-                  readOnly
-                  value={displayedTin}
-                  placeholder={unavailablePlaceholder}
-                  className="font-mono-plex"
-                />
-              </div>
-
-              <div className="md:col-span-2 min-w-0">
-                {requiresAllocation ? (
-                  <>
-                    <label htmlFor="correction-allocation" className="block text-sm font-semibold text-taxpay-text mb-1">
-                      {tr('Payment allocation *', 'পরিশোধের অংশ *')}
-                    </label>
-                    <UiSelect
-                      ref={allocationRef}
-                      id="correction-allocation"
-                      value={allocationIndex}
-                      disabled={busy || isAllocationLocked}
-                      aria-invalid={Boolean(fieldErrors.allocation)}
-                      aria-describedby={fieldErrors.allocation ? 'correction-allocation-error' : undefined}
-                      onChange={(e) => onAllocationIndexChange(e.target.value)}
-                    >
-                      <option value="">{tr('Select a payment allocation', 'পরিশোধের অংশ নির্বাচন করুন')}</option>
-                      {indexedAllocations.map(({ allocation: a, originalIndex }) => (
-                        <option key={a.allocationId ?? originalIndex} value={originalIndex}>
-                          {formatCorrectionAllocationText(a, language)}
-                        </option>
-                      ))}
-                    </UiSelect>
-                    {fieldErrors.allocation && <p id="correction-allocation-error" className="mt-1 text-sm font-medium text-taxpay-error">{fieldErrors.allocation}</p>}
-                  </>
-                ) : allocations.length === 1 ? (
-                  <>
-                    <label htmlFor="correction-allocation" className="block text-sm font-semibold text-taxpay-text mb-1">
-                      {tr('Payment allocation', 'পরিশোধের অংশ')}
-                    </label>
-                    <UiInput
-                      id="correction-allocation"
-                      type="text"
-                      readOnly
-                      value={formatCorrectionAllocationText(allocations[0], language)}
-                    />
-                  </>
-                ) : (
-                  <>
-                    <label htmlFor="correction-allocation" className="block text-sm font-semibold text-taxpay-text mb-1">
-                      {tr('Payment allocation', 'পরিশোধের অংশ')}
-                    </label>
-                    <UiInput
-                      id="correction-allocation"
-                      type="text"
-                      readOnly
-                      value=""
-                      placeholder={
-                        selectedHistorical
-                          ? tr('Not recorded — historical reference review only', 'তথ্য নেই — শুধু পুরনো রেফারেন্স পর্যালোচনা')
-                          : tr('Not recorded — parent payment review only', 'তথ্য নেই — শুধু মূল পরিশোধ পর্যালোচনা')
-                      }
-                    />
-                  </>
-                )}
-              </div>
-            </div>
-          </fieldset>
-
-          <fieldset className="taxpay-correction-group">
-            <legend className="taxpay-correction-group__legend">{tr('Requested changes', 'প্রস্তাবিত সংশোধন')}</legend>
-            <p className="text-sm text-taxpay-muted mb-3">
-              {tr('Change at least one value. Leave the other fields unchanged.', 'অন্তত একটি তথ্য সংশোধন করুন। অন্য তথ্য অপরিবর্তিত রাখুন।')}
-            </p>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              <div className="min-w-0">
-                <label htmlFor="correction-current-year" className="block text-sm font-semibold text-taxpay-text mb-1">
-                  {tr('Current assessment year', 'বর্তমান করবর্ষ')}
-                </label>
-                <UiInput id="correction-current-year" type="text" value={currentAY} placeholder={unavailablePlaceholder} readOnly />
-              </div>
-
-              <div className="min-w-0">
-                <label htmlFor="correction-proposed-year" className="block text-sm font-semibold text-taxpay-dark mb-1">
-                  {tr('Proposed assessment year', 'প্রস্তাবিত করবর্ষ')}
-                </label>
-                <UiSelect
-                  ref={proposedYearRef}
-                  id="correction-proposed-year"
-                  value={proposedAY}
-                  disabled={proposalsDisabled}
-                  aria-invalid={Boolean(fieldErrors.proposals)}
-                  aria-describedby={fieldErrors.proposals ? 'correction-proposals-error' : undefined}
-                  onChange={(e) => {
-                    onProposedAYChange(e.target.value);
-                    setFieldErrors((prev) => ({ ...prev, proposals: undefined }));
-                    setError('');
-                  }}
-                >
-                  <option value="">{tr('No change', 'পরিবর্তন নেই')}</option>
-                  {ASSESSMENT_YEARS.map((ay) => (
-                    <option key={ay} value={ay}>{ay}</option>
-                  ))}
-                </UiSelect>
-              </div>
-
-              <div className="min-w-0">
-                <label htmlFor="correction-current-circle" className="block text-sm font-semibold text-taxpay-text mb-1">
-                  {tr('Current circle', 'বর্তমান সার্কেল')}
-                </label>
-                <UiInput id="correction-current-circle" type="text" value={currentCircle} placeholder={unavailablePlaceholder} readOnly />
-              </div>
-
-              <div className="min-w-0">
-                <label htmlFor="correction-proposed-circle" className="block text-sm font-semibold text-taxpay-dark mb-1">
-                  {tr('Proposed circle', 'প্রস্তাবিত সার্কেল')}
-                </label>
-                <UiInput
-                  id="correction-proposed-circle"
-                  type="text"
-                  maxLength={120}
-                  value={proposedCircle}
-                  placeholder={tr('No change', 'পরিবর্তন নেই')}
-                  disabled={proposalsDisabled}
-                  aria-invalid={Boolean(fieldErrors.proposals)}
-                  aria-describedby={fieldErrors.proposals ? 'correction-proposals-error' : undefined}
-                  onChange={(e) => {
-                    onProposedCircleChange(e.target.value);
-                    setFieldErrors((prev) => ({ ...prev, proposals: undefined }));
-                    setError('');
-                  }}
-                />
-              </div>
-
-              <div className="min-w-0">
-                <label htmlFor="correction-current-head" className="block text-sm font-semibold text-taxpay-text mb-1">
-                  {tr('Current payment head', 'বর্তমান কর খাত')}
-                </label>
-                <UiInput
-                  id="correction-current-head"
-                  type="text"
-                  value={currentHeadCode}
-                  placeholder={unavailablePlaceholder}
-                  readOnly
-                  className="font-mono-plex"
-                  aria-describedby={currentHeadName ? 'correction-current-head-name' : undefined}
-                />
-                {currentHeadName && <p id="correction-current-head-name" className="mt-1 text-sm text-taxpay-muted break-words">{currentHeadName}</p>}
-              </div>
-
-              <div className="min-w-0">
-                <label htmlFor="correction-proposed-head" className="block text-sm font-semibold text-taxpay-dark mb-1">
-                  {tr('Proposed payment head', 'প্রস্তাবিত কর খাত')}
-                </label>
-                <UiSelect
-                  id="correction-proposed-head"
-                  value={proposedHeadCode}
-                  disabled={proposalsDisabled}
-                  aria-invalid={Boolean(fieldErrors.proposals)}
-                  aria-describedby={[!serverMode ? 'correction-proposed-head-note' : '', fieldErrors.proposals ? 'correction-proposals-error' : ''].filter(Boolean).join(' ') || undefined}
-                  onChange={(e) => {
-                    onProposedHeadCodeChange(e.target.value);
-                    setFieldErrors((prev) => ({ ...prev, proposals: undefined }));
-                    setError('');
-                  }}
-                >
-                  <option value="">{tr('No change', 'পরিবর্তন নেই')}</option>
-                  {activeProposedHeads.map((head) => (
-                    <option key={head.id} value={head.economicCode}>
-                      {formatSourceHeadSection(head.economicCode, 'economic-code')} — {language === 'bn' ? head.nameBn : head.nameEn}
-                    </option>
-                  ))}
-                </UiSelect>
-                {!serverMode && (
-                  <p id="correction-proposed-head-note" className="mt-1 text-sm text-taxpay-muted">
-                    {tr('Sample catalogue options (unverified in local mode).', 'নমুনা কর খাতের তালিকা (স্থানীয় মোডে যাচাই হয়নি)।')}
-                  </p>
-                )}
-              </div>
-            </div>
-            {fieldErrors.proposals && <p id="correction-proposals-error" className="mt-2 text-sm font-medium text-taxpay-error">{fieldErrors.proposals}</p>}
-          </fieldset>
+          <CorrectionProposedFields
+            language={language}
+            serverMode={serverMode}
+            unavailablePlaceholder={unavailablePlaceholder}
+            currentAY={currentAY}
+            proposedAY={proposedAY}
+            onProposedAYChange={onProposedAYChange}
+            currentCircle={currentCircle}
+            proposedCircle={proposedCircle}
+            onProposedCircleChange={onProposedCircleChange}
+            currentHeadCode={currentHeadCode}
+            currentHeadName={currentHeadName}
+            proposedHeadCode={proposedHeadCode}
+            onProposedHeadCodeChange={onProposedHeadCodeChange}
+            proposalsDisabled={proposalsDisabled}
+            fieldErrors={fieldErrors}
+            setFieldErrors={setFieldErrors}
+            setError={setError}
+            proposedYearRef={proposedYearRef}
+          />
 
           <fieldset className="taxpay-correction-group">
             <legend className="taxpay-correction-group__legend">{tr('Reason and supporting evidence', 'কারণ ও সমর্থনকারী প্রমাণ')}</legend>
@@ -459,7 +272,7 @@ export const CorrectionRequestForm: React.FC<CorrectionRequestFormProps> = ({
               <p id="correction-reason-hint" className="mt-1 text-sm text-taxpay-muted">
                 {serverMode ? tr('10–1,000 characters.', '১০–১,০০০ অক্ষর।') : tr('10–450 characters in local mode.', 'স্থানীয় মোডে ১০–৪৫০ অক্ষর।')}
               </p>
-              {fieldErrors.reason && <p id="correction-reason-error" className="mt-1 text-sm font-medium text-taxpay-error">{fieldErrors.reason}</p>}
+              {fieldErrors.reason && <p id="correction-reason-error" className="mt-1 text-sm font-semibold text-taxpay-error">{fieldErrors.reason}</p>}
             </div>
           </fieldset>
 

@@ -315,7 +315,7 @@
   font-size:15px;overflow-wrap:anywhere;
 }
 .taxpay-bento-grid[data-testid="taxpayer-overview-bento"] .taxpay-tag-spending__item[data-empty="true"] strong{
-  color:var(--color-taxpay-muted,#64748b);font-weight:500;
+  color:var(--color-taxpay-muted,#64748b);font-weight: 400;
 }
 .taxpay-bento-grid[data-testid="taxpayer-overview-bento"] .taxpay-tag-spending__notice{
   display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px;
@@ -504,7 +504,7 @@
 }
 .taxpay-summary-metric__label{
   display:flex;align-items:center;gap:10px;min-width:0;
-  font-size:14px;line-height:1.5;font-weight:500;overflow-wrap:anywhere;
+  font-size:14px;line-height:1.5;font-weight: 400;overflow-wrap:anywhere;
   color:var(--color-taxpay-muted,#64748b);
 }
 .taxpay-summary-metric__label svg{
@@ -544,7 +544,7 @@
   min-width:0;
 }
 .taxpay-monthly-card__heading{display:flex;align-items:start;justify-content:space-between;flex-wrap:wrap;gap:5px 10px}
-.taxpay-monthly-card__heading h2{font-size:16px;line-height:1.4;font-weight:650}
+.taxpay-monthly-card__heading h2{font-size:16px;line-height:1.4;font-weight: 600}
 .taxpay-monthly-card__heading p{font-size:14px;line-height:1.4;color:var(--color-taxpay-muted,#64748b)}
 .taxpay-monthly-card__total{font-size:15px;font-variant-numeric:tabular-nums}
 .taxpay-monthly-card__plot{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;min-width:0;margin:14px 0 9px}
@@ -728,7 +728,7 @@
   display:block;min-width:0;max-width:100%;overflow-wrap:anywhere;
   color:#fff;font-family:var(--font-numeric,'IBM Plex Mono',monospace);
   font-size:clamp(30px,3.5vw,48px);line-height:1.19;
-  letter-spacing:-.045em;font-weight:650;
+  letter-spacing:-.045em;font-weight: 600;
 }
 .taxpay-bento-grid[data-testid="taxpayer-overview-bento"] .taxpay-bento-summary .taxpay-overview-feature__latest{
   margin-top:13px;color:#fff;font-size:15px;line-height:1.55;
@@ -764,7 +764,7 @@
   color:#fff;text-align:center;padding:7px;
 }
 .taxpay-overview-feature__ring-center strong{
-  color:#fff;font-size:29px;line-height:1.12;font-weight:650;
+  color:#fff;font-size:29px;line-height:1.12;font-weight: 600;
 }
 .taxpay-overview-feature__ring-center span{
   margin-top:4px;color:#e9f4ff;font-size:14px;line-height:1.3;
@@ -811,15 +811,15 @@
 .taxpay-summary-metric__details{display:grid;gap:4px;min-width:0}
 .taxpay-bento-summary .taxpay-summary-metric__label{
   display:block;color:var(--color-taxpay-muted,#64748b);
-  font-size:14px;line-height:1.35;font-weight:500;overflow-wrap:anywhere;
+  font-size:14px;line-height:1.35;font-weight: 400;overflow-wrap:anywhere;
 }
 .taxpay-bento-grid[data-testid="taxpayer-overview-bento"] .taxpay-bento-summary .taxpay-summary-metric strong{
-  font-size:28px;line-height:1.2;font-weight:650;font-variant-numeric:tabular-nums;
+  font-size:28px;line-height:1.2;font-weight: 600;font-variant-numeric:tabular-nums;
 }
 .taxpay-summary-metric__pill{
   max-width:120px;padding:5px 9px;border-radius:9px;background:#eff5fc;
   color:var(--color-taxpay-primary,#2c5ead);font-size:14px;
-  line-height:1.4;font-weight:500;text-align:center;
+  line-height:1.4;font-weight: 400;text-align:center;
 }
 .taxpay-summary-metric--drafts .taxpay-summary-metric__pill{
   background:#f4f6f9;color:#657183;
@@ -853,7 +853,7 @@
   display:inline-flex;justify-content:center;align-items:center;gap:6px;
   min-height:42px;min-width:0;padding:8px 10px;
   border:0;border-radius:8px;background:transparent;
-  color:var(--color-taxpay-muted,#64748b);font-size:14px;font-weight:500;
+  color:var(--color-taxpay-muted,#64748b);font-size:14px;font-weight: 400;
 }
 .taxpay-followups__switch button[aria-pressed="true"]{
   background:#fff;color:var(--color-taxpay-primary,#2c5ead);
@@ -1059,7 +1059,7 @@
 .taxpay-overview-feature__legend-dot--3{background:#d9e8fb}
 .taxpay-overview-feature__service>span:nth-child(2){grid-column:2;grid-row:1;color:#e9f1ff}
 .taxpay-overview-feature__service>strong{
-  grid-column:2;grid-row:2;font-size:15px;line-height:1.3;font-weight:650;
+  grid-column:2;grid-row:2;font-size:15px;line-height:1.3;font-weight: 600;
 }
 .taxpay-bento-grid[data-testid="taxpayer-overview-bento"] .taxpay-overview-feature__action{
   margin-top:12px;

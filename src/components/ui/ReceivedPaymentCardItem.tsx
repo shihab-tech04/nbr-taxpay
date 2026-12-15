@@ -53,15 +53,15 @@ export function ReceivedPaymentCardItem({
       <dl className="grid grid-cols-1 gap-2 text-sm sm:grid-cols-3">
         <div>
           <dt className="text-taxpay-muted">{tr('Paid by', 'পরিশোধকারী')}</dt>
-          <dd className="font-medium text-taxpay-text">{facilitatedByLabel}</dd>
+          <dd className="font-normal text-taxpay-text">{facilitatedByLabel}</dd>
         </div>
         <div>
           <dt className="text-taxpay-muted">{tr('Assessment year', 'করবর্ষ')}</dt>
-          <dd className="font-medium text-taxpay-text">{assessmentYearLabel}</dd>
+          <dd className="font-normal text-taxpay-text">{assessmentYearLabel}</dd>
         </div>
         <div>
           <dt className="text-taxpay-muted">{tr('Date & time', 'তারিখ ও সময়')}</dt>
-          <dd className="font-medium text-taxpay-text"><time dateTime={dateTime}>{dateTimeLabel}</time></dd>
+          <dd className="font-normal text-taxpay-text"><time dateTime={dateTime}>{dateTimeLabel}</time></dd>
         </div>
       </dl>
       <div className="received-payment-card__actions flex flex-wrap items-center justify-end gap-2 pt-1">

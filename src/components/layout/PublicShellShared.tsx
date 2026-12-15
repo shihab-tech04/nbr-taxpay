@@ -136,7 +136,7 @@ export function Home2HeaderBar({
           data-testid="home2-dashboard-link"
           className={
             variant === 'mobile'
-              ? 'home2-press public-mobile-header__cta inline-flex min-h-[44px] items-center justify-center gap-1 rounded-[13px] border border-[#DCE4F0] bg-white px-3 text-[14px] font-medium whitespace-nowrap text-[#1c3d70] shadow-[0_1px_3px_rgba(15,29,52,0.05)] transition hover:border-[#CBD7E8] hover:bg-[#f4f7fc] max-[360px]:min-h-[40px] max-[360px]:px-2.5'
+              ? 'home2-press public-mobile-header__cta inline-flex min-h-[44px] items-center justify-center gap-1 rounded-[13px] border border-[#DCE4F0] bg-white px-3 text-[14px] font-semibold whitespace-nowrap text-[#1c3d70] shadow-[0_1px_3px_rgba(15,29,52,0.05)] transition hover:border-[#CBD7E8] hover:bg-[#f4f7fc] max-[360px]:min-h-[40px] max-[360px]:px-2.5'
               : 'home2-press flex min-h-11 items-center gap-1.5 rounded-lg bg-white px-4 text-[14px] font-semibold whitespace-nowrap text-[#1c3d70] ring-1 ring-[#cad8ef] transition hover:bg-[#f4f7fc]'
           }
         >
@@ -199,7 +199,7 @@ export function Home2HeaderBar({
         data-testid="home2-login-link"
         className={
           variant === 'mobile'
-            ? 'home2-press public-mobile-header__cta inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-[13px] border border-[#DCE4F0] bg-white px-3.5 text-[14px] font-medium whitespace-nowrap text-[#1c3d70] shadow-[0_1px_3px_rgba(15,29,52,0.05)] transition hover:border-[#CBD7E8] hover:bg-[#f4f7fc] max-[360px]:min-h-[40px] max-[360px]:px-2.5'
+            ? 'home2-press public-mobile-header__cta inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-[13px] border border-[#DCE4F0] bg-white px-3.5 text-[14px] font-semibold whitespace-nowrap text-[#1c3d70] shadow-[0_1px_3px_rgba(15,29,52,0.05)] transition hover:border-[#CBD7E8] hover:bg-[#f4f7fc] max-[360px]:min-h-[40px] max-[360px]:px-2.5'
             : 'home2-press flex min-h-11 items-center gap-1.5 rounded-lg bg-white pr-3.5 pl-4 text-[14px] font-semibold text-[#1c3d70] ring-1 ring-[#cad8ef] transition hover:bg-[#f4f7fc]'
         }
       >
@@ -289,7 +289,7 @@ export function Home2DesktopFooterBar({ logo, c, onAction }: Home2DesktopFooterB
             <span className="h-6 w-px shrink-0 bg-[#dfe5ee]" aria-hidden="true" />
             {logo}
           </div>
-          <nav aria-label="Footer" className="flex flex-wrap items-center gap-x-0.5 gap-y-1">
+          <nav aria-label={bn ? 'ফুটার' : 'Footer'} className="flex flex-wrap items-center gap-x-0.5 gap-y-1">
             {PUBLIC_FOOTER_LINKS.map((item) =>
               item.externalHref ? (
                 <a
@@ -612,7 +612,7 @@ export function PublicMobileFooter({
     >
       <div className="overflow-hidden rounded-[20px] bg-white ring-1 ring-[#dfe5ee]">
         <nav
-          aria-label="Footer"
+          aria-label={bn ? 'ফুটার' : 'Footer'}
           className="grid grid-cols-1 divide-y divide-[#edf1f7] sm:grid-cols-3 sm:divide-x sm:divide-y-0"
         >
           {links.map((item) => {
@@ -745,7 +745,7 @@ export function PublicPageHeader({
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
         <div className="min-w-0 flex-1 space-y-1.5">
           {eyebrow && (
-            <p className="text-[14px] font-semibold tracking-[0.04em] text-[#1c3d70] uppercase">
+            <p className="text-[14px] font-semibold text-[#1c3d70]">
               {eyebrow}
             </p>
           )}

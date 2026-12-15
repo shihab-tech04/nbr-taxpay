@@ -3,7 +3,6 @@ import { createPortal } from 'react-dom';
 import { ArrowLeft, Pencil } from 'lucide-react';
 import '../../styles/taxpay-service-choice.css';
 import '../../styles/taxpay-payment-form.css';
-import { TaxPayUnifiedTable } from '../ui/TaxPayDataTable';
 import { PaymentReviewTotal, PaymentReviewDetails, PaymentPayerDetails, UnifiedFinalPreview } from '../ui/UnifiedPaymentStages';
 import { getStorySessionId, type StoryPaymentAcknowledgement } from '../../services/simulatedPaymentStory';
 import { type PendingTravelPayment } from '../../services/travelPendingPayment';
@@ -13,9 +12,8 @@ import { reuseRecordedPayment, type PaymentReuse } from '../../services/paymentR
 import { activePreviewSession } from '../../services/previewAccountSession';
 import { AccountPaymentDraftControls } from '../ui/AccountPaymentDraftControls';
 import { deletePaymentFormDraft, type PaymentDraftActor, type PaymentFormDraft } from '../../services/accountPaymentFormDrafts';
-import { TRAVEL_TAX_RATES } from '../../data/mockData';
+import { TRAVEL_TAX_RATES } from '../../data/taxConstants';
 import {
-  TRAVEL_TAX_YEAR,
   makeTravelPassenger,
   travelPartyTotal,
   validateTravelParty,
@@ -36,7 +34,6 @@ import {
   buildTravelPaymentReceipt,
   findInvalidPassengerIds,
   getPassengerIdentityIssue,
-  maskPassport,
   readPendingTravelPayment,
   scrollPassengerActionIntoView,
   translateTravel,
@@ -55,6 +52,7 @@ import {
 } from './travel-tax/TravelTaxCheckoutAndResult';
 import { TravelTaxMobileSummaryDetails, TravelTaxSummarySidebar } from './travel-tax/TravelTaxSummarySidebar';
 import { TravelTaxPrimaryAction } from './travel-tax/TravelTaxPrimaryAction';
+import { TravelTaxReviewTables } from './travel-tax/TravelTaxReviewTables';
 import { buildPendingTravelPaymentPayload, persistTravelPaymentPreview } from './travel-tax/travelSubmission';
 
 interface TravelTaxProps {
@@ -153,14 +151,14 @@ export const TravelTax: React.FC<TravelTaxProps> = ({
 
   const restoreTravelDraft = (saved: Record<string, unknown>) => {
     if (saved.schemaVersion !== 1 || !Array.isArray(saved.passengers))
-      throw new Error('Saved travel form could not be verified.');
+      throw new Error(tr('Saved travel form could not be verified.', 'সংরক্ষিত ভ্রমণ ফর্ম যাচাই করা যায়নি।'));
     const restored = saved.passengers.filter((person): person is TravelPassenger =>
       Boolean(person && typeof person.id === 'string' && typeof person.name === 'string' &&
       typeof person.passport === 'string' && typeof person.birthDate === 'string' &&
       (person.nationality === 'BD' || person.nationality === 'FOREIGN')),
     );
     if (!restored.length || restored.length !== saved.passengers.length)
-      throw new Error('Saved passenger information was incomplete.');
+      throw new Error(tr('Saved passenger information was incomplete.', 'সংরক্ষিত যাত্রীর তথ্য অসম্পূর্ণ ছিল।'));
     setEditBackup(null);
     setMode(saved.mode === 'WATER' ? 'WATER' : 'LAND');
     setPort(typeof saved.port === 'string' ? saved.port : '');
@@ -185,11 +183,12 @@ export const TravelTax: React.FC<TravelTaxProps> = ({
   useEffect(() => {
     if (!initialDraft) return;
     try {
-      if (initialDraft.service !== 'TRAVEL_TAX') throw new Error('Saved travel payment service does not match.');
+      if (initialDraft.service !== 'TRAVEL_TAX')
+        throw new Error(tr('Saved travel payment service does not match.', 'সংরক্ষিত ভ্রমণ করের সেবা মিলছে না।'));
       restoreTravelDraft(initialDraft.form_payload);
       setSelectedAccountDraft(initialDraft);
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'Saved travel form could not be restored.');
+      setError(cause instanceof Error ? cause.message : tr('Saved travel form could not be restored.', 'সংরক্ষিত ভ্রমণ ফর্ম পুনরুদ্ধার করা যায়নি।'));
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [initialDraft?.id]);
@@ -200,11 +199,11 @@ export const TravelTax: React.FC<TravelTaxProps> = ({
     const previewOwner = !authenticatedUser && previewAccount?.id === initialReuse.ownerUid &&
       activePreviewSession()?.profileId === initialReuse.ownerUid;
     if (initialReuse.service !== 'TRAVEL_TAX' || (!verifiedOwner && !previewOwner)) {
-      setError('Account changed. Reopen your payment history before using Pay Again.');
+      setError(tr('Account changed. Reopen your payment history before using Pay Again.', 'অ্যাকাউন্ট পরিবর্তিত হয়েছে। পুনরায় পরিশোধ ব্যবহারের আগে পেমেন্ট ইতিহাস আবার খুলুন।'));
       return;
     }
     try { restoreTravelDraft({ ...initialReuse.formPayload, sourcePaymentId: initialReuse.sourcePaymentId }); }
-    catch (cause) { setError(cause instanceof Error ? cause.message : 'Previous travel payment could not be copied.'); }
+    catch (cause) { setError(cause instanceof Error ? cause.message : tr('Previous travel payment could not be copied.', 'আগের ভ্রমণ পেমেন্ট কপি করা যায়নি।')); }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [initialReuse?.sourcePaymentId, authenticatedUser?.id]);
 
@@ -731,59 +730,15 @@ export const TravelTax: React.FC<TravelTaxProps> = ({
                       </div>
                     )}
                   >
-                    <div className="unified-v3-review__table-wrap">
-                      <TaxPayUnifiedTable
-                        className="unified-v3-review__table unified-v3-review__table--kv travel-flow__review travel-flow__review--unified"
-                        aria-label={tr('Travel details', 'ভ্রমণের বিবরণ')}
-                      >
-                        <thead>
-                          <tr><th scope="col" colSpan={2}>{tr('Travel details', 'ভ্রমণের বিবরণ')}</th></tr>
-                        </thead>
-                        <tbody>
-                          <tr><th scope="row">{tr('Travel', 'ভ্রমণ')}</th><td>{mode === 'LAND' ? tr('By land', 'স্থলপথে') : tr('By water', 'নৌপথে')}</td></tr>
-                          <tr><th scope="row">{tr('Departure port', 'যাত্রা বন্দর')}</th><td>{selectedPort}</td></tr>
-                          <tr><th scope="row">{tr('Destination / date', 'গন্তব্য / তারিখ')}</th><td>{destination} / {travelDate}</td></tr>
-                          <tr><th scope="row">{tr('Tax Zone', 'কর অঞ্চল')}</th><td>{tr('Not available', 'পাওয়া যায়নি')}</td></tr>
-                          <tr><th scope="row">{tr('Tax Circle', 'কর সার্কেল')}</th><td>{tr('Not available', 'পাওয়া যায়নি')}</td></tr>
-                          <tr><th scope="row">{tr('Assessment year', 'করবর্ষ')}</th><td>{TRAVEL_TAX_YEAR}</td></tr>
-                        </tbody>
-                      </TaxPayUnifiedTable>
-                    </div>
-                    <div className="unified-v3-review__table-wrap travel-flow__table-wrap taxpay-table-viewport">
-                      <TaxPayUnifiedTable
-                        className="unified-v3-review__table travel-flow__passenger-table taxpay-unified-table"
-                        aria-label={tr('Passenger-wise travel tax amounts', 'যাত্রীভিত্তিক ভ্রমণ কর')}
-                      >
-                        <thead>
-                          <tr>
-                            <th scope="col">{tr('Passenger', 'যাত্রী')}</th>
-                            <th scope="col">{tr('Passport', 'পাসপোর্ট')}</th>
-                            <th scope="col">{tr('Age', 'বয়স')}</th>
-                            <th scope="col" className="text-right">{tr('Tax', 'কর')}</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {passengers.map(item => {
-                            const assessment = assessTravelPassenger(item, unitRate, travelDate);
-                            const rateNote = assessment
-                              ? assessment.ageBand === 'UNDER5'
-                                ? tr('Exempt (≤5)', 'অব্যাহতিপ্রাপ্ত (≤৫)')
-                                : assessment.ageBand === 'CHILD'
-                                  ? tr('Half rate (50%)', 'অর্ধেক হার (৫০%)')
-                                  : tr('Full rate', 'পূর্ণ হার')
-                              : null;
-                            return (
-                              <tr key={item.id}>
-                                <td>{item.name}</td>
-                                <td>{maskPassport(item.passport)}</td>
-                                <td>{assessment ? `${assessment.age} · ${rateNote}` : '—'}</td>
-                                <td className="text-right tabular-nums"><TravelCurrency amount={assessment?.amount ?? 0} language={language} /></td>
-                              </tr>
-                            );
-                          })}
-                        </tbody>
-                      </TaxPayUnifiedTable>
-                    </div>
+                    <TravelTaxReviewTables
+                      language={language}
+                      mode={mode}
+                      selectedPort={selectedPort}
+                      destination={destination}
+                      travelDate={travelDate}
+                      unitRate={unitRate}
+                      passengers={passengers}
+                    />
                   </PaymentReviewDetails>
                   <PaymentReviewTotal
                     language={language}

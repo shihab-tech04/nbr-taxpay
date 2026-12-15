@@ -373,11 +373,16 @@
 }
 .taxpay-citizen-shell.taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow)
   :is(.taxpayer-reference-links button, .taxpayer-activity-sections button,
-      .taxpay-office-register__actions button, .taxpay-table-tabs button,
-      .taxpay-office-register__search input) {
+      .taxpay-office-register__actions button, .taxpay-table-tabs button) {
   font-size: var(--taxpayer-reading-size);
   line-height: 1.5;
-  font-weight: var(--taxpayer-label-weight);
+  font-weight: var(--taxpayer-emphasis-weight);
+}
+.taxpay-citizen-shell.taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow)
+  .taxpay-office-register__search input {
+  font-size: var(--taxpayer-reading-size);
+  line-height: 1.5;
+  font-weight: var(--taxpayer-reading-weight);
 }
 /* Keep the frozen signed-in navigation action at 600, as established by
  * the real 320–1920px EN/BN typography regression contract. */
@@ -456,7 +461,7 @@
  */
 .taxpay-citizen-shell {
   --taxpay-weight-reading: 400;
-  --taxpay-weight-meta: 500;
+  --taxpay-weight-meta: 400;
   --taxpay-weight-action: 600;
   --taxpay-weight-title: 700;
 }

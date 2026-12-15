@@ -26,7 +26,9 @@ test('screenshots: ledger, transactions and beneficiaries use shared table compo
 test('desktop table markup is semantic, and all existing record tables use the same component',()=>{
  const names=["AccountBeneficiaryHistory","AuthenticatedDashboardPosition","Beneficiaries","DemoServiceRecordsPanel","EventBasedTaxLedger","PaymentHistory","TaxpayerDashboard","TravelTax","User1DemoExperience"];
  for(const name of names){
-  const s=source('src/components/screens/'+name+'.tsx');
+  const s=name==="TravelTax"
+    ? source('src/components/screens/TravelTax.tsx')+'\n'+source('src/components/screens/travel-tax/TravelTaxReviewTables.tsx')
+    : source('src/components/screens/'+name+'.tsx');
   assert.doesNotMatch(s,/<table\\b[^>]*taxpay-unified-table/);
   if(["EventBasedTaxLedger","PaymentHistory","AccountBeneficiaryHistory","Beneficiaries","User1DemoExperience","TaxpayerDashboard","DemoServiceRecordsPanel"].includes(name))
     assert.match(s,/<TaxPay(?:DataGrid|TransactionGrid)/,name+" should define columns through the shared data grid");

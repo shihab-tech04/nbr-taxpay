@@ -71,13 +71,13 @@ export function CorrectionRequestDetailsModal({
         {/* Top summary band: Submitted on + Status */}
         <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[#e1e6ee] bg-[#fafbfd] px-5 py-4">
           <div className="space-y-1">
-            <span className="block text-[13px] font-medium text-[#64748b]">
+            <span className="block text-[13px] font-normal text-[#64748b]">
               {tr('Submitted on', 'জমা দেওয়ার তারিখ')}
             </span>
-            <p className="text-[15px] font-medium text-[#0f172a]">{formattedSubmittedAt}</p>
+            <p className="text-[15px] font-semibold text-[#0f172a]">{formattedSubmittedAt}</p>
           </div>
           <div className="flex flex-col items-start gap-1.5 sm:items-end">
-            <span className="text-[13px] font-medium text-[#64748b]">
+            <span className="text-[13px] font-normal text-[#64748b]">
               {tr('Status', 'অবস্থা')}
             </span>
             <PaymentStatusBadge status={status} language={language} />
@@ -87,20 +87,20 @@ export function CorrectionRequestDetailsModal({
         {/* Requested changes 3-column table */}
         {diffs.length > 0 && (
           <section className="space-y-2.5" aria-label={tr('Requested changes', 'প্রস্তাবিত পরিবর্তন')}>
-            <h3 className="text-[16px] font-bold text-[#0f172a]">
+            <h3 className="text-[16px] font-semibold text-[#0f172a]">
               {tr('Requested changes', 'প্রস্তাবিত পরিবর্তন')}
             </h3>
             <div className="overflow-x-auto rounded-xl border border-[#e1e6ee] bg-white">
               <table className="w-full border-collapse text-left text-[14px]">
                 <thead>
                   <tr className="border-b border-[#e8ecf2] bg-[#f4f6fa] text-[#334155]">
-                    <th scope="col" className="px-4 py-3 font-medium">
+                    <th scope="col" className="px-4 py-3 font-normal">
                       {tr('Field', 'ক্ষেত্র')}
                     </th>
-                    <th scope="col" className="px-4 py-3 font-medium">
+                    <th scope="col" className="px-4 py-3 font-normal">
                       {tr('Original value', 'মূল তথ্য')}
                     </th>
-                    <th scope="col" className="px-4 py-3 font-semibold text-[#0f172a]">
+                    <th scope="col" className="px-4 py-3 font-normal text-[#0f172a]">
                       {tr('Requested value', 'প্রস্তাবিত তথ্য')}
                     </th>
                   </tr>
@@ -129,7 +129,7 @@ export function CorrectionRequestDetailsModal({
                 : tr('Reason for correction', 'সংশোধনের কারণ')
             }
           >
-            <h3 className="text-[16px] font-bold text-[#0f172a]">
+            <h3 className="text-[16px] font-semibold text-[#0f172a]">
               {isReport
                 ? tr('Reason for report', 'রিপোর্টের কারণ')
                 : tr('Reason for correction', 'সংশোধনের কারণ')}
@@ -146,18 +146,18 @@ export function CorrectionRequestDetailsModal({
             className="space-y-2.5 border-t border-[#e8ecf2] pt-5"
             aria-label={tr('Office decision', 'অফিসের সিদ্ধান্ত')}
           >
-            <h3 className="text-[16px] font-bold text-[#0f172a]">
+            <h3 className="text-[16px] font-semibold text-[#0f172a]">
               {tr('Office decision', 'অফিসের সিদ্ধান্ত')}
             </h3>
             <div className="grid grid-cols-1 gap-4 rounded-xl border border-[#e1e6ee] bg-white px-5 py-4 sm:grid-cols-[minmax(0,0.85fr)_minmax(0,1.4fr)]">
               <div className="space-y-1">
-                <span className="block text-[13px] font-medium text-[#64748b]">
+                <span className="block text-[13px] font-normal text-[#64748b]">
                   {tr('Decision date & time', 'সিদ্ধান্তের তারিখ ও সময়')}
                 </span>
-                <p className="text-[15px] font-medium text-[#0f172a]">{formattedDecisionAt}</p>
+                <p className="text-[15px] font-semibold text-[#0f172a]">{formattedDecisionAt}</p>
               </div>
               <div className="space-y-1">
-                <span className="block text-[13px] font-medium text-[#64748b]">
+                <span className="block text-[13px] font-normal text-[#64748b]">
                   {tr('Review remarks', 'পর্যালোচনার মন্তব্য')}
                 </span>
                 <p className="text-[15px] leading-relaxed text-[#0f172a] break-words">

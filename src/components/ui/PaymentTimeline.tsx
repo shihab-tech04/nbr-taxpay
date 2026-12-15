@@ -52,9 +52,9 @@ export const PaymentTimeline: React.FC<PaymentTimelineProps> = ({
       {groups.map((group) => (
         <section key={group.key} className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#e5eaf0] pb-2.5">
-            <h3 className="text-[15px] font-bold text-[#0f172a]">{group.title}</h3>
+            <h3 className="text-[15px] font-semibold text-[#0f172a]">{group.title}</h3>
             {group.summary && (
-              <span className="text-[14px] font-medium tabular-nums text-[#526071]">
+              <span className="text-[14px] font-normal tabular-nums text-[#526071]">
                 {group.summary}
               </span>
             )}
@@ -71,7 +71,7 @@ export const PaymentTimeline: React.FC<PaymentTimelineProps> = ({
                     <span className="min-w-0 text-[15px] font-semibold leading-snug text-[#0f172a] transition-colors duration-200 ease-in-out group-hover:text-[#1e40af]">
                       {entry.title}
                     </span>
-                    <span className="shrink-0 text-[16px] font-bold tabular-nums text-[#0f172a]">
+                    <span className="shrink-0 text-[16px] font-semibold tabular-nums text-[#0f172a]">
                       {entry.amount}
                     </span>
                   </div>

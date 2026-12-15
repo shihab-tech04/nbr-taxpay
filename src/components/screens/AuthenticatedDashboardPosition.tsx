@@ -25,7 +25,7 @@ export const AuthenticatedDashboardPosition: React.FC<{
   const bn=language==='bn';
   const tr=(en:string,bengali:string)=>bn?bengali:en;
   const panel='min-w-0 rounded-2xl border border-taxpay-border bg-white p-4 sm:p-5';
-  const action='px-3 py-2 text-left text-sm font-medium';
+  const action='px-3 py-2 text-left text-sm font-semibold';
   const sample=exampleMode?getIllustrativeDashboardYear(year):null;
   const money=(value:number|undefined)=>value===undefined?'—':formatIllustrativeTaka(value,language);
   const coverage=sample?Math.min(100,Math.round(100*sample.applied/sample.liability)):0;
@@ -82,7 +82,7 @@ export const AuthenticatedDashboardPosition: React.FC<{
           {tr('What needs your attention','যে বিষয়ে খেয়াল রাখা দরকার')}
         </h2>
       </div>
-      <p className="mt-3 text-sm font-medium text-taxpay-text">
+      <p className="mt-3 text-sm font-normal text-taxpay-text">
         {tr('No verified payment deadlines are available yet','যাচাইকৃত পরিশোধের শেষ তারিখ এখনও পাওয়া যায়নি')}
       </p>
       <p className="mt-2 text-sm leading-6 text-taxpay-muted">

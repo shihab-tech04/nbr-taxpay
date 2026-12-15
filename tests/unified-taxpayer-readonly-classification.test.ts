@@ -20,7 +20,7 @@ test('unified payment cannot override profile classification or restore override
   assert.doesNotMatch(workspace, /onClassification|<select\b/);
   assert.match(workspace, /Taxpayer type unverified\. Remove this taxpayer to continue\./);
   assert.doesNotMatch(payment, /taxpayerEntityOverrides|setTaxpayerEntityOverrides/);
-  assert.match(payment, /const entityTypeForTin = demoIncomeTaxTypeForTin;/);
+  assert.match(payment, /const entityTypeForTin\b[\s\S]{0,140}demoIncomeTaxTypeForTin/);
   assert.match(payment, /batchTaxpayers\.some\(person => !entityTypeForTin\(person\.tin\)\)/);
 });
 

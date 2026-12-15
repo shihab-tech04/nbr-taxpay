@@ -201,7 +201,7 @@
   color: var(--citizen-primary-dark);
   cursor: pointer;
   font-size: 14px;
-  font-weight: 500;
+  font-weight: 400;
 }
 /* Keep the passport input and lookup action full-width on tablets and phones.
    Desktop retains the approved inline input + Check Passport pairing. */
@@ -263,10 +263,10 @@
 }
 .taxpay-citizen-shell .travel-flow__person-summary div { min-width: 0; }
 .taxpay-citizen-shell .travel-flow__person-summary dt {
-  color: var(--citizen-muted); font-size: 14px; font-weight: 500;
+  color: var(--citizen-muted); font-size: 14px; font-weight: 400;
 }
 .taxpay-citizen-shell .travel-flow__person-summary dd {
-  margin: 4px 0 0; overflow-wrap: anywhere; font-size: 14px; font-weight: 500;
+  margin: 4px 0 0; overflow-wrap: anywhere; font-size: 14px; font-weight: 400;
 }
 /* The confirmation belongs to the passenger just reviewed, not to the
    receipt form or the separate "add another" action. */
@@ -310,7 +310,7 @@
 .taxpay-citizen-shell .travel-flow__inline-error {
   margin: 10px 0 0; color: var(--citizen-error); font-size: 14px;
 }
-.taxpay-citizen-shell .travel-flow__field-title { font-weight: 500; }
+.taxpay-citizen-shell .travel-flow__field-title { font-weight: 600; }
 .taxpay-citizen-shell .travel-flow__medical {
   grid-column: 1 / -1;
 }

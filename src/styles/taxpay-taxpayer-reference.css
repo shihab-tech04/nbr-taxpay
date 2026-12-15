@@ -167,7 +167,7 @@
   border-radius: 12px;
   color: var(--color-taxpay-muted);
   font-size: 14px;
-  font-weight: 500;
+  font-weight: 400;
 }
 .taxpayer-reference-rail-bottom button:has(> svg) { justify-content: flex-start; gap: 10px; }
 .taxpayer-reference-rail-bottom button:has(> svg) svg { flex-shrink: 0; }
@@ -693,7 +693,7 @@
   list-style: none;
   color: var(--color-taxpay-muted);
   font-size: 16px;
-  font-weight: 500;
+  font-weight: 400;
 }
 .taxpayer-reference-links .taxpayer-reference-account > summary::-webkit-details-marker { display: none; }
 .taxpayer-reference-links .taxpayer-reference-account > summary > svg:last-child { margin-left: auto; }
@@ -746,7 +746,7 @@
 }
 .taxpay-taxpayer-reference .taxpayer-transaction-filter {
   display:flex; flex-direction:column; gap:7px; min-width:0;
-  color:var(--color-taxpay-muted); font-size:14px; font-weight:500;
+  color:var(--color-taxpay-muted); font-size:14px; font-weight: 400;
 }
 .taxpay-taxpayer-reference .taxpayer-transaction-filter > select,
 .taxpay-taxpayer-reference .taxpayer-transaction-filter__search {
@@ -814,7 +814,7 @@
 }
 .taxpay-taxpayer-reference .taxpayer-transaction-row__status {min-width:0;}
 .taxpay-taxpayer-reference .taxpayer-transaction-row__status > span {
-  max-width:100%; padding:5px 9px; font-size:14px; font-weight:500;
+  max-width:100%; padding:5px 9px; font-size:14px; font-weight: 400;
   line-height:1.45; text-align:center;
 }
 .taxpay-taxpayer-reference .taxpayer-transaction-row__action {
@@ -849,7 +849,7 @@
 }
 .taxpay-taxpayer-reference .taxpayer-transaction-detail__facts dd {
   margin-top:5px; overflow-wrap:anywhere; color:var(--color-taxpay-text);
-  font-size:16px; font-weight:500; line-height:1.55;
+  font-size:16px; font-weight: 400; line-height:1.55;
 }
 .taxpay-taxpayer-reference .taxpayer-ledger-journal__mobile {display:grid;gap:10px;}
 .taxpay-taxpayer-reference .taxpayer-ledger-journal__card {min-width:0;padding:14px;border:1px solid var(--color-taxpay-border);border-radius:12px;background:white;}
@@ -1006,7 +1006,7 @@
   background: transparent;
   color: #475569;
   font-size: 14px;
-  font-weight: 500;
+  font-weight: 400;
   line-height: 1.35;
   white-space: nowrap;
   cursor: pointer;

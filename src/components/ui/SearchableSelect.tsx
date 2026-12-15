@@ -21,6 +21,7 @@ interface SearchableSelectProps {
   required?: boolean;
   disabled?: boolean;
   className?: string;
+  language?: 'en' | 'bn';
   /** Opt-in viewport portal for menus inside clipped payment-stage shells. */
   viewportPortal?: boolean;
 }
@@ -45,10 +46,13 @@ export function matchSearchableOptions(options:SearchableSelectOption[],query:st
 }
 
 export function SearchableSelect({
-  id,value,onChange,options,placeholder='Select an option',
-  searchPlaceholder='Search options',emptyLabel='No matching options',
-  ariaLabel,required,disabled,className='',viewportPortal=false
+  id,value,onChange,options,placeholder,
+  searchPlaceholder,emptyLabel,
+  ariaLabel,required,disabled,className='',language='en',viewportPortal=false
 }:SearchableSelectProps){
+  const resolvedPlaceholder=placeholder??(language==='bn'?'একটি অপশন নির্বাচন করুন':'Select an option');
+  const resolvedSearchPlaceholder=searchPlaceholder??(language==='bn'?'অপশন খুঁজুন':'Search options');
+  const resolvedEmptyLabel=emptyLabel??(language==='bn'?'কোনো মিল পাওয়া যায়নি':'No matching options');
   const triggerRef=useRef<HTMLButtonElement>(null);
   const menuRef=useRef<HTMLDivElement>(null);
   const searchRef=useRef<HTMLInputElement>(null);
@@ -56,7 +60,7 @@ export function SearchableSelect({
   const [query,setQuery]=useState('');
   const [active,setActive]=useState(0);
   const [position,setPosition]=useState<MenuPosition|null>(null);
-  const label=options.find(option=>option.value===value)?.label??placeholder;
+  const label=options.find(option=>option.value===value)?.label??resolvedPlaceholder;
   const filtered=useMemo(()=>matchSearchableOptions(options,query),[options,query]);
   const enabled=useMemo(()=>filtered.map((option,index)=>option.disabled?-1:index).filter(index=>index>=0),[filtered]);
 
@@ -179,7 +183,7 @@ export function SearchableSelect({
         {filtered.map((option,index)=>{
           const groupStart=!!option.group&&(index===0||option.group!==filtered[index-1].group);
           return <React.Fragment key={option.value}>
-            {groupStart&&<li role="presentation" className="px-3 pb-1 pt-3 text-sm font-semibold uppercase tracking-wide text-taxpay-primary">{option.group}</li>}
+            {groupStart&&<li role="presentation" className="px-3 pb-1 pt-3 text-sm font-semibold text-taxpay-primary">{option.group}</li>}
             <li id={id+'-option-'+index} role="option" data-option-value={option.value} aria-selected={value===option.value}
               aria-disabled={option.disabled||undefined}
               className={'flex min-h-11 cursor-pointer items-center justify-between gap-2 px-3 py-2 text-sm transition-colors '+

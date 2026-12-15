@@ -150,7 +150,7 @@ export function SearchPanel({ c, size = 'md', onSearch }: { c: Copy; size?: 'md'
       </div>
       <div aria-live="polite">
         {state.status === 'error' && (
-          <p id={`${id}-error`} className="mt-2 pl-1 text-[14px] font-medium text-[#d0353b]">
+          <p id={`${id}-error`} className="mt-2 pl-1 text-[14px] font-normal text-[#d0353b]">
             {c.langSwitch === 'English' ? 'রেফারেন্স লিখুন।' : 'Enter a payment reference.'}
           </p>
         )}
@@ -180,7 +180,7 @@ export function PaymentStepsTrack({ all, compact = false }: { all: Copy['feature
             >
               <Icon className="size-5 stroke-[1.75]" />
             </span>
-            <span className="mt-2.5 block text-[14px] leading-tight font-medium tracking-[0.04em] uppercase text-[#435675]">
+            <span className="mt-2.5 block text-[14px] leading-tight font-normal text-[#435675]">
               {all.stepPrefix} {num}
             </span>
             <span className="mt-0.5 block text-[14px] leading-snug font-bold text-[#0f1d34] sm:text-[15px]">

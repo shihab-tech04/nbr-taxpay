@@ -130,7 +130,7 @@ export const DemoPaymentActivity:React.FC<{activityTabs?:boolean}>=({activityTab
     if(!authenticatedUser){setBoundId(null);setBindingError('');return;}
     let active=true;setBoundId(null);setBindingError('');
     getBoundSimulationUser().then(profile=>{if(active)setBoundId(profile);})
-      .catch(e=>{if(active)setBindingError(e instanceof Error?e.message:'Profile authorization unavailable');});
+      .catch(e=>{if(active)setBindingError(e instanceof Error?e.message:txt('Profile binding unavailable','প্রোফাইল সংযোগ পাওয়া যায়নি'));});
     return()=>{active=false;};
   },[authenticatedUser?.id]);
   useEffect(()=>{
@@ -152,7 +152,7 @@ export const DemoPaymentActivity:React.FC<{activityTabs?:boolean}>=({activityTab
         setRows(next);setLoadError('');setLoading(false);
         if(view==='payer'&&!historyViewChosen&&!next.length)setView('beneficiary');
       },
-      e=>{setLoadError(e instanceof Error?e.message:'Read failed');setLoading(false);}
+      e=>{setLoadError(e instanceof Error?e.message:txt('Could not load activity records','কার্যক্রমের রেকর্ড লোড করা যায়নি'));setLoading(false);}
     );
     const invalidate=()=>{
       if(view==='beneficiary'&&!historyViewChosen)setView('payer');
@@ -169,7 +169,7 @@ export const DemoPaymentActivity:React.FC<{activityTabs?:boolean}>=({activityTab
   useEffect(()=>{
     if(!id||!previewMode)return;
     if(!isDefinedDemoUser(id)){
-      setRows([]);setLoading(false);setLoadError('No local preview profile exists for this account ID.');
+      setRows([]);setLoading(false);setLoadError(txt('No local preview profile exists for this account ID.','এই অ্যাকাউন্ট আইডির জন্য কোনো প্রিভিউ প্রোফাইল নেই।'));
       return;
     }
     const previewUserId=id;
@@ -181,7 +181,7 @@ export const DemoPaymentActivity:React.FC<{activityTabs?:boolean}>=({activityTab
         setLoadError('');setLoading(false);
         if(view==='payer'&&!historyViewChosen&&!next.length)setView('beneficiary');
       },
-      e=>{setLoadError(e instanceof Error?e.message:'Read failed');setLoading(false);}
+      e=>{setLoadError(e instanceof Error?e.message:txt('Could not load activity records','কার্যক্রমের রেকর্ড লোড করা যায়নি'));setLoading(false);}
     );
     const invalidate=()=>{
       if(view==='beneficiary'&&!historyViewChosen)setView('payer');
@@ -237,7 +237,7 @@ export const DemoPaymentActivity:React.FC<{activityTabs?:boolean}>=({activityTab
       {canOpen?<UiButton type="button" variant="quiet" className="min-h-9 !px-0 !py-0 text-sm hover:bg-transparent hover:underline"
         onClick={event=>{event.stopPropagation();navigate('beneficiaries',{openBeneficiaryTin:person!.tin,returnTo:'history'});}}
         aria-label={txt('Open beneficiary profile for ','উপকারভোগীর প্রোফাইল খুলুন: ')+name}>{name}</UiButton>
-       :<span className="font-medium">{name}</span>}
+       :<span className="font-semibold">{name}</span>}
       {tag&&<span className="ml-2 text-sm text-taxpay-muted">· {tag}</span>}
       {person&&<span className="ml-2 break-all text-sm text-taxpay-muted">{maskTransactionTin(person.tin)}</span>}
     </span>;

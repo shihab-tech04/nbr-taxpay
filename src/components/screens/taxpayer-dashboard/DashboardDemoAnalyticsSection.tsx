@@ -247,7 +247,7 @@ export const DashboardDemoAnalyticsSection: React.FC<DashboardDemoAnalyticsSecti
                         ? 'TAX_WITH_RETURN'
                         : undefined
                 }
-                className={`taxpayer-dashboard__category-filter min-h-11 rounded-lg border px-2 text-sm font-medium ${
+                className={`taxpayer-dashboard__category-filter min-h-11 rounded-lg border px-2 text-sm font-semibold ${
                   category === f.key
                     ? 'border-taxpay-primary bg-taxpay-light text-taxpay-dark'
                     : 'border-taxpay-border bg-white text-taxpay-muted hover:bg-taxpay-surface-subtle'
@@ -297,7 +297,7 @@ export const DashboardDemoAnalyticsSection: React.FC<DashboardDemoAnalyticsSecti
             <h2 className="text-base font-semibold text-taxpay-text">
               {tr('TDS & advance tax', 'টিডিএস ও অগ্রিম কর')}
             </h2>
-            <p className="mt-3 text-sm font-medium text-taxpay-text">
+            <p className="mt-3 text-sm font-normal text-taxpay-text">
               {tr('Recognized TDS / AIT', 'স্বীকৃত টিডিএস / এআইটি')}:{' '}
               <span className="font-normal text-taxpay-muted">
                 {tr('Not available', 'পাওয়া যাচ্ছে না')}
@@ -325,7 +325,7 @@ export const DashboardDemoAnalyticsSection: React.FC<DashboardDemoAnalyticsSecti
             <h2 className="text-base font-semibold text-taxpay-text">
               {tr('Challan & reconciliation', 'চালান ও সমন্বয়')}
             </h2>
-            <p className="mt-3 text-sm font-medium text-taxpay-text">
+            <p className="mt-3 text-sm font-normal text-taxpay-text">
               {tr('Government challan', 'সরকারি চালান')}:{' '}
               <span className="font-normal text-taxpay-muted">
                 {tr('Not available', 'পাওয়া যাচ্ছে না')}

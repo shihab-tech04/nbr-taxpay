@@ -28,7 +28,7 @@ export function SignedInTaxpayerCard({ profile, language, id = 'guest-tin' }: {
       label,
       value: value || '—',
       rowClassName: 'min-w-0',
-      dtClassName: 'text-sm font-medium text-taxpay-muted',
+      dtClassName: 'text-sm font-normal text-taxpay-muted',
       ddClassName: 'mt-1 break-words text-sm font-semibold text-taxpay-text',
     })) : undefined}
     emptyMessage={<p role="status" className="text-sm text-taxpay-muted">{tr('Your linked taxpayer profile is unavailable. Check your account before continuing.', 'সংযুক্ত করদাতার তথ্য পাওয়া যায়নি। এগোনোর আগে অ্যাকাউন্ট দেখুন।')}</p>}

@@ -26,7 +26,7 @@
 .taxpay-bento-analytics__sources button{
   border:0;border-radius:7px;min-height:40px;padding:7px 13px;
   color:var(--color-taxpay-text,#17243c);background:transparent;
-  font-size:14px;font-weight:500;
+  font-size:14px;font-weight: 400;
 }
 .taxpay-bento-analytics__sources button[aria-pressed="true"]{
   background:var(--color-taxpay-primary,#2c5ead);color:white;
@@ -212,7 +212,7 @@
 .taxpay-bento-analytics__view-switch button{
   min-height:40px;padding:7px 12px;border:0;border-radius:6px;
   color:var(--color-taxpay-text,#17243c);background:transparent;
-  font-size:14px;font-weight:500;white-space:nowrap;
+  font-size:14px;font-weight: 400;white-space:nowrap;
 }
 .taxpay-bento-analytics__view-switch button[aria-pressed="true"]{
   background:var(--color-taxpay-light,#eaf2ff);color:var(--color-taxpay-primary,#2c5ead);
@@ -243,7 +243,7 @@
   display:flex;justify-content:space-between;align-items:baseline;
   flex-wrap:wrap;min-width:0;gap:4px 12px;line-height:1.45;
 }
-.taxpay-bento-analytics__top-name{min-width:0;overflow-wrap:anywhere;font-weight:500}
+.taxpay-bento-analytics__top-name{min-width:0;overflow-wrap:anywhere;font-weight: 400}
 .taxpay-bento-analytics__top-heading strong{font-weight:600;white-space:nowrap}
 .taxpay-bento-analytics__top-meta{
   display:block;color:var(--color-taxpay-muted,#64748b);

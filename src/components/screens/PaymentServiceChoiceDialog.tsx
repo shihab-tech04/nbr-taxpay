@@ -543,7 +543,7 @@ export function PaymentServiceChoiceDialog({ initialService = null, initialDraft
             <div className="mt-4 border-t border-taxpay-border pt-3"
               data-testid="payment-draft-exit-discard-row">
               <UiButton variant="outline" disabled={exitSaving}
-                className="w-full bg-taxpay-surface-subtle text-sm font-medium text-taxpay-error hover:border-taxpay-error/30 hover:bg-taxpay-error/5 disabled:opacity-60"
+                className="w-full bg-taxpay-surface-subtle text-sm font-semibold text-taxpay-error hover:border-taxpay-error/30 hover:bg-taxpay-error/5 disabled:opacity-60"
                 onClick={close}>
                 <Trash2 size={16} strokeWidth={1.8} aria-hidden="true" />
                 {tr('Discard tax payment', 'কর পরিশোধ বাদ দিন')}

@@ -54,7 +54,7 @@ export function PaymentActivityDetailModal({
   return (
     <TaxPayModal title={txt('Payment details', 'পেমেন্টের বিবরণ')} onClose={onClose} hideFooter className="taxpayer-transaction-detail">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#e2e8f0] bg-[#f8fafc]/70 px-4 py-2.5">
-        <span className="text-[13px] font-medium text-[#64748b]">
+        <span className="text-[13px] font-normal text-[#64748b]">
           {txt('Current payment status', 'বর্তমান পেমেন্টের অবস্থা')}
         </span>
         <PaymentStatusBadge status={currentStatus} language={language} testId="activity-detail-status-badge" />

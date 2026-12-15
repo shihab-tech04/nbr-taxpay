@@ -165,7 +165,7 @@ export function PaymentRemarksField({
               data-testid="payment-remarks-validation"
               className={
                 isInvalid
-                  ? 'm-0 text-sm font-medium text-rose-700'
+                  ? 'm-0 text-sm font-semibold text-rose-700'
                   : 'm-0 text-sm text-slate-600'
               }
             >
@@ -178,7 +178,7 @@ export function PaymentRemarksField({
           aria-live="polite"
           className={
             isInvalid
-              ? 'shrink-0 text-right text-sm font-medium tabular-nums text-rose-700'
+              ? 'shrink-0 text-right text-sm font-semibold tabular-nums text-rose-700'
               : 'shrink-0 text-right text-sm tabular-nums text-slate-600'
           }
         >
@@ -227,7 +227,7 @@ export function PaymentRemarksField({
     <div data-testid={testId}>
       <label
         htmlFor={id}
-        className="mb-1 block text-sm font-medium text-slate-700"
+        className="mb-1 block text-sm font-semibold text-slate-700"
       >
         {labelText}{' '}
         <span className="font-normal text-slate-600">{optionalText}</span>

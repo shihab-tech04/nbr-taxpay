@@ -80,7 +80,7 @@ export const NotificationsView:React.FC=()=>{
         const records=reconcileDemoSimulationActivity(owner,payerRows,beneficiaryRows);
         if(active)setPreviewPaymentResult({owner,events:records,error:''});
       }catch(e){if(active)setPreviewPaymentResult({
-        owner,events:[],error:e instanceof Error?e.message:'Payment updates unavailable',
+        owner,events:[],error:e instanceof Error?e.message:label('Payment updates unavailable','পেমেন্টের হালনাগাদ পাওয়া যাচ্ছে না'),
       });}
     };
     void refresh();const timer=window.setInterval(()=>void refresh(),7000);
@@ -125,7 +125,7 @@ export const NotificationsView:React.FC=()=>{
     if(!authenticatedUser){setBoundId(null);setBoundOwnerUid(null);setBindingError('');setBindingReady(false);return;}
     let active=true;setBoundId(null);setBoundOwnerUid(null);setBindingError('');setBindingReady(false);
     getBoundSimulationUser().then(profile=>{if(active){setBoundId(profile);setBoundOwnerUid(authenticatedUser.id);setBindingReady(true);}})
-      .catch(e=>{if(active){setBindingError(e instanceof Error?e.message:'Profile assignment unavailable');setBindingReady(true);}});
+      .catch(e=>{if(active){setBindingError(e instanceof Error?e.message:label('Profile assignment unavailable','প্রোফাইল নির্ধারণ পাওয়া যায়নি'));setBindingReady(true);}});
     return()=>{active=false;};
   },[authenticatedUser?.id]);
   useEffect(()=>{
@@ -140,7 +140,7 @@ export const NotificationsView:React.FC=()=>{
         ]);
         const verified=reconcilePrivateSimulationNotices(id,data,payerRows,beneficiaryRows);
         if(active){setNotices(verified);setNoticeOwner(id);setPrivatePaymentRows({owner:id,payer:payerRows,beneficiary:beneficiaryRows});setLoading(false);setError('');}
-      }catch(e){if(active){setNoticeOwner(id);setPrivatePaymentRows({owner:id,payer:[],beneficiary:[]});setError(e instanceof Error?e.message:'Notification API failed');setLoading(false);}}
+      }catch(e){if(active){setNoticeOwner(id);setPrivatePaymentRows({owner:id,payer:[],beneficiary:[]});setError(e instanceof Error?e.message:label('Unable to load notifications','বিজ্ঞপ্তি লোড করা যায়নি'));setLoading(false);}}
     };
     void read();const timer=window.setInterval(()=>void read(),7000);
     const onRefresh=()=>{void read();};

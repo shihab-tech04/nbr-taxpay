@@ -470,7 +470,7 @@ export const PaymentCertificateDocument: React.FC<Props> = ({
                       data-testid="payment-certificate-line-card"
                     >
                       <div className="space-y-1">
-                        <span className="block font-medium text-[#0f172a]">{head.primary}</span>
+                        <span className="block font-normal text-[#0f172a]">{head.primary}</span>
                         {head.secondary.map(ref => (
                           <span key={ref} className="block text-[12px] text-[#64748b] font-mono-plex">{ref}</span>
                         ))}

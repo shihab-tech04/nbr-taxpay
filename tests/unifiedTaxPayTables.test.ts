@@ -30,7 +30,9 @@ test('every record table uses the same presentation contract without deleting it
     'User1DemoExperience',
   ];
   for(const screen of recordScreens){
-    const source=read('src/components/screens/'+screen+'.tsx');
+    const source=screen==='TravelTax'
+      ? read('src/components/screens/TravelTax.tsx')+'\n'+read('src/components/screens/travel-tax/TravelTaxReviewTables.tsx')
+      : read('src/components/screens/'+screen+'.tsx');
     assert.match(source,/taxpay-unified-table|TaxPayDataGrid|TaxPayTransactionGrid/,screen);
     // The column-driven tabular variant owns the viewport centrally.
     assert.match(source,/taxpay-table-viewport|TaxPayTableViewport|<TaxPayDataGrid variant="tabular"|<TaxPayTransactionGrid/,screen+' needs controlled horizontal scrolling');

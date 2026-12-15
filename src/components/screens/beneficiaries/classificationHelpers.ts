@@ -19,24 +19,24 @@ export const BENEFICIARY_GROUP_LIMIT = 5;
 export function buildBeneficiaryClassificationMenus(language: TaxLanguage) {
   const bn = language === 'bn';
   const tr = (en: string, bengali: string) => (bn ? bengali : en);
-  const familyGroup = tr('FRIENDS & FAMILY MEMBERS', 'বন্ধু ও পরিবারের সদস্য');
+  const familyGroup = tr('Friends & family members', 'বন্ধু ও পরিবারের সদস্য');
   const familyChoices = BENEFICIARY_RELATIONS.map((relation) => ({
     value: `friends_family:${relation}`,
     label: beneficiaryTagLabel('friends_family', relation, language).split(' · ').at(-1) ?? relation,
     group: familyGroup,
   }));
   const classificationOptions = [
-    { value: 'clients', label: tr('Clients', 'ক্লায়েন্ট'), group: tr('CLIENTS', 'ক্লায়েন্ট') },
+    { value: 'clients', label: tr('Clients', 'ক্লায়েন্ট'), group: tr('Clients', 'ক্লায়েন্ট') },
     ...familyChoices,
-    { value: 'others', label: tr('Others — specify', 'অন্যান্য — লিখুন'), group: tr('OTHERS', 'অন্যান্য') },
+    { value: 'others', label: tr('Others — specify', 'অন্যান্য — লিখুন'), group: tr('Others', 'অন্যান্য') },
   ];
   const classificationFilters = [
     { value: 'all', label: tr('All tags', 'সব ট্যাগ') },
-    { value: 'clients', label: tr('Clients', 'ক্লায়েন্ট'), group: tr('CLIENTS', 'ক্লায়েন্ট') },
+    { value: 'clients', label: tr('Clients', 'ক্লায়েন্ট'), group: tr('Clients', 'ক্লায়েন্ট') },
     { value: 'friends_family', label: tr('All family & friends', 'সব বন্ধু ও পরিবার'), group: familyGroup },
     ...familyChoices,
-    { value: 'others', label: tr('Others', 'অন্যান্য'), group: tr('OTHERS', 'অন্যান্য') },
-    { value: 'legacy', label: tr('Uncategorized', 'শ্রেণিবিহীন'), group: tr('OTHERS', 'অন্যান্য') },
+    { value: 'others', label: tr('Others', 'অন্যান্য'), group: tr('Others', 'অন্যান্য') },
+    { value: 'legacy', label: tr('Uncategorized', 'শ্রেণিবিহীন'), group: tr('Others', 'অন্যান্য') },
   ];
   return { classificationOptions, classificationFilters };
 }

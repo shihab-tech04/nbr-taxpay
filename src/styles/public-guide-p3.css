@@ -70,7 +70,7 @@
 .public-glossary-header p { margin-top: .35rem; color: var(--citizen-muted); font-size: .875rem; line-height: 1.6; }
 .public-glossary-filters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin: 1.25rem 0; }
 .public-glossary-field { display: grid; gap: .4rem; min-width: 0; }
-.public-glossary-field label { color: var(--citizen-text); font-size: .875rem; font-weight: 500; }
+.public-glossary-field label { color: var(--citizen-text); font-size: .875rem; font-weight: 600; }
 .public-glossary-search,
 .public-glossary-field select {
   display: flex;
@@ -94,7 +94,7 @@
 .public-glossary-term-name h2 { color: var(--citizen-text); font-size: 1rem; font-weight: 600; line-height: 1.45; }
 .public-glossary-term-name > span,
 .public-glossary-category { display: inline-flex; align-items: center; min-height: 26px; padding: .15rem .5rem; border-radius: 6px; background: var(--citizen-primary-light); color: var(--citizen-primary-dark); font-size: 0.875rem; line-height: 1.35; }
-.public-glossary-term-bn { color: var(--citizen-primary-dark); font-size: 1rem; font-weight: 500; line-height: 1.5; }
+.public-glossary-term-bn { color: var(--citizen-primary-dark); font-size: 1rem; font-weight: 600; line-height: 1.5; }
 .public-glossary-definition { padding: .75rem; border: 1px solid var(--citizen-border); border-radius: .5rem; background: #fff; color: var(--citizen-muted); font-size: .875rem; line-height: 1.6; }
 .public-glossary-empty { padding: 1.25rem 0; color: var(--citizen-muted); font-size: 1rem; line-height: 1.6; }
 @media (max-width: 700px) {

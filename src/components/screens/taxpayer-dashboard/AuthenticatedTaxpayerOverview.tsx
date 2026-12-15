@@ -11,6 +11,7 @@ import {
 } from '../DashboardSharedComposition';
 import type { PaymentFormDraft } from '../../../services/accountPaymentFormDrafts';
 import { UiButton } from '../../ui/Controls';
+import { CompactJourneyTimeline } from '../../ui/CompactJourneyTimeline';
 import { formatUiDateOnly } from '../../../utils/timeFormat';
 import type { Language } from '../../../types/tax';
 import { buildAuthenticatedOverviewModel } from './authenticatedOverviewProjection';
@@ -317,8 +318,8 @@ export const AuthenticatedTaxpayerOverview: React.FC<AuthenticatedTaxpayerOvervi
           }
         >
           {journeyItems.length > 0 ? (
-            <ol className="taxpay-unified-timeline">
-              {[...journeyItems]
+            <CompactJourneyTimeline
+              items={[...journeyItems]
                 .sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt))
                 .slice(0, 5)
                 .map((tx) => {
@@ -330,31 +331,19 @@ export const AuthenticatedTaxpayerOverview: React.FC<AuthenticatedTaxpayerOvervi
                             .reduce((s, a) => s + a.amountMinor, 0),
                         )
                       : BigInt(tx.amountMinor);
-                  return (
-                    <li key={tx.transactionId}>
-                      <div>
-                        <strong>
-                          {tx.payer === snapshot.profileId
-                            ? tr('Recorded payment', 'নথিভুক্ত পেমেন্ট')
-                            : tr('Paid on your behalf', 'আপনার পক্ষে পরিশোধিত')}
-                        </strong>
-                        <p>{formatUiDateOnly(tx.createdAt, language, { timeZone: 'UTC' })}</p>
-                      </div>
-                      <strong className="tabular-nums">
-                        {formatDashboardChartMoney(minor, language)}
-                      </strong>
-                      <UiButton
-                        type="button"
-                        variant="quiet"
-                        className="taxpay-unified-text-link !min-h-0 !p-0 text-sm"
-                        onClick={() => onNavigate('history', { dashboardYear: snapshot.selectedYear })}
-                      >
-                        {tr('Open payment history', 'পেমেন্টের ইতিহাস দেখুন')}
-                      </UiButton>
-                    </li>
-                  );
+                  return {
+                    key: tx.transactionId,
+                    title:
+                      tx.payer === snapshot.profileId
+                        ? tr('Recorded payment', 'নথিভুক্ত পেমেন্ট')
+                        : tr('Paid on your behalf', 'আপনার পক্ষে পরিশোধিত'),
+                    subtitle: formatUiDateOnly(tx.createdAt, language, { timeZone: 'UTC' }),
+                    amount: formatDashboardChartMoney(minor, language),
+                    primaryActionLabel: tr('Open payment history', 'পেমেন্টের ইতিহাস দেখুন'),
+                    onPrimaryAction: () => onNavigate('history', { dashboardYear: snapshot.selectedYear }),
+                  };
                 })}
-            </ol>
+            />
           ) : (
             <DashboardEmptyState
               icon="journey"

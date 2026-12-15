@@ -12,7 +12,7 @@ import { AuthenticatedHistorySwitch } from './AuthenticatedHistorySwitch';
 import {useAccountIdentity} from '../../services/accountIdentity';
 import { useTaxState } from '../../services/taxState';
 import { paymentStatusLabel } from '../../services/paymentStatusDisplay';
-import { ASSESSMENT_YEARS } from '../../data/mockData';
+import { ASSESSMENT_YEARS } from '../../data/taxConstants';
 import { CATEGORY_LABELS } from '../../data/paymentHeads';
 import { formatCurrency } from '../../services/numberFormat';
 import { taxpayerPreviewReceipts } from '../../services/taxpayerEvidence';
@@ -39,7 +39,7 @@ export function LegacyPaymentRecovery({language}:{language:Language}) {
           'Earlier saved payments in this browser can be added to your current profile. Existing records will be preserved.'}
       </p>
       <UiButton type="button" variant="outline" disabled={busy}
-        className="text-sm font-medium"
+        className="text-sm font-semibold"
         onClick={()=>{setBusy(true);setError('');
           void recoverLegacyStoryPayments().then(n=>{setRestored(n);window.dispatchEvent(new Event('taxpay:story-payments-recovered'));})
             .catch(e=>setError(e instanceof Error?e.message:'Recovery was not confirmed.'))

@@ -265,11 +265,11 @@ export const AccountPaymentDraftControls: React.FC<Props> = ({
         : 'A newer saved version exists. Keep these form edits in a separate draft, or explicitly open the latest version.'}</p>
       <div className="flex flex-wrap gap-2">
         <button type="button" disabled={busy || loading} onClick={() => void save(false, true)}
-          className="min-h-11 rounded-lg border border-taxpay-border px-3 text-sm font-medium text-taxpay-primary">
+          className="min-h-11 rounded-lg border border-taxpay-border px-3 text-sm font-semibold text-taxpay-primary">
           {bn ? 'আমার পরিবর্তন নতুন খসড়ায় রাখুন' : 'Save my edits as a new draft'}
         </button>
         <button type="button" disabled={busy || loading} onClick={() => { if (ownedSelectedDraft) void resume(ownedSelectedDraft); }}
-          className="min-h-11 rounded-lg border border-taxpay-border px-3 text-sm font-medium text-taxpay-primary">
+          className="min-h-11 rounded-lg border border-taxpay-border px-3 text-sm font-semibold text-taxpay-primary">
           {bn ? 'সর্বশেষ সংরক্ষিত খসড়া খুলুন' : 'Open latest saved version'}
         </button>
       </div>
@@ -280,18 +280,18 @@ export const AccountPaymentDraftControls: React.FC<Props> = ({
         : <ul className="divide-y divide-taxpay-border">
           {visibleRows.map(row => <li key={row.id} className="flex flex-wrap items-center justify-between gap-2 py-3">
             <div className="min-w-0">
-              <p className="text-sm font-medium text-taxpay-dark">{bn ? 'পেমেন্ট খসড়া' : 'Payment draft'}</p>
+              <p className="text-sm font-semibold text-taxpay-dark">{bn ? 'পেমেন্ট খসড়া' : 'Payment draft'}</p>
               <p className="text-sm text-slate-600">
                 {bn ? 'সর্বশেষ সংরক্ষণ:' : 'Last saved:'} {formatUiDateTime(row.updated_at, language)}
               </p>
             </div>
             <div className="flex flex-wrap gap-2">
               <button type="button" disabled={busy} onClick={() => void resume(row)}
-                className="min-h-11 rounded-lg border border-taxpay-primary px-3 text-sm font-medium text-taxpay-primary">
+                className="min-h-11 rounded-lg border border-taxpay-primary px-3 text-sm font-semibold text-taxpay-primary">
                 {bn ? 'চালিয়ে যান' : 'Continue'}
               </button>
               <button type="button" disabled={busy} onClick={() => void remove(row)}
-                className="min-h-11 rounded-lg border border-taxpay-border px-3 text-sm font-medium text-taxpay-dark">
+                className="min-h-11 rounded-lg border border-taxpay-border px-3 text-sm font-semibold text-taxpay-dark">
                 {pendingDelete === row.id ? (bn ? 'মুছে ফেলা নিশ্চিত করুন' : 'Confirm delete')
                   : (bn ? 'মুছুন' : 'Delete')}
               </button>
@@ -305,7 +305,7 @@ export const AccountPaymentDraftControls: React.FC<Props> = ({
         void refresh().catch(() => {
           if (ownerStillCurrent()) setError(bn ? 'আবার লোড করা যায়নি।' : 'Could not reload drafts.');
         }).finally(() => { if (ownerStillCurrent()) setLoading(false); });
-      }} className="mt-3 min-h-11 text-sm font-medium text-taxpay-primary">
+      }} className="mt-3 min-h-11 text-sm font-semibold text-taxpay-primary">
         {bn ? 'আবার লোড করুন' : 'Refresh drafts'}
       </button>
     </div>}

@@ -284,7 +284,7 @@ export const CorrectionInquiries:React.FC<Props>=({authenticatedUserId,language,
       onChange={e=>{if(!lockOriginalReference)setOriginalReference(e.target.value);}}
       readOnly={lockOriginalReference} aria-readonly={lockOriginalReference||undefined}
       data-testid="correction-original-reference"
-      className="mt-2" placeholder="e.g. TPAY-REF-123456" autoComplete="off"/>
+      className="mt-2" placeholder={language==='bn'?'যেমন TPAY-REF-123456':'e.g. TPAY-REF-123456'} autoComplete="off"/>
     </label>
    </fieldset>
    <fieldset className="taxpay-correction-group space-y-3">
@@ -454,8 +454,8 @@ export const CorrectionInquiries:React.FC<Props>=({authenticatedUserId,language,
        },language)}
        extraContent={<div className="space-y-4">
          {(r.requested_outcome||r.evidence_note)&&<section className="space-y-1.5 rounded-xl border border-[#e2e8f0] bg-[#f8fafc]/60 px-4 py-3 text-sm break-words">
-           {r.requested_outcome&&<p><span className="font-medium text-[#64748b]">{labels.outcomeLabel}: </span>{r.requested_outcome}</p>}
-           {r.evidence_note&&<p className="whitespace-pre-wrap"><span className="font-medium text-[#64748b]">{labels.evidenceNote}: </span>{r.evidence_note}</p>}
+           {r.requested_outcome&&<p><span className="font-normal text-[#64748b]">{labels.outcomeLabel}: </span>{r.requested_outcome}</p>}
+           {r.evidence_note&&<p className="whitespace-pre-wrap"><span className="font-normal text-[#64748b]">{labels.evidenceNote}: </span>{r.evidence_note}</p>}
          </section>}
          <div className="space-y-2 border-t border-taxpay-border pt-3" data-testid="correction-history-panel">
            <p className="text-[14px] font-semibold text-[#172033]">{labels.reviewHistory}</p>
