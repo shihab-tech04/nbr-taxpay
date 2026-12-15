@@ -1,3 +1,10 @@
+import {sampleTinForUserNumber} from '../../src/data/sampleTinSuggestions';
+function testLoginTin(id:string):string {
+  const n=/^user(\d+)$/.exec(id);
+  const tin=n?sampleTinForUserNumber(Number(n[1])):null;
+  if(!tin)throw new Error('Unknown synthetic login fixture: '+id);
+  return tin;
+}
 import { openLegacyTaxServiceChoice } from './pay-tax-entry-helper';
 import { expect, test } from '@playwright/test';
 
@@ -64,10 +71,10 @@ test('standalone login uses shared modal chrome, left heading, Back and full-wid
   await expect(dialog.locator('.taxpay-modal__back')).toBeVisible();
   await expect(dialog.locator('.taxpay-modal__title')).toHaveCSS('text-align', 'left');
   await expect(dialog.locator('.taxpayer-login-heading,.taxpayer-login-backdrop')).toHaveCount(0);
-  await expect(dialog.getByRole('textbox',{name:'User ID'})).toBeFocused();
+  await expect(dialog.getByLabel('TIN',{exact:true})).toBeFocused();
   await expect(dialog.getByLabel('Password',{exact:true})).toBeVisible();
   await expect(dialog.locator('.taxpay-modal__footer').getByRole('button',{name:'Login'})).toBeDisabled();
-  await dialog.getByRole('textbox',{name:'User ID'}).fill('user1');
+  await dialog.getByLabel('TIN',{exact:true}).fill(testLoginTin('user1'));
   await dialog.getByLabel('Password',{exact:true}).fill('user1');
   await expect(dialog.locator('.taxpay-modal__footer').getByRole('button',{name:'Login'})).toBeEnabled();
   const actionWidths = await dialog.locator('.taxpayer-login-actions').evaluate(element => ({

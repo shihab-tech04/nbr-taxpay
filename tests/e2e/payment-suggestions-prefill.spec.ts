@@ -1,10 +1,17 @@
+import {sampleTinForUserNumber} from '../../src/data/sampleTinSuggestions';
+function testLoginTin(id:string):string {
+  const n=/^user(\d+)$/.exec(id);
+  const tin=n?sampleTinForUserNumber(Number(n[1])):null;
+  if(!tin)throw new Error('Unknown synthetic login fixture: '+id);
+  return tin;
+}
 import { expect, test, type Page } from '@playwright/test';
 import { enterTaxPayService, openLegacyTaxServiceChoice } from './pay-tax-entry-helper';
 
 async function startOwnPayment(page: Page, user: 'user1' | 'user2', service: 'TAX_WITH_RETURN' | 'OTHER_TAX_PAYMENT') {
   await page.goto('/?action=taxpayer_login');
   const login = page.getByRole('dialog', { name: 'Login to your sohojkor account' });
-  await login.getByRole('textbox', { name: 'User ID' }).fill(user);
+  await login.getByLabel('TIN',{exact:true}).fill(testLoginTin(user));
   await login.getByLabel('Password', { exact: true }).fill(user);
   await login.getByRole('button', { name: 'Login' }).click();
   await page.goto('/?action=landing');

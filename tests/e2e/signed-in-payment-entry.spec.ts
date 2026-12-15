@@ -1,10 +1,17 @@
+import {sampleTinForUserNumber} from '../../src/data/sampleTinSuggestions';
+function testLoginTin(id:string):string {
+  const n=/^user(\d+)$/.exec(id);
+  const tin=n?sampleTinForUserNumber(Number(n[1])):null;
+  if(!tin)throw new Error('Unknown synthetic login fixture: '+id);
+  return tin;
+}
 import { expect, test } from '@playwright/test';
 import { enterTaxPayService, ensureNewPaymentEntry, openLegacyTaxServiceChoice } from './pay-tax-entry-helper';
 
 test('an already signed-in taxpayer starts payment without a second login prompt', async ({ page }) => {
   await page.goto('/?action=taxpayer_login');
   const login = page.getByRole('dialog', { name: 'Login to your sohojkor account' });
-  await login.getByRole('textbox', { name: 'User ID' }).fill('user2');
+  await login.getByLabel('TIN',{exact:true}).fill(testLoginTin('user2'));
   await login.getByLabel('Password', { exact: true }).fill('user2');
   await login.getByRole('button', { name: 'Login' }).click();
   await expect(login).toHaveCount(0);
@@ -31,7 +38,7 @@ test('an already signed-in taxpayer starts payment without a second login prompt
 test('signed-in own-tax payment uses the account TIN read-only and never carries it into someone else’s tax', async ({ page }) => {
   await page.goto('/?action=taxpayer_login');
   const login = page.getByRole('dialog', { name: 'Login to your sohojkor account' });
-  await login.getByRole('textbox', { name: 'User ID' }).fill('user2');
+  await login.getByLabel('TIN',{exact:true}).fill(testLoginTin('user2'));
   await login.getByLabel('Password', { exact: true }).fill('user2');
   await login.getByRole('button', { name: 'Login' }).click();
   await page.goto('/?action=landing');

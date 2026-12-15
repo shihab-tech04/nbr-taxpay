@@ -1,3 +1,10 @@
+import {sampleTinForUserNumber} from '../../src/data/sampleTinSuggestions';
+function testLoginTin(id:string):string {
+  const n=/^user(\d+)$/.exec(id);
+  const tin=n?sampleTinForUserNumber(Number(n[1])):null;
+  if(!tin)throw new Error('Unknown synthetic login fixture: '+id);
+  return tin;
+}
 import { expect, test } from '@playwright/test';
 
 test('a User ID popup session never creates a Supabase authenticated user',async({page},info)=>{
@@ -28,7 +35,7 @@ test('a User ID popup session never creates a Supabase authenticated user',async
       calls.push(req.url());
   });
   await page.goto('/?action=taxpayer_login');
-  await page.getByRole('textbox',{name:'User ID'}).fill('user2');
+  await page.getByLabel('TIN',{exact:true}).fill(testLoginTin('user2'));
   await page.getByLabel('Password',{exact:true}).fill('user2');
   await page.getByRole('button',{name:'Login'}).click();
   await expect(page).toHaveURL(/action=taxpayer_home/);
@@ -41,10 +48,10 @@ test('a User ID popup session never creates a Supabase authenticated user',async
 test('invalid ID and password cannot open a taxpayer profile',async({page},info)=>{
   test.skip(info.project.name!=='desktop-1280','One validation case');
   await page.goto('/?action=taxpayer_login');
-  await page.getByRole('textbox',{name:'User ID'}).fill('administrator');
+  await page.getByLabel('TIN',{exact:true}).fill('012345678901');
   await page.getByLabel('Password',{exact:true}).fill('administrator');
   await page.getByRole('button',{name:'Login'}).click();
-  await expect(page.getByRole('alert')).toContainText('Incorrect User ID or password');
+  await expect(page.getByRole('alert')).toContainText('Incorrect TIN or password');
   await expect(page).toHaveURL(/action=taxpayer_login/);
   await page.goto('/?action=account_profile');
   await expect(page.getByRole('heading',{name:'Profile',exact:true,level:1})).toBeVisible();
@@ -86,7 +93,7 @@ for(const language of ['en','bn'] as const){
     });
     await page.goto('/?action=taxpayer_login&lang='+language);
     const dialog=page.getByRole('dialog');
-    await dialog.locator('#taxpayer-login-user-id').fill('user2');
+    await dialog.locator('#taxpayer-login-user-id').fill(testLoginTin('user2'));
     await dialog.locator('#taxpayer-login-password').fill('user2');
     const submit=dialog.getByTestId('taxpayer-login-submit');
     await submit.click();

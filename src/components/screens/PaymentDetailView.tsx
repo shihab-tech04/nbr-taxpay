@@ -65,7 +65,7 @@ function SyncedCertificate({
 
   if (error) {
     return (
-      <main className="mx-auto max-w-3xl p-6" role="alert">
+      <main className="mx-auto max-w-3xl p-6">
         <StatusNoticeCard
           title={copy.certificateUnavailable}
           description={error}

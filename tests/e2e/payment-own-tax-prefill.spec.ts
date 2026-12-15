@@ -1,10 +1,17 @@
+import {sampleTinForUserNumber} from '../../src/data/sampleTinSuggestions';
+function testLoginTin(id:string):string {
+  const n=/^user(\d+)$/.exec(id);
+  const tin=n?sampleTinForUserNumber(Number(n[1])):null;
+  if(!tin)throw new Error('Unknown synthetic login fixture: '+id);
+  return tin;
+}
 import { expect, test } from '@playwright/test';
 import { enterTaxPayService, openLegacyTaxServiceChoice } from './pay-tax-entry-helper';
 
 test('already signed-in user2 pays own tax with prefilled locked account identity', async ({ page }) => {
   await page.goto('/?action=taxpayer_login');
   const login = page.getByRole('dialog', { name: 'Login to your sohojkor account' });
-  await login.getByRole('textbox', { name: 'User ID' }).fill('user2');
+  await login.getByLabel('TIN',{exact:true}).fill(testLoginTin('user2'));
   await login.getByLabel('Password', { exact: true }).fill('user2');
   await login.getByRole('button', { name: 'Login' }).click();
   await expect(login).toHaveCount(0);
@@ -50,7 +57,7 @@ test('already signed-in user2 pays own tax with prefilled locked account identit
 
 test('changing from own tax to another taxpayer shows saved beneficiary lists without manual TIN entry', async ({ page }) => {
   await page.goto('/?action=taxpayer_login');
-  await page.getByRole('textbox', { name: 'User ID' }).fill('user1');
+  await page.getByLabel('TIN',{exact:true}).fill(testLoginTin('user1'));
   await page.getByLabel('Password', { exact: true }).fill('user1');
   await page.getByTestId('taxpayer-login-submit').click();
   await page.goto('/?action=landing');
@@ -79,7 +86,7 @@ test('changing from own tax to another taxpayer shows saved beneficiary lists wi
 
 test('own Other Tax keeps the account taxpayer without saved beneficiary controls', async ({ page }) => {
   await page.goto('/?action=taxpayer_login');
-  await page.getByRole('textbox', { name: 'User ID' }).fill('user1');
+  await page.getByLabel('TIN',{exact:true}).fill(testLoginTin('user1'));
   await page.getByLabel('Password', { exact: true }).fill('user1');
   await page.getByTestId('taxpayer-login-submit').click();
   await page.goto('/?action=landing');
@@ -105,7 +112,7 @@ test('own Other Tax keeps the account taxpayer without saved beneficiary control
 
 test('standalone payment form also recognizes an existing account session', async ({ page }) => {
   await page.goto('/?action=taxpayer_login');
-  await page.getByRole('textbox', { name: 'User ID' }).fill('user3');
+  await page.getByLabel('TIN',{exact:true}).fill(testLoginTin('user3'));
   await page.getByLabel('Password', { exact: true }).fill('user3');
   await page.getByTestId('taxpayer-login-submit').click();
   await page.goto('/?action=guest');

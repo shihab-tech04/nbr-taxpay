@@ -1,3 +1,10 @@
+import {sampleTinForUserNumber} from '../../src/data/sampleTinSuggestions';
+function testLoginTin(id:string):string {
+  const n=/^user(\d+)$/.exec(id);
+  const tin=n?sampleTinForUserNumber(Number(n[1])):null;
+  if(!tin)throw new Error('Unknown synthetic login fixture: '+id);
+  return tin;
+}
 import {mockActivitySql,sqlActivityRecord} from './mock-activity-sql';
 import {test,expect} from '@playwright/test';
 
@@ -36,7 +43,7 @@ test('beneficiary profile shows only this payer’s allocations, filters and ret
       body:JSON.stringify({success:true,simulationOnly:true,data:[record]})}));
   await page.goto('/?action=taxpayer_login');
   const login=page.getByRole('dialog',{name:'Login to your sohojkor account'});
-  await login.getByRole('textbox',{name:'User ID'}).fill('user1');
+  await login.getByLabel('TIN',{exact:true}).fill(testLoginTin('user1'));
   await login.getByLabel('Password',{exact:true}).fill('user1');
   await login.getByRole('button',{name:'Login'}).click();
   await expect(login).toHaveCount(0);

@@ -163,7 +163,7 @@ for (const language of ['en', 'bn'] as const) {
       const amount='৳ '+new Intl.NumberFormat(bangla?'bn-BD':'en-IN',{minimumFractionDigits:0,maximumFractionDigits:2}).format(fixture!.amountMinor/100);
       await expect(document.getByTestId('payment-certificate-reference')).toContainText('SK-PC-'+fixture!.paymentId);
       await expect(document).toContainText('Recorded payer');
-      await expect(document).toContainText('bKash');
+      await expect(document).toContainText(bangla?'বিকাশ':'bKash');
       await expect(document).toContainText(fixture!.assessmentYear);
       const expectedTimestamp=new Intl.DateTimeFormat(bangla?'bn-BD':'en-GB',{dateStyle:'medium',timeStyle:'short',hour12:true,timeZone:'Asia/Dhaka'}).format(new Date(fixture!.createdAt)).replace(/\b([ap])\.?m\.?\b/gi,(_,p:string)=>`${p.toUpperCase()}M`);
       await expect(document).toContainText(expectedTimestamp);

@@ -1,3 +1,10 @@
+import {sampleTinForUserNumber} from '../../src/data/sampleTinSuggestions';
+function testLoginTin(id:string):string {
+  const n=/^user(\d+)$/.exec(id);
+  const tin=n?sampleTinForUserNumber(Number(n[1])):null;
+  if(!tin)throw new Error('Unknown synthetic login fixture: '+id);
+  return tin;
+}
 import {expect,test,type BrowserContext,type Page} from '@playwright/test';
 import {demoLoginOtpCompletedState} from './demo-login-test-state';
 import {setWorkspaceLanguage} from './workspace-language';
@@ -76,7 +83,7 @@ test('same demo user restores its SQL-scoped beneficiaries, selected list, langu
   }
   async function login(page:Page,id:'user1'|'user2'){
     await page.goto('/?action=taxpayer_login');
-    await page.getByRole('textbox',{name:'User ID'}).fill(id);
+    await page.getByLabel('TIN',{exact:true}).fill(testLoginTin(id));
     await page.getByLabel('Password',{exact:true}).fill(id);
     await page.getByTestId('taxpayer-login-submit').click();
     await expect(page).toHaveURL(/action=taxpayer_home/);

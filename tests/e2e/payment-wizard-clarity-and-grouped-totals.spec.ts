@@ -1,3 +1,10 @@
+import {sampleTinForUserNumber} from '../../src/data/sampleTinSuggestions';
+function testLoginTin(id:string):string {
+  const n=/^user(\d+)$/.exec(id);
+  const tin=n?sampleTinForUserNumber(Number(n[1])):null;
+  if(!tin)throw new Error('Unknown synthetic login fixture: '+id);
+  return tin;
+}
 import { expect, test } from '@playwright/test';
 import { enterTaxPayService, openLegacyTaxServiceChoice } from './pay-tax-entry-helper';
 
@@ -80,7 +87,7 @@ test('guest Other Tax shows one collapsible calculation group per beneficiary an
 
 test('account taxpayer data is flat and recommendations do not claim liabilities from a historical record', async ({ page }) => {
   await page.goto('/?action=taxpayer_login');
-  await page.getByRole('textbox', { name: 'User ID' }).fill('user1');
+  await page.getByLabel('TIN',{exact:true}).fill(testLoginTin('user1'));
   await page.getByRole('textbox', { name: 'Password' }).fill('user1');
   await page.getByTestId('taxpayer-login-submit').click();
   await page.goto('/?action=landing');
@@ -133,7 +140,7 @@ test('account beneficiary lists keep selection separate from taxpayer consent', 
     await route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({success:true,data:records})});
   });
   await page.goto('/?action=taxpayer_login');
-  await page.getByRole('textbox',{name:'User ID'}).fill('user1');
+  await page.getByLabel('TIN',{exact:true}).fill(testLoginTin('user1'));
   await page.getByRole('textbox',{name:'Password'}).fill('user1');
   await page.getByTestId('taxpayer-login-submit').click();
   await page.goto('/?action=landing');

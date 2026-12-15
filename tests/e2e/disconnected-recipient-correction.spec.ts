@@ -136,8 +136,12 @@ for(const language of ['en','bn'] as const){
   const savedRow=register.locator('tbody tr[data-clickable-row="true"]:visible,li.taxpay-mobile-table-card[role="button"]:visible');
   await expect(savedRow).toHaveCount(1);
   await expect(savedRow).toContainText(bn?'সংশোধনের আবেদন':'Correction requested');
+  await expect(savedRow).toContainText(reference);
   await savedRow.click();
-  await expect(page.getByRole('dialog')).toContainText(reference);
+  const savedDetails=page.getByRole('dialog',{name:bn?'সংশোধনের আবেদনের বিবরণ':'Correction request details'});
+  await expect(savedDetails).toContainText(correctionReason);
+  await expect(savedDetails).toContainText('Circle 42');
+  await expect(savedDetails).toContainText('2025-2026');
   expect(apiRequests).toEqual([]);
  });
 }

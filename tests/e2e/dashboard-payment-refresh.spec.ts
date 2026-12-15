@@ -1,3 +1,10 @@
+import {sampleTinForUserNumber} from '../../src/data/sampleTinSuggestions';
+function testLoginTin(id:string):string {
+  const n=/^user(\d+)$/.exec(id);
+  const tin=n?sampleTinForUserNumber(Number(n[1])):null;
+  if(!tin)throw new Error('Unknown synthetic login fixture: '+id);
+  return tin;
+}
 import {expect,test} from '@playwright/test';
 
 const capability='A'.repeat(43);
@@ -33,7 +40,7 @@ async function mockAccount(page:import('@playwright/test').Page, userId:PreviewU
       body:JSON.stringify({success:true,simulationOnly:true,data:items})});
   });
   await page.goto('/?action=taxpayer_login');
-  await page.getByRole('textbox',{name:'User ID'}).fill(userId);
+  await page.getByLabel('TIN',{exact:true}).fill(testLoginTin(userId));
   await page.getByLabel('Password',{exact:true}).fill(userId);
   await page.getByTestId('taxpayer-login-submit').click();
   const otp=page.getByTestId('demo-otp-input');
@@ -293,7 +300,7 @@ async function installScopedMultiAccountMock(
 
 async function loginAsPreviewUser(page: import('@playwright/test').Page, userId: string) {
   await page.goto('/?action=taxpayer_login');
-  await page.getByRole('textbox', { name: 'User ID' }).fill(userId);
+  await page.getByLabel('TIN',{exact:true}).fill(testLoginTin(userId));
   await page.getByLabel('Password', { exact: true }).fill(userId);
   await page.getByTestId('taxpayer-login-submit').click();
   const otp = page.getByTestId('demo-otp-input');

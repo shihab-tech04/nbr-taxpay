@@ -1,3 +1,10 @@
+import {sampleTinForUserNumber} from '../../src/data/sampleTinSuggestions';
+function testLoginTin(id:string):string {
+  const n=/^user(\d+)$/.exec(id);
+  const tin=n?sampleTinForUserNumber(Number(n[1])):null;
+  if(!tin)throw new Error('Unknown synthetic login fixture: '+id);
+  return tin;
+}
 import { expect, test } from '@playwright/test';
 
 const url = (route: string) => '/?action=' + route + '&demoUser=user1&qaScenario=1';
@@ -119,7 +126,7 @@ test('both signed-in taxpayer profiles fill the approved centered 1752px shell m
   test.setTimeout(120000);
   for (const account of ['user1','user2']) {
     await page.goto('/?action=taxpayer_login');
-    await page.getByRole('textbox',{name:'User ID'}).fill(account);
+    await page.getByLabel('TIN',{exact:true}).fill(testLoginTin(account));
     await page.getByLabel('Password',{exact:true}).fill(account);
     await page.getByRole('button',{name:'Login',exact:true}).click();
     await expect(page.getByRole('heading',{name:'Overview'})).toBeVisible();

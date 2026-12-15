@@ -1,3 +1,10 @@
+import {sampleTinForUserNumber} from '../../src/data/sampleTinSuggestions';
+function testLoginTin(id:string):string {
+  const n=/^user(\d+)$/.exec(id);
+  const tin=n?sampleTinForUserNumber(Number(n[1])):null;
+  if(!tin)throw new Error('Unknown synthetic login fixture: '+id);
+  return tin;
+}
 import {expect, test} from '@playwright/test';
 
 test('authorization request uses Add taxpayer and inline Cancel, never a large Close action', async ({page}, info) => {
@@ -7,7 +14,7 @@ test('authorization request uses Add taxpayer and inline Cancel, never a large C
   }));
   await page.goto('/?action=taxpayer_login');
   const login=page.getByRole('dialog',{name:'Login to your sohojkor account'});
-  await login.getByRole('textbox',{name:'User ID'}).fill('user1');
+  await login.getByLabel('TIN',{exact:true}).fill(testLoginTin('user1'));
   await login.getByRole('textbox',{name:'Password'}).fill('user1');
   await login.getByRole('button',{name:'Login'}).click();
   // Offline layout fixture only: the hosted demo consent API separately

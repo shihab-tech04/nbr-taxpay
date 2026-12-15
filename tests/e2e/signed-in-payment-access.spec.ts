@@ -1,3 +1,10 @@
+import {sampleTinForUserNumber} from '../../src/data/sampleTinSuggestions';
+function testLoginTin(id:string):string {
+  const n=/^user(\d+)$/.exec(id);
+  const tin=n?sampleTinForUserNumber(Number(n[1])):null;
+  if(!tin)throw new Error('Unknown synthetic login fixture: '+id);
+  return tin;
+}
 import { expect, test } from '@playwright/test';
 import { ensureNewPaymentEntry, openLegacyTaxServiceChoice } from './pay-tax-entry-helper';
 
@@ -5,7 +12,7 @@ for (const locale of ['en', 'bn'] as const) {
   test(`already signed-in ${locale.toUpperCase()} taxpayer skips redundant account/walk-in choice for both payers`, async ({ page }) => {
     await page.goto('/?action=taxpayer_login');
     const login = page.getByRole('dialog', { name: 'Login to your sohojkor account' });
-    await login.getByRole('textbox', { name: 'User ID' }).fill('user1');
+    await login.getByLabel('TIN',{exact:true}).fill(testLoginTin('user1'));
     await login.getByLabel('Password', { exact: true }).fill('user1');
     await login.getByRole('button', { name: 'Login' }).click();
     await expect(login).toHaveCount(0);
@@ -36,7 +43,7 @@ for (const locale of ['en', 'bn'] as const) {
   test(`AUTH-01: signed-in Home2 visitor enters Pay Income Tax and Other Tax directly without Login or Walk-in entry (${locale.toUpperCase()})`, async ({ page }) => {
     await page.goto('/?action=taxpayer_login');
     const login = page.getByRole('dialog', { name: 'Login to your sohojkor account' });
-    await login.getByRole('textbox', { name: 'User ID' }).fill('user2');
+    await login.getByLabel('TIN',{exact:true}).fill(testLoginTin('user2'));
     await login.getByLabel('Password', { exact: true }).fill('user2');
     await login.getByRole('button', { name: 'Login' }).click();
     await expect(login).toHaveCount(0);

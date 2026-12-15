@@ -1,3 +1,10 @@
+import {sampleTinForUserNumber} from '../../src/data/sampleTinSuggestions';
+function testLoginTin(id:string):string {
+  const n=/^user(\d+)$/.exec(id);
+  const tin=n?sampleTinForUserNumber(Number(n[1])):null;
+  if(!tin)throw new Error('Unknown synthetic login fixture: '+id);
+  return tin;
+}
 import { mockPublishedBannerCms } from './mock-published-banners';
 import { expect, test } from '@playwright/test';
 import {openPublicInformationFromDefaultHome} from './public-default-shell';
@@ -75,7 +82,7 @@ test('a signed-in account returning to public home sees notification and profile
   test.skip(info.project.name!=='desktop-1280','One desktop journey covers the shared session transition');
   await page.setViewportSize({width:1600,height:900});
   await page.goto('/?action=taxpayer_login');
-  await page.getByLabel('User ID').fill('user1');
+  await page.getByLabel('TIN',{exact:true}).fill(testLoginTin('user1'));
   await page.getByLabel('Password',{exact:true}).fill('user1');
   await page.getByRole('dialog').getByRole('button',{name:'Login'}).click();
   await expect(page.getByRole('heading',{name:'Overview'})).toBeVisible();
@@ -115,7 +122,7 @@ test('a signed-in account returning to public home sees notification and profile
 test('signed-in public mobile uses the existing private-style header, shared sheet and account actions',async({page},info)=>{
   test.skip(info.project.name!=='mobile-320','One runner tests the tightest mobile layout');
   await page.goto('/?action=taxpayer_login');
-  await page.getByLabel('User ID').fill('user1');
+  await page.getByLabel('TIN',{exact:true}).fill(testLoginTin('user1'));
   await page.getByLabel('Password',{exact:true}).fill('user1');
   await page.getByRole('dialog').getByRole('button',{name:'Login'}).click();
   await page.getByTestId('home2-header-brand').click();
@@ -171,7 +178,7 @@ test.beforeEach(async ({ page }) => { await mockPublishedBannerCms(page); });
 test('mobile Services & menu sign-out is readable and actually ends the preview session', async ({ page }, info) => {
   test.skip(!['mobile-320','mobile-375'].includes(info.project.name), 'Mobile signed-in menu regression');
   await page.goto('/?action=taxpayer_login');
-  await page.getByLabel('User ID').fill('user1');
+  await page.getByLabel('TIN',{exact:true}).fill(testLoginTin('user1'));
   await page.getByLabel('Password', { exact: true }).fill('user1');
   await page.getByRole('dialog').getByRole('button', { name: 'Login' }).click();
   await expect(page.getByRole('heading', { name: 'Overview' })).toBeVisible();

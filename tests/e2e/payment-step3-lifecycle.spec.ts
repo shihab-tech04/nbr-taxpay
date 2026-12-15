@@ -147,7 +147,7 @@ test('after a saved walk-in record, Login is optional and opens the existing log
   await expect(dialog.locator('.payment-certificate-document__references')).toBeVisible();
   await invitation.getByRole('button', { name: 'Log in', exact: true }).click();
   await expect(page).toHaveURL(/action=taxpayer_login/);
-  await expect(page.getByRole('dialog').getByLabel('User ID')).toBeVisible();
+  await expect(page.getByRole('dialog').getByLabel('TIN',{exact:true})).toBeVisible();
 });
 
 test('bank branch creates an unpaid challan first, then a receipt after simulated settlement', async ({ page }) => {

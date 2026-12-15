@@ -13,12 +13,12 @@ test('real account restores its own language and selected beneficiary list in a 
   if(api.protocol!=='http:'||!['localhost','127.0.0.1','[::1]'].includes(api.hostname))
     throw new Error('Refusing a non-loopback preferences test.');
 
-  const signUp=async()=>{
+  const signUp=async(data?:Record<string,unknown>)=>{
     const email='preferences-'+randomUUID()+'@example.invalid';
     const password=randomBytes(32).toString('base64url');
     const response=await fetch(new URL('/auth/v1/signup',api.origin),{
       method:'POST',headers:{apikey:key,'content-type':'application/json'},
-      body:JSON.stringify({email,password}),
+      body:JSON.stringify({email,password,data}),
     });
     expect(response.status).toBe(200);
     const body=await response.json();
@@ -49,7 +49,7 @@ test('real account restores its own language and selected beneficiary list in a 
     return response.json() as Promise<{id:string;user_metadata?:Record<string,unknown>}>;
   };
 
-  const a=await signUp();
+  const a=await signUp({taxpay_display_name:'Account A profile',taxpay_in_app_notifications:false});
   const first=await browser.newContext({baseURL:'http://127.0.0.1:4173',viewport});
   const page=await first.newPage();
   await page.goto(url(a.session));
@@ -97,7 +97,7 @@ test('real account restores its own language and selected beneficiary list in a 
   });
   expect(savedPerson.status).toBe(201);
 
-  await page.goto('/?action=account_profile');
+  await page.goto('/?action=account_notifications');
   const accountPages=page.getByRole('navigation',{name:'Account pages'});
   await accountPages.getByRole('button',{name:'Profile',exact:true}).click();
   await expect(accountPages.getByRole('button',{name:'Profile',exact:true})).toHaveAttribute('aria-current','page');
@@ -114,14 +114,14 @@ test('real account restores its own language and selected beneficiary list in a 
   await expect(page.getByText(a.email,{exact:true})).toBeVisible();
   await page.getByRole('button',{name:'Hide Account email',exact:true}).click();
   await expect(page.getByText(a.email,{exact:true})).toHaveCount(0);
-  // Settings now live in the profile. Keep the real Auth preference write and owner-isolation checks.
+  // ZIP47 exposes account metadata read-only. The owner fixture supplies
+  // the initial metadata; the current menu still writes the real language preference.
   await expect(accountPages.getByRole('button',{name:'Profile settings',exact:true})).toHaveCount(0);
-  await expect(page.getByRole('heading',{name:'Preferences',exact:true})).toBeVisible();
-  await expect(page.locator('#taxpay-profile-language')).toBeVisible();
-  await page.locator('#taxpay-profile-display-name').fill('Account A profile');
-  await page.getByRole('checkbox',{name:'Show my in-app draft notifications'}).uncheck();
-  await page.locator('#taxpay-profile-language').selectOption('bn');
-  await page.locator('form.taxpayer-account-fields button[type="submit"]').click();
+  await expect(page.getByTestId('profile-integrated-account-details')).toContainText('Account A profile');
+  await expect(page.getByRole('button',{name:'Save preferences'})).toHaveCount(0);
+  await page.locator('[data-mobile-dock-more="true"]').click();
+  const menu=page.locator('#citizen-menu-dialog');
+  await menu.getByRole('button',{name:'বাংলা',exact:true}).click();
   await expect(page.locator('.taxpay-citizen-shell')).toHaveAttribute('lang','bn');
   await expect.poll(async()=>{
     const metadata=(await authUser(a.session.access_token)).user_metadata??{};
@@ -137,12 +137,11 @@ test('real account restores its own language and selected beneficiary list in a 
   },{timeout:10000}).toEqual(expect.arrayContaining([
     expect.objectContaining({event_type:'PAGE_OPENED',route:'account_profile'}),
     expect.objectContaining({event_type:'BENEFICIARY_LIST_SELECTED',route:'beneficiaries'}),
-    expect.objectContaining({event_type:'LANGUAGE_CHANGED',route:'bn'}),
-    expect.objectContaining({event_type:'PROFILE_SAVED',route:'account_profile'})
+    expect.objectContaining({event_type:'LANGUAGE_CHANGED',route:'bn'})
   ]));
   // Sign out immediately after selecting Bangla. The owner preference must
   // finish saving before the session is revoked: no waiting for SQL here.
-  await page.locator('[data-mobile-dock-more="true"]').click();
+  await expect(menu).toBeVisible();
   // The approved Home2 route is the single logout destination. The chosen
   // Bengali preference must survive sign-out; keep the exact URL assertion.
   const signedOutUrl=new URL('/?action=home-2&lang=bn',page.url()).href;
@@ -181,7 +180,7 @@ test('real account restores its own language and selected beneficiary list in a 
   await expect((await authUser(aSession.access_token)).user_metadata?.taxpay_in_app_notifications).toBe(false);
   await again.goto('/?action=account_profile');
   await expect(again.getByRole('heading',{name:'আমার সাম্প্রতিক কার্যক্রম'})).toBeVisible();
-  await expect(again.getByText('প্রোফাইল সেটিংস সংরক্ষণ করেছেন · প্রোফাইল সেটিংস')).toBeVisible();
+  await expect(again.getByText('পৃষ্ঠা খুলেছেন · প্রোফাইল').first()).toBeVisible();
   await expect(again.getByText('ভাষা পরিবর্তন করেছেন · বাংলা')).toBeVisible();
   await again.reload();
   await expect(again.getByRole('heading',{name:'আমার সাম্প্রতিক কার্যক্রম'})).toBeVisible();
