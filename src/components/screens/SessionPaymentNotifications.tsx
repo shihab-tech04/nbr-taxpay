@@ -1,4 +1,4 @@
-import {TaxPayTransactionGrid,TransactionSummaryCell,TransactionPartyCell} from '../ui/TaxPayTransactionGrid';
+import {TaxPayTransactionGrid,TransactionSummaryCell,TransactionPartyCell,TransactionDateAyCell} from '../ui/TaxPayTransactionGrid';
 import {TaxPayModal} from '../ui/TaxPayModal';
 import {recordedActivityCategoryLabel} from '../../services/activityRecordedCategory';
 import React, { useEffect, useState } from 'react';
@@ -87,7 +87,7 @@ export const SessionPaymentNotifications: React.FC<{ language: 'en' | 'bn' }> = 
         onViewRow={notice=>setSelectedId(notice.id)}
         cells={{
           head:notice=><TransactionSummaryCell language={language} values={[recordedActivityCategoryLabel(notice.service,language)]} reference={notice.paymentId}/>,
-          date:notice=><time dateTime={notice.createdAt}>{formatUiDateTime(notice.createdAt,language)}</time>,
+          date:notice=><TransactionDateAyCell assessmentYear="—" dateTime={<time dateTime={notice.createdAt}>{formatUiDateTime(notice.createdAt,language)}</time>}/>,
           by:()=> <TransactionPartyCell language={language} parties={[]}/>,
           for:()=> <TransactionPartyCell language={language} parties={[]}/>,
           status:()=> <p>{label('Payment record saved','পেমেন্ট রেকর্ড সংরক্ষিত')}</p>,

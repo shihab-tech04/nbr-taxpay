@@ -73,7 +73,7 @@ export function AddOtherTaxpayersSection({
 
   return (
     <div className="add-other-taxpayers-section">
-      <h2 className="unified-taxpayer-workspace__heading">{heading}</h2>
+      <h3 className="unified-taxpayer-workspace__heading">{heading}</h3>
       <TaxpayerTinLookup
         language={language}
         tinId={tinId}
@@ -122,14 +122,14 @@ export function AddOtherTaxpayersSection({
       {savedBeneficiaries && (
         <section className="unified-account-beneficiaries">
           <div className="add-other-taxpayers-section__saved-header">
-            <h2 className="unified-taxpayer-workspace__heading">
+            <h3 className="unified-taxpayer-workspace__heading">
               {savedBeneficiariesHeading ?? tx('Saved beneficiaries', 'সংরক্ষিত উপকারভোগী')}
-            </h2>
+            </h3>
             {onManageBeneficiaries && (
               <UiButton
                 type="button"
                 variant="outline"
-                className="min-h-10 shrink-0 text-sm font-semibold"
+                className="add-other-taxpayers-section__manage-btn !min-h-9 !px-3 !py-1.5 shrink-0 text-sm font-semibold"
                 onClick={onManageBeneficiaries}
               >
                 {manageBeneficiariesLabel ?? tx('Manage beneficiaries', 'উপকারভোগী পরিচালনা')}

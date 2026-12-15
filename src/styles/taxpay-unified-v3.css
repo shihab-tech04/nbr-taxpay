@@ -42,16 +42,30 @@
   font-weight:600;
   font-size:var(--taxpay-type-body, 16px);
 }
+.payment-flow-embedded--unified .add-other-taxpayers-section {
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+  min-width:0;
+}
 .payment-flow-embedded--unified .add-other-taxpayers-section__saved-header {
   display:flex;
   align-items:center;
   justify-content:space-between;
-  gap:12px;
-  flex-wrap:wrap;
-  margin:0 0 12px;
+  gap:10px;
+  flex-wrap:nowrap;
+  margin:0 0 10px;
 }
 .payment-flow-embedded--unified .add-other-taxpayers-section__saved-header .unified-taxpayer-workspace__heading {
   margin:0;
+  min-width:0;
+  font-size:16px;
+  line-height:1.35;
+}
+@media (max-width: 390px) {
+  .payment-flow-embedded--unified .add-other-taxpayers-section__saved-header {
+    flex-wrap:wrap;
+  }
 }
 .payment-flow-embedded--unified .unified-taxpayer-workspace__profile {
   border:1px solid #c8d9ec;
@@ -1231,10 +1245,11 @@
 }
 
 /* Account-only additions to the approved taxpayer workspace. */
-.payment-flow-embedded--unified .unified-account-identity {padding-bottom:16px;margin-bottom:16px;border-bottom:1px solid #e2e6eb;min-width:0;}
-.payment-flow-embedded--unified .unified-account-identity__card {display:flex;align-items:center;gap:12px;padding:12px;border:1px solid #c8d9ec;border-radius:10px;cursor:pointer;min-width:0;}
+.payment-flow-embedded--unified .unified-account-identity {padding-bottom:14px;margin-bottom:14px;border-bottom:1px solid #e2e6eb;min-width:0;}
+.payment-flow-embedded--unified .unified-account-identity__card {display:flex;align-items:center;gap:12px;padding:11px 12px;border:1px solid #c8d9ec;border-radius:10px;cursor:pointer;min-width:0;transition:border-color 180ms ease-in-out,background-color 180ms ease-in-out;}
+.payment-flow-embedded--unified .unified-account-identity__card:hover {border-color:var(--color-taxpay-primary,#2c5ead);background:#f8fbff;}
 .payment-flow-embedded--unified .unified-account-identity__card input {width:18px;height:18px;flex:none;accent-color:var(--taxpay-primary,#2c5ead);}
 .payment-flow-embedded--unified .unified-account-identity__card span {min-width:0;overflow-wrap:anywhere;}
 .payment-flow-embedded--unified .unified-account-identity__card strong,.payment-flow-embedded--unified .unified-account-identity__card small {display:block;}
-.payment-flow-embedded--unified .unified-account-identity__card small {margin-top:4px;color:#68788e;}
-.payment-flow-embedded--unified .unified-account-beneficiaries {margin-top:16px;padding-top:16px;border-top:1px solid #e2e6eb;min-width:0;}
+.payment-flow-embedded--unified .unified-account-identity__card small {margin-top:3px;color:#68788e;}
+.payment-flow-embedded--unified .unified-account-beneficiaries {margin-top:6px;padding-top:14px;border-top:1px solid #e2e6eb;min-width:0;}

@@ -9,6 +9,7 @@ import { UserRound } from 'lucide-react';
 export function SelectedIdentityRail({
   prefix, label, count, emptyLabel, children, countTestId,
   titleIconSize = 17, emptyIconSize = 18, announceCount = false,
+  hideEmptyState = false,
   className = '', testId,
 }: {
   prefix: string;
@@ -20,6 +21,7 @@ export function SelectedIdentityRail({
   titleIconSize?: number;
   emptyIconSize?: number;
   announceCount?: boolean;
+  hideEmptyState?: boolean;
   /** Optional consumer hooks; existing taxpayer/travel rails remain unchanged. */
   className?: string;
   testId?: string;
@@ -33,7 +35,7 @@ export function SelectedIdentityRail({
         data-testid={countTestId}>{count}</span>
     </h3>
     <div className={prefix + '__list'}>
-      {count === 0 && <div className={prefix + '__selected-empty'}>
+      {count === 0 && !hideEmptyState && <div className={prefix + '__selected-empty'}>
         <UserRound size={emptyIconSize} aria-hidden="true"/>
         <strong>{emptyLabel}</strong>
       </div>}

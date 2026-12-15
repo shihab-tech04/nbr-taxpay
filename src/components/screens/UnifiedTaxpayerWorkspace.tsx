@@ -95,7 +95,7 @@ export function UnifiedTaxpayerWorkspace({
   return <div className="payment-form-layout payment-flow-embedded__identity unified-taxpayer-workspace" data-testid="unified-taxpayer-workspace">
     <section className="payment-form-layout__sections unified-taxpayer-workspace__editor">
       {account && <section className="unified-account-identity" data-testid="unified-account-own">
-        <h2 className="unified-taxpayer-workspace__heading">{tx('My taxpayer information', 'আমার করদাতার তথ্য')}</h2>
+        <h3 className="unified-taxpayer-workspace__heading">{tx('My taxpayer information', 'আমার করদাতার তথ্য')}</h3>
         {account.own ? <label className="unified-account-identity__card">
           <input type="checkbox" checked={selected.some(p=>p.tin===account.own?.tin)}
             onChange={()=>{
@@ -133,6 +133,7 @@ export function UnifiedTaxpayerWorkspace({
       label={tx('Taxpayers in this payment', 'এই পেমেন্টের করদাতারা')}
       count={selected.length}
       countTestId="unified-taxpayer-count" announceCount
+      hideEmptyState={Boolean(account)}
       emptyLabel={tx('No taxpayers added', 'কোনো করদাতা যোগ করা হয়নি')}>
         {selected.map((person,index) => {
           const count = allocations.filter(line=>line.taxpayerId===person.id).length;
