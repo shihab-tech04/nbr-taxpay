@@ -192,7 +192,7 @@ export const PaymentHistory: React.FC<{activityTabs?:boolean}> = ({activityTabs=
           <TaxPayTransactionGrid language={language} rows={filtered} getRowKey={r=>r.id}
             ariaLabel={label('Payment records','পেমেন্টের তথ্য')} onViewRow={r=>selectReceipt(r.id)}
             cells={{
-              head:r=><TransactionSummaryCell language={language} values={[...new Set(r.allocationItems?.length?r.allocationItems.map(a=>bn?a.paymentServiceBn:a.paymentServiceEn):r.items.map(a=>a.headNameEn))]} secondary={categoryText(r.paymentCategory)}/>,
+              head:r=><TransactionSummaryCell language={language} reference={r.challanNo || r.tokenNumber || undefined} values={[...new Set(r.allocationItems?.length?r.allocationItems.map(a=>bn?a.paymentServiceBn:a.paymentServiceEn):r.items.map(a=>a.headNameEn))]} secondary={categoryText(r.paymentCategory)}/>,
               date:r=><div className="space-y-0.5"><TransactionSummaryCell language={language} values={[...new Set(r.allocationItems?.length?r.allocationItems.map(a=>a.assessmentYear):r.paymentCategory==='TRAVEL_TAX'?[]:[r.assessmentYear])]}/><time dateTime={r.createdAt} className="block text-sm text-taxpay-muted">{formatUiDateTime(r.createdAt,language,{fallback:label('Not recorded','তথ্য নেই')})}</time></div>,
               by:r=><TransactionPartyCell language={language} parties={r.payerName?[{name:r.payerName,tin:r.payerTin}]:[]}/>,
               for:r=><TransactionPartyCell language={language} parties={receiptParties(r,language)}/>,
