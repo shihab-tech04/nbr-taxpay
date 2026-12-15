@@ -170,6 +170,7 @@ export type BentoHorizontalTileProps = {
   art: LineArtName
   title: string
   body: string
+  mobileBody?: string
   onClick: () => void
   tone: string
   bodyTone: string
@@ -177,14 +178,16 @@ export type BentoHorizontalTileProps = {
   delay: number
   className?: string
   compact?: boolean
+  stackOnMobile?: boolean
 }
 
-/** Shared horizontal bento tile matching the approved desktop design across desktop, tablet, and mobile. */
+/** Shared bento tile matching the approved desktop design while supporting a crisp 2-column bento grid on phones. */
 export function BentoHorizontalTile({
   benefit,
   art,
   title,
   body,
+  mobileBody,
   onClick,
   tone,
   bodyTone,
@@ -192,7 +195,12 @@ export function BentoHorizontalTile({
   delay,
   className = '',
   compact = false,
+  stackOnMobile = false,
 }: BentoHorizontalTileProps) {
+  const layoutClass = stackOnMobile
+    ? 'flex h-full w-full flex-col justify-between gap-3.5 p-3.5 sm:flex-row sm:items-center sm:justify-between sm:gap-3 sm:px-5 sm:py-4.5'
+    : `flex h-full w-full items-center justify-between gap-3 ${compact ? 'px-4 py-4 sm:px-5 sm:py-4.5' : 'px-5 py-4.5'}`
+
   return (
     <Tile delay={delay} className={className}>
       <button
@@ -200,7 +208,7 @@ export function BentoHorizontalTile({
         data-benefit={benefit}
         onClick={onClick}
         className={
-          `home2-press group relative flex h-full w-full items-center justify-between gap-3 overflow-hidden text-left ${compact ? 'px-4 py-4 sm:px-5 sm:py-4.5' : 'px-5 py-4.5'} ` +
+          `home2-press group relative overflow-hidden text-left ${layoutClass} ` +
           bentoSurface +
           ' ' +
           bentoHover +
@@ -208,11 +216,25 @@ export function BentoHorizontalTile({
           tone
         }
       >
+        {stackOnMobile && (
+          <LineArt name={art} accent={accent} className="size-10 shrink-0 text-[#162d53] sm:hidden" />
+        )}
         <div className="min-w-0 flex-1">
-          <h3 className="text-[16px] leading-snug font-bold tracking-[-0.015em] text-[#0f1d34]">{title}</h3>
-          <p className={`mt-1 text-[14px] font-normal leading-snug ${bodyTone}`}>{body}</p>
+          <h3 className="break-words text-[16px] leading-snug font-bold tracking-[-0.015em] text-[#0f1d34]">{title}</h3>
+          {mobileBody ? (
+            <>
+              <p className={`mt-1 break-words text-[14px] font-normal leading-snug sm:hidden ${bodyTone}`}>{mobileBody}</p>
+              <p className={`mt-1 hidden text-[14px] font-normal leading-snug sm:block ${bodyTone}`}>{body}</p>
+            </>
+          ) : (
+            <p className={`mt-1 break-words text-[14px] font-normal leading-snug ${bodyTone}`}>{body}</p>
+          )}
         </div>
-        <LineArt name={art} accent={accent} className="size-11 shrink-0 text-[#162d53]" />
+        <LineArt
+          name={art}
+          accent={accent}
+          className={`size-11 shrink-0 text-[#162d53] ${stackOnMobile ? 'hidden sm:block' : ''}`}
+        />
       </button>
     </Tile>
   )
@@ -222,17 +244,17 @@ export function BentoHorizontalTile({
 export function PaymentStepsTrack({ all, compact = false }: { all: Copy['features']['all']; compact?: boolean }) {
   const icons = [FileText, CreditCard, FileCheck]
   return (
-    <div className={`relative pt-1 pb-1 ${compact ? 'mt-5 sm:mt-6' : 'mt-6'}`}>
+    <div className={`relative pt-1 pb-0.5 ${compact ? 'mt-4.5 sm:mt-6' : 'mt-6'}`}>
       <div
         aria-hidden="true"
         className={`pointer-events-none absolute right-[17%] left-[17%] border-t-2 border-dotted border-[#8ea5cb] ${compact ? 'top-[26px] sm:top-[30px]' : 'top-[30px]'}`}
       />
-      <ol className={`relative z-10 grid grid-cols-3 ${compact ? 'gap-2 sm:gap-3' : 'gap-3'}`}>
+      <ol className={`relative z-10 grid grid-cols-3 ${compact ? 'gap-2.5 sm:gap-3' : 'gap-3'}`}>
         {all.desktopSteps.map((step, index) => {
           const Icon = icons[index] ?? FileText
           const tag = all.desktopStepTags[index] ?? `Step 0${index + 1}`
           return (
-            <li key={step} className="flex min-w-0 flex-col items-center text-center">
+            <li key={step} className="flex min-w-0 flex-col items-center px-0.5 text-center">
               <span
                 aria-hidden="true"
                 className={`grid shrink-0 place-items-center bg-white text-[#162d53] shadow-[0_2px_8px_rgba(15,29,52,0.06)] ring-1 ring-black/[0.04] ${compact ? 'size-[44px] rounded-[13px] sm:size-[52px] sm:rounded-[14px]' : 'size-[52px] rounded-[14px]'}`}
@@ -240,11 +262,11 @@ export function PaymentStepsTrack({ all, compact = false }: { all: Copy['feature
                 <Icon className={compact ? 'size-[20px] stroke-[1.75] sm:size-[22px]' : 'size-[22px] stroke-[1.75]'} />
               </span>
               <span
-                className={`block text-[14px] leading-snug font-medium tracking-[0.04em] text-[#4a5c78] uppercase ${compact ? 'mt-2.5 sm:mt-3' : 'mt-3'}`}
+                className={`block text-[14px] leading-tight font-medium tracking-[0.03em] text-[#4a5c78] uppercase ${compact ? 'mt-2.5 sm:mt-3' : 'mt-3'}`}
               >
                 {tag}
               </span>
-              <span className="mt-0.5 block min-w-0 break-words text-[14px] leading-snug font-bold text-[#0f1d34]">
+              <span className="mt-0.5 block min-w-0 break-words text-[14px] leading-[1.25] font-bold text-[#0f1d34]">
                 {step}
               </span>
             </li>

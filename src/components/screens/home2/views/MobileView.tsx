@@ -127,8 +127,8 @@ export function MobileView({ c, onAction, onSearch, signedIn, unreadNotification
             </h2>
           </Tile>
 
-          <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-6">
-            <Tile delay={180} className="sm:col-span-6">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-6 sm:gap-3.5">
+            <Tile delay={180} className="col-span-2 sm:col-span-6">
               <button
                 type="button"
                 data-benefit="payments"
@@ -151,7 +151,7 @@ export function MobileView({ c, onAction, onSearch, signedIn, unreadNotification
               </button>
             </Tile>
 
-            <Tile delay={220} className="sm:col-span-3">
+            <Tile delay={220} className="col-span-2 sm:col-span-3">
               <button
                 type="button"
                 data-benefit="history"
@@ -174,19 +174,21 @@ export function MobileView({ c, onAction, onSearch, signedIn, unreadNotification
               </button>
             </Tile>
 
-            <div className="flex flex-col gap-3.5 sm:col-span-3">
+            <div className="col-span-2 grid grid-cols-2 gap-3 sm:col-span-3 sm:flex sm:flex-col sm:gap-3.5">
               <BentoHorizontalTile
                 benefit="certificates"
                 delay={260}
                 art="certificate"
                 title={f.certs.title}
                 body={f.certs.body}
+                mobileBody={f.certs.short}
                 onClick={open('certificates')}
                 tone="bg-[#e0dff2]"
                 bodyTone="text-[#4b4c6b]"
                 accent="#c9c8e6"
-                className="flex-1"
+                className="h-full sm:flex-1"
                 compact
+                stackOnMobile
               />
               <BentoHorizontalTile
                 benefit="corrections"
@@ -194,27 +196,32 @@ export function MobileView({ c, onAction, onSearch, signedIn, unreadNotification
                 art="edit"
                 title={f.corrections.title}
                 body={f.corrections.body}
+                mobileBody={f.corrections.short}
                 onClick={open('corrections')}
                 tone="bg-[#efe0e2]"
                 bodyTone="text-[#5d484c]"
                 accent="#dec4c7"
-                className="flex-1"
+                className="h-full sm:flex-1"
                 compact
+                stackOnMobile
               />
             </div>
 
-            <div className="grid grid-cols-1 gap-3.5 sm:col-span-6 sm:grid-cols-2 md:grid-cols-3">
+            <div className="col-span-2 grid grid-cols-2 gap-3 sm:col-span-6 sm:grid-cols-2 sm:gap-3.5 md:grid-cols-3">
               <BentoHorizontalTile
                 benefit="pay-again"
                 delay={340}
                 art="repeat"
                 title={f.again.title}
                 body={f.again.body}
+                mobileBody={f.again.short}
                 onClick={open('again')}
                 tone="bg-[#ece6dc]"
                 bodyTone="text-[#564e44]"
                 accent="#d9d0c2"
+                className="h-full"
                 compact
+                stackOnMobile
               />
               <BentoHorizontalTile
                 benefit="saved-drafts"
@@ -222,11 +229,14 @@ export function MobileView({ c, onAction, onSearch, signedIn, unreadNotification
                 art="folder"
                 title={f.drafts.title}
                 body={f.drafts.body}
+                mobileBody={f.drafts.short}
                 onClick={open('drafts')}
                 tone="bg-[#e0ede0]"
                 bodyTone="text-[#425645]"
                 accent="#c6dec6"
+                className="h-full"
                 compact
+                stackOnMobile
               />
               <BentoHorizontalTile
                 benefit="security"
@@ -238,13 +248,13 @@ export function MobileView({ c, onAction, onSearch, signedIn, unreadNotification
                 tone="bg-[#dfe7f5]"
                 bodyTone="text-[#42536e]"
                 accent="#c3d3ec"
-                className="sm:col-span-2 md:col-span-1"
+                className="col-span-2 md:col-span-1"
                 compact
               />
             </div>
 
             {!tablet && (
-              <Tile delay={460}>
+              <Tile delay={460} className="col-span-2">
                 <div className={'flex flex-col justify-between gap-3.5 bg-[#d5e8ed] p-4 ' + surface}>
                   <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3">
                     <h3 className="col-start-1 row-start-1 pt-0.5 text-[18px] leading-snug font-bold tracking-[-0.015em] text-[#0f1d34]">
