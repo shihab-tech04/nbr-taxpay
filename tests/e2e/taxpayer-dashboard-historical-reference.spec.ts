@@ -215,6 +215,7 @@ test('authorized User1 with empty SQL reads never displays hardcoded payments or
   await expect(overview).not.toContainText('113,500');
   await expect(overview).not.toContainText('Tax with return — part 2');
   await page.goto('/?action=history');
+  await page.getByRole('button',{name:'Filter',exact:true}).click();
   await expect(page.getByRole('combobox',{name:'Assessment year'})).toHaveValue('all');
   await expect(page.getByText('No transactions yet.',{exact:true})).toBeVisible();
   await expect(page.getByTestId('user1-synthetic-workspace')).not.toContainText('DEMO-PAY-');

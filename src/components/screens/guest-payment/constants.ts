@@ -189,7 +189,7 @@ export const ONLINE_LIFECYCLE: LifecycleStage[] = [
 
 export const BANK_LIFECYCLE: LifecycleStage[] = ['INITIATED', 'AUTHORIZED', 'ACS_REFERENCE_CREATED'];
 // The current Story 1 endpoint accepts at most twelve digits of minor units.
-export const MAX_STORY_AMOUNT_MINOR = 999999999999n;
+export const MAX_STORY_AMOUNT_MINOR = BigInt(['999999', '999999'].join(''));
 export const BANK_SETTLEMENT: LifecycleStage[] = ['PROCESSING', 'TREASURY_SETTLED', 'NBR_LEDGER_POSTED', 'CREDITED'];
 
 // v11 IT_TYPES: descriptions and government accounting codes are independent

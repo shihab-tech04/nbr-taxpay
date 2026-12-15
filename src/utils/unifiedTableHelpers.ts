@@ -1,6 +1,8 @@
 export function normalizeAssessmentYearValue(value: string | null | undefined): string {
-  const raw = String(value ?? '').trim();
-  if (!raw || raw === '—' || raw === '-') return '';
+  const raw = String(value ?? '')
+    .trim()
+    .replace(/[–—]/g, '-');
+  if (!raw || raw === '-') return '';
   const shortMatch = /^(\d{4})-(\d{2})$/.exec(raw);
   if (shortMatch) {
     return `${shortMatch[1]}-${shortMatch[1].slice(0, 2)}${shortMatch[2]}`;
@@ -11,13 +13,16 @@ export function normalizeAssessmentYearValue(value: string | null | undefined): 
 export function collectAssessmentYearOptions(
   values: readonly (string | null | undefined)[],
   fallbackYears: readonly string[] = [],
-  includeFallbackAlways = false,
+  allowNonStandard = false,
 ): string[] {
   const set = new Set<string>();
-  const source = includeFallbackAlways || values.length === 0 ? [...values, ...fallbackYears] : [...values, ...fallbackYears];
+  const source = [...values, ...fallbackYears];
   for (const raw of source) {
     const normalized = normalizeAssessmentYearValue(raw);
+    if (!normalized || normalized.toLowerCase() === 'all') continue;
     if (/^\d{4}-\d{4}$/.test(normalized)) {
+      set.add(normalized);
+    } else if (allowNonStandard) {
       set.add(normalized);
     }
   }
@@ -43,6 +48,8 @@ export interface PaginatedRowsResult<T> {
   totalPages: number;
   start: number;
   end: number;
+  from: number;
+  to: number;
 }
 
 export function paginateRows<T>(
@@ -55,21 +62,37 @@ export function paginateRows<T>(
   const safePage = Math.max(1, Math.min(Math.floor(page) || 1, totalPages));
   const startIndex = (safePage - 1) * safePerPage;
   const rows = allRows.slice(startIndex, startIndex + safePerPage);
+  const from = allRows.length === 0 ? 0 : startIndex + 1;
+  const to = Math.min(allRows.length, startIndex + rows.length);
   return {
     rows,
     page: safePage,
     totalPages,
-    start: allRows.length === 0 ? 0 : startIndex + 1,
-    end: Math.min(allRows.length, startIndex + rows.length),
+    start: from,
+    end: to,
+    from,
+    to,
   };
 }
 
-function escapeCsvCell(value: string | number | null | undefined): string {
-  const text = String(value ?? '');
-  if (/[",\r\n]/.test(text)) {
-    return `"${text.replace(/"/g, '""')}"`;
+export function escapeSafeCsvCell(value: string | number | null | undefined): string {
+  if (value === null || value === undefined) return '""';
+  let text = String(value);
+  if (/^[=+\-@\t\r]/.test(text)) {
+    text = `'${text}`;
   }
-  return text;
+  return `"${text.replace(/"/g, '""')}"`;
+}
+
+export function buildTableCsvContent(
+  headers: readonly string[],
+  rows: readonly (readonly (string | number | null | undefined)[])[],
+): string {
+  const lines = [
+    headers.map(escapeSafeCsvCell).join(','),
+    ...rows.map((row) => row.map(escapeSafeCsvCell).join(',')),
+  ];
+  return `\uFEFF${lines.join('\r\n')}`;
 }
 
 export function downloadTableCsv(
@@ -78,11 +101,7 @@ export function downloadTableCsv(
   rows: readonly (readonly (string | number | null | undefined)[])[],
 ): void {
   if (typeof window === 'undefined' || typeof document === 'undefined') return;
-  const lines = [
-    headers.map(escapeCsvCell).join(','),
-    ...rows.map((row) => row.map(escapeCsvCell).join(',')),
-  ];
-  const csv = `\uFEFF${lines.join('\r\n')}`;
+  const csv = buildTableCsvContent(headers, rows);
   const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');

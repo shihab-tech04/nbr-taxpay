@@ -69,7 +69,7 @@ test('sample payment activity retains filtering and does not assert tax-credit o
   await expect(page.getByText('Personal tax credit recognized')).toHaveCount(0);
   await page.getByLabel('Search payments').fill('THIS-REFERENCE-DOES-NOT-EXIST');
   await expect(page.getByText('No matching records')).toBeVisible();
-  await expect(page.getByRole('button',{name:'Export records'})).toBeDisabled();
+  await expect(page.getByRole('button',{name:'Download payment records as CSV'})).toBeDisabled();
 });
 
 
@@ -183,7 +183,7 @@ test('dashboard CSV export keeps Sohojkor branding and localized column labels',
   await page.goto('/?action=taxpayer_home');
   await page.getByRole('button',{name:'Explore taxpayer workspace'}).click();
   await page.getByRole('combobox',{name:'Assessment year'}).selectOption('2025-2026');
-  const englishExport=page.getByRole('button',{name:'Export CSV'});
+  const englishExport=page.getByRole('button',{name:'Download transactions CSV'});
   await expect(englishExport).toBeEnabled();
   const [english]=await Promise.all([page.waitForEvent('download'),englishExport.click()]);
   expect(english.suggestedFilename()).toBe('Sohojkor_transactions.csv');
@@ -192,7 +192,7 @@ test('dashboard CSV export keeps Sohojkor branding and localized column labels',
 
   await switchTaxpayerToBangla(page);
   await expect(page.getByRole('heading',{name:'সংক্ষিপ্ত বিবরণ'})).toBeVisible();
-  const banglaExport=page.getByRole('button',{name:'CSV রপ্তানি'});
+  const banglaExport=page.getByRole('button',{name:'লেনদেনের CSV ডাউনলোড'});
   await expect(banglaExport).toBeEnabled();
   const [bangla]=await Promise.all([page.waitForEvent('download'),banglaExport.click()]);
   expect(bangla.suggestedFilename()).toBe('Sohojkor_transactions.csv');

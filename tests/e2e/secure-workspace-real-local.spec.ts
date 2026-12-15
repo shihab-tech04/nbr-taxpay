@@ -69,20 +69,13 @@ test('two genuine synthetic app accounts retain separated drafts across browser 
   await expect(accountTab.getByText(/Demand Notice DN-|৳ 47,400/)).toHaveCount(0);
   await accountTab.getByRole('button', { name: 'Mark all as viewed' }).click();
   await expect(accountTab.getByRole('status').filter({ hasText: 'Notification viewing status saved' })).toBeVisible();
-  await accountTab.getByRole('navigation', { name: 'Account pages' }).getByRole('button', { name: 'Profile settings' }).click();
-  await accountTab.getByLabel('Display name').fill('Synthetic test account A');
-  await accountTab.getByRole('button', { name: 'Save preferences' }).click();
-  await expect(accountTab.getByRole('status').filter({ hasText: 'Preferences saved' })).toBeVisible();
-  await accountTab.reload();
-  await expect(accountTab.getByLabel('Display name')).toHaveValue('Synthetic test account A');
   await accountTab.getByRole('navigation', { name: 'Account pages' }).getByRole('button', { name: 'Profile', exact: true }).click();
-  await expect(accountTab.getByText('Synthetic test account A')).toBeVisible();
+  await expect(accountTab.getByRole('heading', { name: 'Account details' })).toBeVisible();
   const metadataRead = await fetch(new URL('/auth/v1/user', url.origin), {
     headers: { apikey: anonKey, Authorization: 'Bearer ' + s.access_token },
   });
   expect(metadataRead.status).toBe(200);
   const metadata = await metadataRead.json();
-  expect(metadata.user_metadata?.taxpay_display_name).toBe('Synthetic test account A');
   expect(typeof metadata.user_metadata?.taxpay_notifications_read_at).toBe('string');
   await accountTab.close();
 

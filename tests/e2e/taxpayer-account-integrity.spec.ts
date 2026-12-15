@@ -13,13 +13,13 @@ test('generic taxpayer preview shows the same payer receipts in dashboard and ac
   const rail=page.getByRole('complementary',{name:'Taxpayer desktop navigation'});
   if (await rail.isVisible()) await rail.getByRole('button',{name:'Tax ledger',exact:true}).click();
   else {
-    await page.getByRole('navigation',{name:'Mobile primary navigation'}).getByRole('button',{name:'More',exact:true}).click();
+    await page.locator('[data-mobile-dock-more="true"]').click();
     await page.getByRole('dialog',{name:'Services & menu'}).getByRole('button',{name:'Tax ledger',exact:true}).click();
   }
   await expect(page.getByRole('heading',{name:'Tax ledger'})).toBeVisible();
   await expect(page.getByTestId('event-tax-ledger')).toBeVisible();
   await expect(page.getByTestId('event-tax-ledger')).toContainText('Not verified');
-  await expect(page.getByRole('button',{name:'Export ledger data'})).toBeDisabled();
+  await expect(page.getByRole('button',{name:'Download ledger CSV'})).toBeDisabled();
   await expect(page.getByText('৳ 1,49,500')).toHaveCount(0);
   await expect(page.getByText('AC-2025-09-DEMO-REF-001')).toHaveCount(0);
 });

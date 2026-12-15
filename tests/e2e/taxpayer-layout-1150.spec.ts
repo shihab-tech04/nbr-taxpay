@@ -77,14 +77,18 @@ test('All taxpayer inner pages preserve responsive access without a full-width s
   test.setTimeout(120000);
   for (const width of [375,768,1280,1600,1920]) {
     await page.setViewportSize({width,height:850});
-    for (const route of ['taxpayer_home','dashboard','history','ledger','journey','certificates','corrections','account_profile','account_notifications','account_settings']) {
+    for (const route of ['taxpayer_home','dashboard','history','ledger','journey','certificates','corrections','account_profile','account_notifications']) {
       await page.goto(url(route));
       await expect(page.getByTestId('user1-synthetic-workspace')).toBeVisible();
       if(route==='ledger') {
         await expect(page.getByRole('combobox',{name:'Assessment year',exact:true})).toHaveCount(0);
         await page.getByTestId('event-tax-ledger').getByRole('button',{name:'Filter',exact:true}).click();
         await expect(page.getByRole('combobox',{name:'Filter ledger by year'})).toBeVisible();
-      } else if(['account_profile','account_settings','journey'].includes(route))
+      } else if(['history','journey','certificates','corrections','account_notifications'].includes(route)) {
+        await expect(page.getByRole('combobox',{name:'Assessment year',exact:true})).toHaveCount(0);
+        await page.getByRole('button',{name:'Filter',exact:true}).click();
+        await expect(page.getByRole('combobox',{name:'Assessment year',exact:true})).toBeVisible();
+      } else if(route==='account_profile')
         await expect(page.getByRole('combobox',{name:'Assessment year'})).toHaveCount(0);
       else await expect(page.getByRole('combobox',{name:'Assessment year'})).toBeVisible();
       const dims=await page.evaluate(() => {

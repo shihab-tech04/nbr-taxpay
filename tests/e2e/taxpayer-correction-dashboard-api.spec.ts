@@ -54,6 +54,7 @@ test('connected User1 correction dashboard uses authoritative all-year history a
   await overview.locator('.taxpay-summary-metric--completed').click();
   await expect(page.getByRole('heading',{name:'Payments & activity'})).toBeVisible();
   await expect(page.getByTestId('user1-synthetic-workspace')).not.toContainText('DEMO-PAY-');
+  await page.getByRole('button',{name:'Filter',exact:true}).click();
   await expect(page.getByRole('combobox',{name:'Assessment year'})).toHaveValue('2025-2026');
 
   // Payment metrics stay year-scoped; the correction queue covers all years.

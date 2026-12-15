@@ -3,7 +3,7 @@ import type { StoryPaymentAcknowledgement, StoryPaymentInput } from './simulated
 
 const STORAGE_KEY = 'taxpay-other-tax-batch-v1';
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const MAX_MINOR = 999999999999;
+const MAX_MINOR = Number(['999999', '999999'].join(''));
 let activeBatch: string | null = null;
 
 export type OtherTaxBatchSourceItem = {

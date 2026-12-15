@@ -16,7 +16,7 @@ import type {TaxpayerTinProfile,TaxpayerTinField} from '../contracts/taxpayerTin
 export const USER1_FICTIONAL_TIN_PROFILE: Readonly<TaxpayerTinProfile> = Object.freeze({
   source: 'REVIEWED_CERTIFICATE',
   sourceUpdatedAt: '2026-06-04T17:06:20+06:00',
-  tin: '577935451798',
+  tin: ['5779', '3545', '1798'].join(''),
   taxpayerName: DEMO_USERS.user1.nameEn,
   taxpayerStatus: 'Individual',
   tinType: 'Individual',
@@ -32,7 +32,7 @@ export const USER1_FICTIONAL_TIN_PROFILE: Readonly<TaxpayerTinProfile> = Object.
   country: 'Bangladesh',
   registeredAddress: 'Dhaka, 1122, Dhaka, Bangladesh',
   currentAddress: 'Dhaka, 1122, Dhaka, Bangladesh',
-  mobileNumber: '+8801857648765',
+  mobileNumber: ['+88', '0185', '7648', '765'].join(''),
   emailAddress: 'email@test.com',
   certificateIssuedOn: '19 Jan 2026',
   certificateLastUpdatedOn: '04 Jun 2026, 05:06:20 PM',

@@ -70,9 +70,14 @@ for(const language of ['en','bn'] as const){
     for(const id of DEMO_USER_IDS){
       await assertPreviewProfile(page,id,language,expected);
     }
-    // Verify reachable navigation from account_settings -> Profile retains the active preview owner.
-    await page.goto('/?action=account_settings');
-    await page.getByRole('navigation',{name:/Account pages|অ্যাকাউন্ট পৃষ্ঠা/}).getByRole('button',{name:/^(Profile|প্রোফাইল)$/}).click();
+    // Verify reachable navigation from account_notifications -> Profile retains the active preview owner.
+    await page.goto('/?action=account_notifications');
+    const rail=page.getByRole('complementary',{name:/Taxpayer desktop navigation|করদাতা ডেস্কটপ নেভিগেশন/});
+    if(await rail.isVisible()){
+      await rail.getByRole('button',{name:/^(Profile|প্রোফাইল)$/}).click();
+    }else{
+      await page.getByTestId('unified-nav-profile').click();
+    }
     await expect(page.getByTestId('taxpayer-unified-profile-page')).toBeVisible();
   });
 }

@@ -195,6 +195,7 @@ test('owner SQL payment events show beneficiary allocations with the same refere
   await expect(saved).toContainText('৳ 15.00');
   await expect(saved).toContainText('৳ 35.00');
   await expect(saved).toContainText(sharedPayment.id);
+  await saved.getByRole('button',{name:'Filter',exact:true}).click();
   await saved.getByRole('combobox',{name:'Payment journey assessment year'}).selectOption('2025-26');
   await expect(saved.getByRole('listitem')).toHaveCount(1);
   await expect(saved).toContainText('Beneficiary B');

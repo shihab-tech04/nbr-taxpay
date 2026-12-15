@@ -74,8 +74,6 @@ try{
   await expect(page.locator('html')).toHaveAttribute('lang', /^(en|bn)$/);
   const bn=(await page.locator('html').getAttribute('lang'))==='bn';
   const tr=(en,bengali)=>bn?bengali:en;
-  const assessmentYear=page.getByRole('combobox',{name:tr('Assessment year','করবর্ষ'),exact:true});
-  await expect(assessmentYear).toHaveValue('all',{timeout:30000});
   if(!response.ok())throw Error('Published owner payment list unavailable');
   const ownerPayments=await response.json();
   if(ownerPayments.success!==true||!Array.isArray(ownerPayments.data?.items))throw Error('Invalid owner payment list');
@@ -98,13 +96,15 @@ try{
   const filterButton=panel.getByRole('button',{name:tr('Filter','ফিল্টার'),exact:true});
   await filterButton.click();
   await expect(panel.getByTestId('convay-table-filters')).toBeVisible();
+  const assessmentYear=panel.getByRole('combobox',{name:tr('Assessment year','করবর্ষ'),exact:true});
+  await expect(assessmentYear).toHaveValue('all',{timeout:30000});
   await expect(panel.getByRole('combobox',{name:tr('Transaction category','লেনদেনের ধরন'),exact:true})).toBeVisible();
   const rows=panel.getByTestId('taxpayer-transaction-table').locator('tbody tr');
   if(latest){
     await expect(panel.getByTestId('taxpayer-transaction-table').locator('thead th'))
       .toHaveText(bn?['পেমেন্ট খাত','তারিখ ও সময় / করবর্ষ','সহায়তাকারী','যার জন্য পরিশোধ','অবস্থা','পরিমাণ (৳)']:['Payment head','Date & time / AY','Facilitated by','Facilitated for','Status','Amount (৳)']);
     await expect(rows.first()).toBeVisible();
-    await expect(panel.getByRole('button',{name:tr('Export CSV','CSV রপ্তানি'),exact:true})).toBeVisible();
+    await expect(panel.getByRole('button',{name:tr('Download CSV','CSV ডাউনলোড'),exact:true})).toBeVisible();
     const firstRef=await rows.first().getByTestId('transaction-reference').innerText();
     const first=rows.first();
     await expect(first).toHaveAttribute('data-clickable-row','true');

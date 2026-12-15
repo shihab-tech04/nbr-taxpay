@@ -1,17 +1,12 @@
 import {expect, test} from '@playwright/test';
 
-test('authorization request uses Add taxpayer and inline Cancel, never a large Close action', async ({page}, info) => {
+test('decommissioned manage_authorization redirects cleanly back to Home 2', async ({page}, info) => {
   test.skip(info.project.name !== 'desktop-1280', 'One representative account journey');
-  await page.route('**/functions/v1/demo-story1-taxpay/authorizations**', route => route.fulfill({
-    status:200, contentType:'application/json', body:JSON.stringify({success:true,data:[]})
-  }));
   await page.goto('/?action=taxpayer_login');
   const login=page.getByRole('dialog',{name:'Login to your sohojkor account'});
   await login.getByRole('textbox',{name:'User ID'}).fill('user1');
   await login.getByRole('textbox',{name:'Password'}).fill('user1');
   await login.getByRole('button',{name:'Login'}).click();
-  // Offline layout fixture only: the hosted demo consent API separately
-  // verifies that this fabricated capability is not valid for any account.
   await page.evaluate(() => {
     sessionStorage.setItem('taxpay-taxpayer-preview-user','user1');
     sessionStorage.setItem('korbritto.demo-profile-session.v1',JSON.stringify({
@@ -21,20 +16,8 @@ test('authorization request uses Add taxpayer and inline Cancel, never a large C
     }));
   });
   await page.goto('/?action=manage_authorization');
-  const panel=page.getByTestId('manage-authorization');
-  const add=panel.getByRole('button',{name:'Add taxpayer'});
-  await expect(add).toBeVisible();
-  await add.click();
-  await expect(panel.getByLabel('Taxpayer account reference')).toBeFocused();
-  await expect(panel.getByRole('button',{name:'Close',exact:true})).toHaveCount(0);
-  await expect(panel.getByRole('button',{name:'Request authorization'})).toBeVisible();
-  await panel.getByLabel('Taxpayer account reference').fill('2222222222222');
-  await panel.getByRole('button',{name:'Discard',exact:true}).click();
-  await expect(panel.getByLabel('Taxpayer account reference')).toHaveCount(0);
-  await expect(add).toBeVisible();
-  await expect(add).toBeFocused();
-  await add.click();
-  await expect(panel.getByLabel('Taxpayer account reference')).toHaveValue('');
+  await expect(page).toHaveURL(/action=home-2/);
+  await expect(page.getByTestId('manage-authorization')).toHaveCount(0);
 });
 
 test('transaction search has one outer focus boundary at mobile and desktop widths',async({page},info)=>{
@@ -44,6 +27,7 @@ test('transaction search has one outer focus boundary at mobile and desktop widt
     await page.goto('/?action=taxpayer_home&demoUser=user1');
     await page.getByRole('button',{name:'View all activity'}).click();
     await expect(page.getByRole('heading',{name:'Transaction history'})).toBeVisible();
+    await page.getByRole('button',{name:'Filter',exact:true}).click();
     await page.getByRole('combobox',{name:'Assessment year'}).selectOption('2023-2024');
     const wrapper=page.locator('.taxpay-office-register__actions .taxpay-record-toolbar__search');
     const search=wrapper.locator('input[type="search"]');

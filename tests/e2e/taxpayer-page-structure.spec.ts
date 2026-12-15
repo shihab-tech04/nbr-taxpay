@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 test.describe('signed-in page structure', () => {
-  for (const route of ['taxpayer_home', 'history', 'journey', 'verify', 'corrections', 'certificates', 'ledger', 'account_profile', 'account_notifications', 'account_settings'] as const) {
+  for (const route of ['taxpayer_home', 'history', 'journey', 'verify', 'corrections', 'certificates', 'ledger', 'account_profile', 'account_notifications'] as const) {
     test(`user1 ${route}: heading → optional tabs → content`, async ({ page }) => {
       await page.goto(`/?action=${route}&demoUser=user1`);
       const heading = page.locator('main .taxpayer-page-heading').first();

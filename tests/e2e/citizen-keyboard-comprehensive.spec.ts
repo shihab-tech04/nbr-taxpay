@@ -109,14 +109,14 @@ test('Signed-in mobile navigation keeps the header and bottom dock available aft
   await expect(header).toBeVisible();
   const bottomNav = page.locator('.citizen-bottom-nav');
   await expect(bottomNav).toBeVisible();
-  for (const label of ['Overview', 'Activity', 'Pay — select payment type', 'Beneficiaries', 'More']) {
+  for (const label of ['Home', 'Beneficiaries', 'Activity', 'Pay — select payment type']) {
     await expect(bottomNav.getByRole('button', { name: label })).toBeVisible();
   }
   const noticeButton = header.getByRole('button', { name: 'Notifications' });
   await noticeButton.focus();
   await expect(noticeButton).toBeFocused();
   expect(await page.evaluate(() => Boolean(document.activeElement?.closest('.citizen-header')))).toBe(true);
-  const moreButton = bottomNav.locator('[data-mobile-dock-more="true"]');
+  const moreButton = header.locator('[data-mobile-dock-more="true"]');
   await moreButton.focus();
   await expect(moreButton).toBeFocused();
   await page.evaluate(() => window.scrollTo(0, 0));

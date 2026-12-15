@@ -598,9 +598,10 @@ test('F-122 signed-in mobile bottom navigation survives scrolling, language swit
   const nav=page.getByRole('navigation',{name:'Mobile primary navigation'});
   const pay=page.getByRole('button',{name:'Pay — select payment type',exact:true});
   await expect(nav).toBeVisible();
-  for(const name of ['Overview','Activity','Pay — select payment type','Beneficiaries','More']){
+  for(const name of ['Home','Beneficiaries','Activity','Pay — select payment type']){
     await expect(nav.getByRole('button',{name,exact:true})).toBeVisible();
   }
+  await expect(page.locator('[data-mobile-dock-more="true"]')).toBeVisible();
   await expect(pay).toBeVisible();
 
   // This scroll distance used to trigger compact mode and remove the dock.
@@ -613,9 +614,10 @@ test('F-122 signed-in mobile bottom navigation survives scrolling, language swit
   await setWorkspaceLanguage(page,'bn');
   const banglaNav=page.getByRole('navigation',{name:'মোবাইল প্রধান নেভিগেশন'});
   await expect(banglaNav).toBeVisible();
-  for(const name of ['সংক্ষিপ্ত বিবরণ','লেনদেন','কর পরিশোধের ধরন নির্বাচন','উপকারভোগী','আরও']){
+  for(const name of ['হোম','উপকারভোগী','লেনদেন','কর পরিশোধের ধরন নির্বাচন']){
     await expect(banglaNav.getByRole('button',{name,exact:true})).toBeVisible();
   }
+  await expect(page.locator('[data-mobile-dock-more="true"]')).toBeVisible();
   await exerciseScroll(440);
   await expect(banglaNav).toBeVisible();
   await expect(page.getByRole('button',{name:'কর পরিশোধের ধরন নির্বাচন',exact:true})).toBeVisible();
@@ -628,9 +630,10 @@ test('F-122 signed-in mobile bottom navigation survives scrolling, language swit
   await page.setViewportSize({width:320,height:812});
   await exerciseScroll(440);
   await expect(banglaNav).toBeVisible();
-  for(const name of ['সংক্ষিপ্ত বিবরণ','লেনদেন','কর পরিশোধের ধরন নির্বাচন','উপকারভোগী','আরও']){
+  for(const name of ['হোম','উপকারভোগী','লেনদেন','কর পরিশোধের ধরন নির্বাচন']){
     await expect(banglaNav.getByRole('button',{name,exact:true})).toBeVisible();
   }
+  await expect(page.locator('[data-mobile-dock-more="true"]')).toBeVisible();
   await expect(page.getByRole('button',{name:'কর পরিশোধের ধরন নির্বাচন',exact:true})).toBeVisible();
   await expect(page.locator('header.citizen-header--hidden')).toHaveCount(0);
   await expect(page.locator('.citizen-corner--bottom-left')).toHaveCount(0);
@@ -889,7 +892,7 @@ test('WS03 TL-28 ledger delayed data, API error, network failure, retry and refr
   mode='api-error';release();
   const error=page.getByRole('alert').filter({hasText:'Unable to verify this account’s event history.'});
   await expect(error).toBeVisible();
-  await expect(page.getByRole('button',{name:'Export ledger data'})).toBeDisabled();
+  await expect(page.getByRole('button',{name:'Download ledger CSV'})).toBeDisabled();
   await expect(page.getByTestId('event-tax-ledger')).toHaveCount(0);
   // The previous error can still be rendered immediately after clicking Retry.
   // Hold the new requests until the loading state is actually committed.

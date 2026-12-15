@@ -181,14 +181,14 @@ export const TaxLedger:React.FC=()=>{
     <TaxpayerPageHeading title={t('Tax ledger','কর লেজার')} description={t('Track confirmed financial postings and recorded payment activity.','নিশ্চিত আর্থিক পোস্টিং ও নথিভুক্ত পেমেন্টের কার্যক্রম দেখুন।')}/>
     {identityPending||(state.state==='loading'&&external.state!=='ready')?<>
       <section className="taxpay-office-register-frame" aria-label={t('Tax event register','কর ঘটনার তালিকা')}>
-        <TaxPayOfficeRegisterToolbar language={language} title={t('Tax event register','কর ঘটনার তালিকা')} count={0} total={0} countLabel={t('records','রেকর্ড')} onDownload={exportLedger} downloadDisabled/>
+        <TaxPayOfficeRegisterToolbar language={language} title={t('Tax event register','কর ঘটনার তালিকা')} count={0} total={0} countLabel={t('records','রেকর্ড')} onDownload={exportLedger} downloadLabel={t('Download ledger CSV','লেজার CSV ডাউনলোড')} downloadDisabled/>
         <TaxPayTableState>{t('Loading recorded events…','নথিভুক্ত ঘটনা লোড হচ্ছে…')}</TaxPayTableState>
         <TaxPayOfficeRegisterFooter shown={0} total={0} labels={{showing:t('Showing','দেখানো হচ্ছে'),of:t('of','মোট'),records:t('records','রেকর্ড')}}/>
       </section>
     </>:
     state.state==='error'&&external.state!=='ready'?<>
       <section className="taxpay-office-register-frame" aria-label={t('Tax event register','কর ঘটনার তালিকা')}>
-        <TaxPayOfficeRegisterToolbar language={language} title={t('Tax event register','কর ঘটনার তালিকা')} count={0} total={0} countLabel={t('records','রেকর্ড')} onDownload={exportLedger} downloadDisabled/>
+        <TaxPayOfficeRegisterToolbar language={language} title={t('Tax event register','কর ঘটনার তালিকা')} count={0} total={0} countLabel={t('records','রেকর্ড')} onDownload={exportLedger} downloadLabel={t('Download ledger CSV','লেজার CSV ডাউনলোড')} downloadDisabled/>
         <TaxPayTableState tone="error"
           description={t('Unable to verify this account’s event history.','অ্যাকাউন্টের ঘটনার ইতিহাস যাচাই করা যাচ্ছে না।')}
           action={<UiButton variant="outline" className="text-sm text-taxpay-dark" type="button" onClick={()=>setRevision(i=>i+1)}>{t('Retry','আবার চেষ্টা করুন')}</UiButton>}/>

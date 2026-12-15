@@ -175,7 +175,7 @@ test('signed-in Travel Tax draft survives refresh, rechecks passengers and stays
     const desktopRail = owner.locator('.taxpayer-reference-rail');
     await expect(desktopRail).toHaveAttribute('aria-label', 'Taxpayer desktop navigation');
     const accountFooter = desktopRail.locator('.taxpayer-reference-rail-bottom');
-    await expect(accountFooter.getByRole('button',{name:'Profile settings',exact:true})).toBeVisible();
+    await expect(accountFooter.getByRole('button',{name:'Profile',exact:true})).toBeVisible();
     const languageSwitcher = accountFooter.getByRole('button',{name:/^(?:Language|ভাষা)\s*(?:বাংলা|English)$/});
     await expect(languageSwitcher).toHaveCount(1);
     await expect(languageSwitcher).toContainText('Language');

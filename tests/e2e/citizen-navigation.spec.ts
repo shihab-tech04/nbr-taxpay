@@ -63,7 +63,7 @@ test('logged-out and signed-in mobile headers share the approved white shell wit
  await expect(taxpayerHeader.getByRole('button',{name:'Profile',exact:true})).toBeVisible();
  const bottomNav=page.getByRole('navigation',{name:'Mobile primary navigation'});
  await expect(bottomNav).toBeVisible();
- await bottomNav.locator('[data-mobile-dock-more="true"]').click();
+ await taxpayerHeader.locator('[data-mobile-dock-more="true"]').click();
  const accountMenu=page.getByRole('dialog',{name:'Services & menu'});
  await expect(accountMenu.getByRole('button',{name:'Overview',exact:true})).toBeVisible();
 });
@@ -249,7 +249,8 @@ test('taxpayer persistent mobile navigation remains usable at audited phone, tab
       await expect(header).toBeVisible();
       const bottomNav=page.locator('.citizen-bottom-nav');
       await expect(bottomNav).toBeVisible();
-      for(const name of ['Overview','Activity','Beneficiaries','More']) await expect(bottomNav.getByRole('button',{name})).toBeVisible();
+      for(const name of ['Home','Beneficiaries','Activity']) await expect(bottomNav.getByRole('button',{name})).toBeVisible();
+      await expect(header.locator('[data-mobile-dock-more="true"]')).toBeVisible();
       await expect(bottomNav.getByRole('button',{name:'Pay — select payment type'})).toHaveText('Pay tax');
       await expect(page.locator('.citizen-corners')).toHaveCount(0);
       await page.screenshot({path:'test-results/screenshots/taxpayer-persistent-'+width+'.png',fullPage:false});
@@ -356,7 +357,8 @@ test('taxpayer mobile header, persistent dock and two-tier full-width menu are a
  await expect(header).not.toHaveAttribute('inert','');
  const bottomNav=page.locator('.citizen-bottom-nav');
  await expect(bottomNav).toBeVisible();
- for(const name of ['Overview','Activity','Beneficiaries','More'])await expect(bottomNav.getByRole('button',{name})).toBeVisible();
+ for(const name of ['Home','Beneficiaries','Activity'])await expect(bottomNav.getByRole('button',{name})).toBeVisible();
+ await expect(header.locator('[data-mobile-dock-more="true"]')).toBeVisible();
  await expect(bottomNav.getByRole('button',{name:'Pay — select payment type'})).toHaveText('Pay tax');
  await expect(page.locator('.citizen-corners')).toHaveCount(0);
  await expect(bottomNav.locator('.citizen-bottom-nav__item--pay')).toBeVisible();

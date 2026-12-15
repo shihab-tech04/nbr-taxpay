@@ -139,7 +139,7 @@ export const User1DocumentsSection: React.FC<User1DocumentsSectionProps> = ({
         onDownload={exportDocumentsCsv}
         downloadLabel={tr('Download CSV', 'CSV ডাউনলোড')}
         downloadDisabled={documentRecords.length === 0}
-        clearFiltersLabel={tr('Clear all', 'সব ফিল্টার মুছুন')}
+        clearFiltersLabel={activeFilterCount === 0 ? tr('Clear search', 'অনুসন্ধান মুছুন') : tr('Clear all', 'সব ফিল্টার মুছুন')}
         onClearFilters={() => {
           onDocumentSearchChange('');
           onDocumentYearChange('all');

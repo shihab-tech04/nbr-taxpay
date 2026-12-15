@@ -1,10 +1,14 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowRight, RefreshCw } from 'lucide-react';
 import { draftSummary } from '../../services/transactionDraftSummary';
 import { formatCurrency } from '../../services/numberFormat';
 import { UiButton } from '../ui/Controls';
 import { SavedDraftCard } from '../ui/SavedDraftCard';
-import { TaxPayTableState } from '../ui/TaxPayDataTable';
+import {
+  TaxPayAssessmentYearFilter,
+  TaxPayTableState,
+  TaxPayUnifiedTableSection,
+} from '../ui/TaxPayDataTable';
 import { useAccountIdentity } from '../../services/accountIdentity';
 import { useTaxState } from '../../services/taxState';
 import { CATEGORY_LABELS } from '../../data/paymentHeads';
@@ -18,6 +22,12 @@ import {
 } from '../../services/accountPaymentFormDrafts';
 import { assertResumablePaymentDraft } from './PaymentDraftEntryGate';
 import { formatUiDateTime } from '../../utils/timeFormat';
+import {
+  collectAssessmentYearOptions,
+  countActiveTableFilters,
+  downloadTableCsv,
+  normalizeAssessmentYearValue,
+} from '../../utils/unifiedTableHelpers';
 
 type Catalog = {
   ownerKey: string;
@@ -27,7 +37,7 @@ type Catalog = {
 };
 
 /** Reuse the original account-owned SQL drafts and the existing payment modal.
- * Renders compact SavedDraftCard items with Continue (reuse work) and Delete.
+ * Renders compact SavedDraftCard items inside the unified search/filter/download register.
  */
 export const DashboardPaymentDrafts: React.FC<{
   language: 'en' | 'bn';
@@ -61,7 +71,12 @@ export const DashboardPaymentDrafts: React.FC<{
   const [pendingDelete, setPendingDelete] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [yearFilter, setYearFilter] = useState('all');
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const copy = SAVED_DRAFTS_COPY[language];
+  const bn = language === 'bn';
+  const tr = (en: string, bengali: string) => (bn ? bengali : en);
 
   useEffect(() => {
     let active = true;
@@ -95,23 +110,95 @@ export const DashboardPaymentDrafts: React.FC<{
   const catalogOwnerChanged = catalog.ownerKey !== ownerKey || catalog.generation !== requestGeneration;
   const catalogOwnerMatches = !catalogOwnerChanged;
 
-  const sectionHeader = (countText?: string, showRefresh = false, onRefresh?: () => void) => (
+  const summarizedRows = useMemo(
+    () =>
+      catalog.rows.map((draft) => {
+        const summary = draftSummary(draft, language);
+        const cardTitle =
+          summary.heads.length > 0
+            ? summary.heads.join(' · ')
+            : (CATEGORY_LABELS[draft.service]?.[language] ?? draft.service);
+        const normalizedYears = summary.years
+          .map((year) => normalizeAssessmentYearValue(year))
+          .filter(Boolean);
+        const ayLabel = summary.years.length > 0 ? summary.years.join(', ') : undefined;
+        const dateText = formatUiDateTime(draft.updated_at, language, { fallback: '—' });
+        const amountText =
+          summary.amountMinor === null
+            ? null
+            : formatCurrency(Number(summary.amountMinor) / 100, language);
+        const namedRecipient = summary.recipients.find((p) => p.name && p.name !== '—');
+        const recipientLabel = namedRecipient ? `${copy.forPrefix}: ${namedRecipient.name}` : null;
+        return {
+          draft,
+          summary,
+          cardTitle,
+          normalizedYears,
+          ayLabel,
+          dateText,
+          amountText,
+          recipientLabel,
+        };
+      }),
+    [catalog.rows, language, copy.forPrefix],
+  );
+
+  const availableYears = useMemo(
+    () =>
+      collectAssessmentYearOptions(
+        summarizedRows.flatMap((item) => item.normalizedYears),
+      ),
+    [summarizedRows],
+  );
+
+  const filteredRows = useMemo(() => {
+    const query = searchQuery.trim().toLowerCase();
+    return summarizedRows.filter((item) => {
+      if (yearFilter !== 'all' && !item.normalizedYears.includes(yearFilter)) {
+        return false;
+      }
+      if (!query) return true;
+      const haystack = [
+        item.cardTitle,
+        item.ayLabel ?? '',
+        item.recipientLabel ?? '',
+        item.amountText ?? '',
+        item.dateText,
+      ]
+        .join(' ')
+        .toLowerCase();
+      return haystack.includes(query);
+    });
+  }, [summarizedRows, searchQuery, yearFilter]);
+
+  const activeFilterCount = countActiveTableFilters([yearFilter]);
+
+  const exportDraftsCsv = () => {
+    if (!filteredRows.length) return;
+    downloadTableCsv(
+      `Sohojkor_saved_drafts_${yearFilter}.csv`,
+      [
+        tr('Draft', 'খসড়া'),
+        tr('Assessment year', 'করবর্ষ'),
+        tr('Recipient', 'প্রাপক'),
+        tr('Amount', 'পরিমাণ'),
+        tr('Updated', 'হালনাগাদ'),
+      ],
+      filteredRows.map((item) => [
+        item.cardTitle,
+        item.ayLabel ?? '',
+        item.recipientLabel ?? '',
+        item.amountText ?? '',
+        item.dateText,
+      ]),
+    );
+  };
+
+  const sectionHeader = (countText?: string) => (
     <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
       <h3 id="dashboard-payment-drafts-title" className="text-base font-semibold text-taxpay-text">
         {copy.title}{countText ? <span className="ml-1.5 font-normal text-taxpay-muted">{countText}</span> : null}
       </h3>
-      {showRefresh && onRefresh ? (
-        <UiButton
-          type="button"
-          variant="quiet"
-          onClick={onRefresh}
-          disabled={Boolean(busyId)}
-          className="px-2.5 py-1.5 text-sm font-semibold"
-        >
-          <RefreshCw size={15} aria-hidden="true" />
-          <span>{copy.refresh}</span>
-        </UiButton>
-      ) : null}
     </div>
   );
 
@@ -183,64 +270,105 @@ export const DashboardPaymentDrafts: React.FC<{
   };
 
   const loading = !catalogOwnerMatches || catalog.status === 'loading';
-  const countLabel = !loading && catalog.status === 'ready' ? `(${catalog.rows.length})` : undefined;
 
   return (
-    <section
+    <div
       id="dashboard-payment-drafts"
       tabIndex={-1}
       data-testid="dashboard-payment-drafts"
-      aria-labelledby="dashboard-payment-drafts-title"
       className="rounded-2xl border border-taxpay-border bg-white p-4 sm:p-5"
     >
-      {sectionHeader(countLabel, !loading, retry)}
-
-      {loading ? (
-        <TaxPayTableState>{copy.loading}</TaxPayTableState>
-      ) : catalog.status === 'error' ? (
-        <TaxPayTableState tone="error" title={copy.loadError} />
-      ) : catalog.rows.length === 0 ? (
-        <div
-          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-dashed border-taxpay-border bg-white p-4"
-          data-testid="dashboard-drafts-empty"
-        >
-          <p className="text-sm text-taxpay-muted">{copy.emptyDescription}</p>
-          {onStartPayment ? (
-            <UiButton type="button" variant="outline" onClick={onStartPayment} className="text-sm">
-              {copy.startPayment} <ArrowRight size={15} className="ml-1 inline" aria-hidden="true" />
+      <TaxPayUnifiedTableSection
+        id="dashboard-payment-drafts-title"
+        language={language}
+        title={copy.title}
+        ariaLabel={copy.title}
+        count={loading ? 0 : filteredRows.length}
+        total={loading ? undefined : catalog.rows.length}
+        countLabel={tr('drafts', 'খসড়া')}
+        searchValue={searchQuery}
+        onSearchChange={setSearchQuery}
+        searchPlaceholder={tr('Search saved drafts…', 'সংরক্ষিত খসড়া খুঁজুন…')}
+        searchLabel={tr('Search saved drafts', 'সংরক্ষিত খসড়া খুঁজুন')}
+        filterLabel={tr('Filters', 'ফিল্টার')}
+        filtersOpen={filtersOpen}
+        onToggleFilters={() => setFiltersOpen((open) => !open)}
+        activeFilterCount={activeFilterCount}
+        filters={
+          <TaxPayAssessmentYearFilter
+            id="dashboard-drafts-ay-filter"
+            language={language}
+            value={yearFilter}
+            options={availableYears}
+            onChange={setYearFilter}
+          />
+        }
+        onDownload={exportDraftsCsv}
+        downloadLabel={tr('Download CSV', 'CSV ডাউনলোড')}
+        downloadDisabled={loading || filteredRows.length === 0}
+        toolbarActions={
+          !loading ? (
+            <UiButton
+              type="button"
+              variant="quiet"
+              onClick={retry}
+              disabled={Boolean(busyId)}
+              className="px-2.5 py-1.5 text-sm font-semibold"
+            >
+              <RefreshCw size={15} aria-hidden="true" />
+              <span>{copy.refresh}</span>
             </UiButton>
-          ) : null}
-        </div>
-      ) : (
-        <div data-testid="dashboard-draft-cards" className="grid gap-3">
-          {catalog.rows.map((draft) => {
-            const summary = draftSummary(draft, language);
-            const cardTitle = summary.heads.length > 0
-              ? summary.heads.join(' · ')
-              : (CATEGORY_LABELS[draft.service]?.[language] ?? draft.service);
-            const ayLabel = summary.years.length > 0 ? summary.years.join(', ') : undefined;
-            const dateText = formatUiDateTime(draft.updated_at, language, { fallback: '—' });
-            const amountText = summary.amountMinor === null
-              ? null
-              : formatCurrency(Number(summary.amountMinor) / 100, language);
-            const namedRecipient = summary.recipients.find((p) => p.name && p.name !== '—');
-            const recipientLabel = namedRecipient
-              ? `${copy.forPrefix}: ${namedRecipient.name}`
-              : null;
-
-            return (
+          ) : undefined
+        }
+        clearFiltersLabel={tr('Clear all', 'সব ফিল্টার মুছুন')}
+        onClearFilters={() => {
+          setSearchQuery('');
+          setYearFilter('all');
+        }}
+        activeFilters={[
+          ...(searchQuery.trim()
+            ? [{ key: 'search', label: tr('Search: ', 'অনুসন্ধান: ') + searchQuery.trim(), onRemove: () => setSearchQuery('') }]
+            : []),
+          ...(yearFilter !== 'all'
+            ? [{ key: 'year', label: tr('Assessment year: ', 'করবর্ষ: ') + yearFilter, onRemove: () => setYearFilter('all') }]
+            : []),
+        ]}
+      >
+        {loading ? (
+          <TaxPayTableState>{copy.loading}</TaxPayTableState>
+        ) : catalog.status === 'error' ? (
+          <TaxPayTableState tone="error" title={copy.loadError} />
+        ) : catalog.rows.length === 0 ? (
+          <div
+            className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-dashed border-taxpay-border bg-white p-4"
+            data-testid="dashboard-drafts-empty"
+          >
+            <p className="text-sm text-taxpay-muted">{copy.emptyDescription}</p>
+            {onStartPayment ? (
+              <UiButton type="button" variant="outline" onClick={onStartPayment} className="text-sm">
+                {copy.startPayment} <ArrowRight size={15} className="ml-1 inline" aria-hidden="true" />
+              </UiButton>
+            ) : null}
+          </div>
+        ) : filteredRows.length === 0 ? (
+          <TaxPayTableState>
+            {tr('No saved drafts match the selected filters.', 'নির্বাচিত ফিল্টারে কোনো সংরক্ষিত খসড়া পাওয়া যায়নি।')}
+          </TaxPayTableState>
+        ) : (
+          <div data-testid="dashboard-draft-cards" className="grid gap-3">
+            {filteredRows.map((item) => (
               <SavedDraftCard
-                key={draft.id}
-                draftId={draft.id}
-                title={cardTitle}
-                assessmentYear={ayLabel}
-                savedDateLabel={dateText}
-                savedDateIso={draft.updated_at}
-                amountLabel={amountText}
-                recipientLabel={recipientLabel}
+                key={item.draft.id}
+                draftId={item.draft.id}
+                title={item.cardTitle}
+                assessmentYear={item.ayLabel}
+                savedDateLabel={item.dateText}
+                savedDateIso={item.draft.updated_at}
+                amountLabel={item.amountText}
+                recipientLabel={item.recipientLabel}
                 busy={Boolean(busyId)}
-                opening={busyId === draft.id}
-                confirmingDelete={pendingDelete === draft.id}
+                opening={busyId === item.draft.id}
+                confirmingDelete={pendingDelete === item.draft.id}
                 labels={{
                   continueWork: copy.continueWork,
                   opening: copy.opening,
@@ -248,21 +376,21 @@ export const DashboardPaymentDrafts: React.FC<{
                   confirmDelete: copy.confirmDelete,
                   cancel: copy.cancel,
                 }}
-                onContinue={() => void resume(draft)}
-                onRequestDelete={() => void remove(draft)}
-                onConfirmDelete={() => void remove(draft)}
+                onContinue={() => void resume(item.draft)}
+                onRequestDelete={() => void remove(item.draft)}
+                onConfirmDelete={() => void remove(item.draft)}
                 onCancelDelete={() => setPendingDelete(null)}
               />
-            );
-          })}
-        </div>
-      )}
+            ))}
+          </div>
+        )}
 
-      {error ? (
-        <p role="alert" className="mt-3 text-sm text-taxpay-error">
-          {error}
-        </p>
-      ) : null}
-    </section>
+        {error ? (
+          <p role="alert" className="mt-3 text-sm text-taxpay-error">
+            {error}
+          </p>
+        ) : null}
+      </TaxPayUnifiedTableSection>
+    </div>
   );
 };

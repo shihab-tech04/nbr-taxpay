@@ -91,17 +91,11 @@ test('mobile SQL event ledger preserves readable entries without inventing balan
   expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
 });
 
-test('authorization input and compact delete confirmation remain within mobile viewport',async({page},info)=>{
-  test.skip(info.project.name==='desktop-1280','Mobile authorization reflow');
+test('decommissioned manage_authorization redirects cleanly without mobile viewport overflow',async({page},info)=>{
+  test.skip(info.project.name==='desktop-1280','Mobile route containment');
   const disconnected=process.env.VITE_SUPABASE_DISABLED==='true';
   const noRemote=disconnected?await blockDisconnectedFunctions(page):()=>0;
-  const row:DemoAuthorization={id:'9e13df95-85ec-4548-8363-467a6d6e95f0',payerId:'user1',taxpayerId:'user3',
-    status:'REVOKED',requestedAt:Date.now()-300000,codeExpiresAt:Date.now()+300000,consentCode:'0000',
-    confirmedAt:null,activeUntil:null,attempts:0,revokedAt:Date.now()-100000,codeResends:0,codeSentAt:null};
   await enterUser1(page,disconnected);
-  // This geometry test stubs the authorization endpoint. Supply its matching
-  // fictional session token locally; the separate real-Edge SQL test proves
-  // fabricated capabilities cannot authorize a hosted account.
   await page.evaluate(() => {
     sessionStorage.setItem('taxpay-taxpayer-preview-user','user1');
     sessionStorage.setItem('korbritto.demo-profile-session.v1',JSON.stringify({
@@ -110,31 +104,10 @@ test('authorization input and compact delete confirmation remain within mobile v
       language:'en',selectedListId:null
     }));
   });
-  if(disconnected)await seedDisconnectedAuthorizations(page,[row]);
-  else{
-    await page.unroute('**/functions/v1/demo-story1-taxpay/authorizations?actor=*');
-    await page.route('**/functions/v1/demo-story1-taxpay/authorizations?actor=*',route=>route.fulfill({
-      status:200,contentType:'application/json',body:JSON.stringify({success:true,data:[row]})
-    }));
-  }
   await page.goto('/?action=manage_authorization');
-  const auth=page.getByTestId('manage-authorization');
-  await auth.getByRole('button',{name:'Add'}).click();
-  const form=auth.locator('.taxpay-auth-add');
-  await expect(form.getByLabel('Taxpayer account reference')).toBeVisible();
-  await expect(form.getByRole('button',{name:'Request authorization'})).toBeVisible();
-  await auth.getByRole('button',{name:'Delete',exact:true}).click();
-  const confirm=auth.getByRole('button',{name:'Confirm delete'});
-  await expect(confirm).toBeVisible();
-  await expect(confirm).toHaveCSS('background-color','rgb(255, 255, 255)');
-  // Preserve the current scoped authorization danger palette and outlined action.
-  await expect(confirm).toHaveCSS('color','rgb(185, 28, 28)');
-  await expect(confirm).toHaveCSS('border-top-color','rgb(185, 28, 28)');
-  const cancel=auth.getByRole('button',{name:'Cancel'});
-  await expect(cancel).toHaveCSS('background-color','rgb(255, 255, 255)');
+  await expect(page).toHaveURL(/action=home-2/);
+  await expect(page.getByTestId('manage-authorization')).toHaveCount(0);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
-  await cancel.click();
-  await expect(confirm).toHaveCount(0);
   expect(noRemote()).toBe(0);
 });
 
@@ -235,6 +208,7 @@ test('signed-in Transactions provides payment reference search without a separat
   await expect(tabs.getByRole('button',{name:'Track payment'})).toHaveCount(0);
   await expect(tabs.getByRole('button',{name:'Transactions'})).toHaveAttribute('aria-current','page');
   await expect(page.locator('.taxpayer-transaction-panel')).toBeVisible();
+  await page.getByRole('button',{name:'Filter',exact:true}).click();
   await page.getByRole('combobox',{name:'Assessment year'}).selectOption('2023-2024');
   await page.getByRole('searchbox',{name:'Search transaction reference'}).fill(reference);
   await expect(page.locator('[data-testid="taxpayer-transaction-table"] tbody tr')).toHaveCount(1);

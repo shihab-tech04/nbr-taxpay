@@ -353,9 +353,9 @@ test('User1 loads beneficiary tags for overview and Activity, not Profile or Set
   await expect.poll(()=>addressBookReads).toBeGreaterThan(initialOverviewReads);
   const historyReads=addressBookReads;
 
-  await page.goto('/?action=account_settings&demoUser=user1');
+  await page.goto('/?action=account_notifications&demoUser=user1');
   await expect(page.getByTestId('user1-synthetic-workspace')).toBeVisible();
-  expect(addressBookReads,'Settings should not fetch beneficiary records').toBe(historyReads);
+  expect(addressBookReads,'Notifications should not fetch beneficiary records').toBe(historyReads);
 
   await page.goto('/?action=taxpayer_home&demoUser=user1');
   await expect(page.getByRole('heading',{name:'Overview'})).toBeVisible();

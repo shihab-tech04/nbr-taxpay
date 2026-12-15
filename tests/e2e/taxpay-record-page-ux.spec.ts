@@ -41,6 +41,7 @@ for (const language of ['en','bn'] as const) {
     await expect(nav.getByRole('button',{name:tr('Transactions','লেনদেনসমূহ')})).toHaveAttribute('aria-current','page');
     await expect(page.locator('.taxpayer-transaction-panel')).toBeVisible();
     await expect(page.locator('.receipt-lookup')).toHaveCount(0);
+    await page.getByRole('button',{name:tr('Filter','ফিল্টার'),exact:true}).click();
     await expect(page.getByRole('combobox',{name:tr('Assessment year','করবর্ষ')})).toBeVisible();
     await expect(page.getByRole('searchbox',{name:tr('Search transaction reference','লেনদেন রেফারেন্স খুঁজুন')})).toBeVisible();
     await page.screenshot({path:'test-results/screenshots/taxpay-unified-transactions-'+language+'-'+info.project.name+'.png',fullPage:true});
