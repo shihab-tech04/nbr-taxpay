@@ -571,8 +571,6 @@ test('User1 historical Activity exposes all three correction entries and persist
     await page.getByTestId('taxpayer-login-submit').click();
     await expect(page).toHaveURL(/action=taxpayer_home/);
     await page.goto('/?action=history&scenarioYear=2023-2024');
-    // Fail at the specific unavailable control before the overall context cleanup deadline.
-    page.setDefaultTimeout(15000);
     const recordedPanel=page.locator('.taxpayer-transaction-panel');
     await recordedPanel.getByRole('searchbox').fill('DEMO-PAY-23-01');
     await expect(recordedPanel.locator('tr[data-clickable-row="true"]:visible,li.taxpay-mobile-table-card[role="button"]:visible')).toHaveCount(0);
@@ -653,10 +651,10 @@ test('User1 historical Activity exposes all three correction entries and persist
     await verifyPersistedReason();
     await page.goto('/?action=account_notifications&scenarioYear=2023-2024');
     const notificationRegister=page.getByTestId('correction-notifications');
-    const notice=notificationRegister.locator('li').filter({hasText:reason});
+    const notice=notificationRegister.locator('li[role="button"]').filter({hasText:reason});
     await expect(notice).toHaveCount(1);
     await expect(notice.getByRole('button',{name:/Mark as read|পঠিত হিসেবে চিহ্নিত করুন/})).toHaveCount(0);
-    await notice.getByRole('button',{name:/^Details$|^বিস্তারিত$/}).click();
+    await notice.click({timeout:15000});
     const noticeDetails=page.getByRole('dialog',{name:/Notification details|বিজ্ঞপ্তির বিস্তারিত/});
     const read=noticeDetails.getByRole('button',{name:/^Mark as read$|^পঠিত হিসেবে চিহ্নিত করুন$/});
     const unread=noticeDetails.getByRole('button',{name:/^Mark as unread$|^অপঠিত হিসেবে চিহ্নিত করুন$/});
@@ -665,12 +663,12 @@ test('User1 historical Activity exposes all three correction entries and persist
     await expect(unread).toBeVisible();
     await page.reload();
     await expect(notice).toBeVisible();
-    await notice.getByRole('button',{name:/^Details$|^বিস্তারিত$/}).click();
+    await notice.click({timeout:15000});
     await expect(unread).toBeVisible();
     await unread.click();
     await expect(read).toBeVisible();
     await page.reload();
-    await notice.getByRole('button',{name:/^Details$|^বিস্তারিত$/}).click();
+    await notice.click({timeout:15000});
     await expect(read).toBeVisible();
     await noticeDetails.getByRole('button',{name:/View correction|সংশোধন দেখুন/}).click();
     await expect(page.getByTestId('preview-correction-register').locator('input[type=search]')).toHaveValue(envelope.data.id);
