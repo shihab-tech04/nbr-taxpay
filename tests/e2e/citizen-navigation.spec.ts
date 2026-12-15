@@ -60,12 +60,18 @@ test('logged-out and signed-in mobile headers share the approved white shell wit
  expect(taxpayerColor).toMatch(/^(?:rgb\(255,\s*255,\s*255\)|oklab\(0\.99999)/);
  expect(guestLogoBackground).toBe('rgba(0, 0, 0, 0)');
  await expect(taxpayerHeader.getByRole('button',{name:'Notifications'})).toBeVisible();
- await expect(taxpayerHeader.getByRole('button',{name:'Profile',exact:true})).toBeVisible();
+ await expect(taxpayerHeader.getByRole('button',{name:'Profile',exact:true})).toHaveCount(0);
  const bottomNav=page.getByRole('navigation',{name:'Mobile primary navigation'});
  await expect(bottomNav).toBeVisible();
  await taxpayerHeader.locator('[data-mobile-dock-more="true"]').click();
  const accountMenu=page.getByRole('dialog',{name:'Services & menu'});
  await expect(accountMenu.getByRole('button',{name:'Overview',exact:true})).toBeVisible();
+ const profile=accountMenu.getByRole('button',{name:'Profile',exact:true});
+ await expect(profile).toBeVisible();
+ const profileBounds=await profile.boundingBox();
+ expect(profileBounds).not.toBeNull();
+ expect(profileBounds!.width).toBeGreaterThanOrEqual(44);
+ expect(profileBounds!.height).toBeGreaterThanOrEqual(44);
 });
 
 test('public mobile navigation keeps floating pill tabs and EN/BN without account-only items',async({page})=>{
@@ -117,7 +123,10 @@ test('public information header and sections fit all requested widths',async({pa
   const overflow=await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);
   expect(overflow,'horizontal overflow at '+width).toBeLessThanOrEqual(2);
   if(width<960){
-    await expect(page.getByTestId('home2-root').getByRole('navigation',{name:'Home'})).toBeVisible();
+    const nav=page.getByTestId('home2-root').getByRole('navigation',{name:'Mobile primary navigation'});
+    await expect(nav).toBeVisible();
+    await expect(nav.getByRole('button',{name:'Home',exact:true})).toHaveAttribute('aria-current','page');
+    for(const label of ['Guide','Report','Pay tax'])await expect(nav.getByRole('button',{name:label,exact:true})).toBeVisible();
   }else{
     await expect(page.getByTestId('home2-card-guide-action')).toBeVisible();
   }
