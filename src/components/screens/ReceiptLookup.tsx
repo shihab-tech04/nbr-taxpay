@@ -248,7 +248,7 @@ export const ReceiptLookup: React.FC<ReceiptLookupProps> = ({ embedded = false, 
             <p className="sr-only" role="status">
               {t('Payment details loaded.', 'পেমেন্টের তথ্য দেখানো হয়েছে।')}
             </p>
-            <ReceiptView receipt={searchResult} embedded={embedded} certificate={certificateResult}
+            <ReceiptView receipt={searchResult} lookupReference={searchedReference} embedded={embedded} certificate={certificateResult}
               transactionActions={Boolean(verifiedOwnerReceipt)}
               onPayAgain={repeatCopy ? () => {
                 resetLookup();

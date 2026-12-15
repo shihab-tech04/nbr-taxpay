@@ -113,6 +113,7 @@ export const ReceivedRegisterActionRow: React.FC<{
 };
 
 interface ReceiptViewProps {
+  lookupReference?: string;
   receipt: ChallanReceipt;
   certificate?: boolean;
   /** Display-only details for a clearly labelled synthetic Gift Tax preview. */
@@ -145,7 +146,7 @@ interface ReceiptViewProps {
   postReceiptInvitation?: React.ReactNode;
 }
 
-export const ReceiptView: React.FC<ReceiptViewProps> = ({ receipt, onBack, embedded = false, backLabel, onNewPayment, certificate = false,
+export const ReceiptView: React.FC<ReceiptViewProps> = ({ receipt, lookupReference, onBack, embedded = false, backLabel, onNewPayment, certificate = false,
   giftSimulationDetails:giftSimulationDetailsProp, simulationServiceName,
   transactionActions = false, onPayAgain, onApplyForCorrection, payAgainUnavailableReason,
   payAgainTestId = 'receipt-pay-again', suppressFooterActions = false,
@@ -256,7 +257,7 @@ export const ReceiptView: React.FC<ReceiptViewProps> = ({ receipt, onBack, embed
       ariaLabel={canViewCertificate ? (bn ? 'সহজকর পেমেন্ট সনদ' : 'Sohojkor payment certificate') : undefined}
       closeIconLabel={bn ? 'বন্ধ করুন' : 'Close modal'}
       onClose={onBack ?? (() => navigate('history'))}>
-      <ReceiptView receipt={receipt} embedded certificate={certificate} onBack={onBack} backLabel={backLabel} onNewPayment={onNewPayment}
+      <ReceiptView receipt={receipt} lookupReference={lookupReference} embedded certificate={certificate} onBack={onBack} backLabel={backLabel} onNewPayment={onNewPayment}
         giftSimulationDetails={giftSimulationDetailsProp} simulationServiceName={simulationServiceName}
         transactionActions={transactionActions} onPayAgain={onPayAgain}
         onApplyForCorrection={onApplyForCorrection} payAgainUnavailableReason={payAgainUnavailableReason}
@@ -266,6 +267,11 @@ export const ReceiptView: React.FC<ReceiptViewProps> = ({ receipt, onBack, embed
 
   return (
     <div className={`receipt-view receipt-view--embedded${compactWalkInLayout ? ' receipt-view--walkin' : ''}${accountRecordView ? ' receipt-view--account-history' : ''}${bn ? ' font-bengali' : ''}`} lang={language}>
+      {lookupReference && lookupReference === receipt.tokenNumber && (
+        <p className="break-all text-sm text-taxpay-text">
+          {bn ? 'টোকেন নম্বর' : 'Token number'} <bdi className="font-mono-plex">{lookupReference}</bdi>
+        </p>
+      )}
       {!suppressFooterActions && (canViewCertificate || transactionActions || !!onBack || !!onNewPayment || !!receivedNotificationActions || !!receivedRegisterActions) && (footerTarget ? createPortal(receiptActions, footerTarget) : receiptActions)}
 
       {showReceiptTransactionActions && onBack && !compactWalkInLayout && <button type="button"
