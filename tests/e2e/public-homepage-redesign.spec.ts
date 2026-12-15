@@ -307,7 +307,10 @@ test('Home 2 matches the new uploaded Bento palette and monoline artwork',async(
       const tile=root.getByRole('button').filter({has:page.getByRole('heading',{name:label,exact:true})});
       await expect(tile).toBeVisible();
       await expect(tile).toHaveCSS('background-color',colors[i]);
-      await expect(tile.locator('.home2-line-art svg')).toHaveCount(1);
+      // The two-column design mounts small and large artwork at complementary breakpoints.
+      const artwork=tile.locator('.home2-line-art svg:visible');
+      await expect(artwork).toHaveCount(1);
+      await expect(artwork).toBeVisible();
     }
     await expect(root.getByRole('heading',{name:lang==='en'?'New to paying online?':'অনলাইনে কর দেওয়া নতুন?',exact:true})).toBeVisible();
     await expect(root.getByTestId('home2-card-guide-action')).toBeVisible();

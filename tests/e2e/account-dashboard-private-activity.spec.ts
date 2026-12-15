@@ -288,12 +288,12 @@ test('bound SQL ledger keeps historical and new mixed-year allocations independe
   await expect(lifecycle).toHaveCount(1);
   await ledger.getByRole('button',{name:'Filter',exact:true}).click();
   const years=ledger.getByRole('combobox',{name:'Filter ledger by year'});
-  await years.selectOption('2026-27');
+  await years.selectOption('2026-2027');
   await expect(lifecycle.locator('tbody tr')).toHaveCount(1);
   await ledger.locator('tr[data-clickable-row="true"]:visible,li.taxpay-mobile-table-card[role="button"]:visible').filter({hasText:/Payment record present/i}).first().click();
   await expect(page.getByTestId('tax-event-details')).toContainText('৳ 65.50');
   await page.getByRole('dialog').getByRole('button',{name:'Close modal'}).click();
-  await years.selectOption('2025-26');
+  await years.selectOption('2025-2026');
   await expect(lifecycle.locator('tbody tr')).toHaveCount(1);
   await ledger.locator('tr[data-clickable-row="true"]:visible,li.taxpay-mobile-table-card[role="button"]:visible').filter({hasText:/Payment record present/i}).first().click();
   await expect(page.getByTestId('tax-event-details')).toContainText('৳ 34.50');

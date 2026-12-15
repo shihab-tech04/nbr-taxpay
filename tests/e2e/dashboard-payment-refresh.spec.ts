@@ -530,7 +530,7 @@ test('DASH-01: real UI payment submission reconciles Dashboard, History, Receive
   if (await langBtnDesktop.isVisible()) {
     await langBtnDesktop.click();
   } else {
-    await page.locator('[data-mobile-dock-more="true"]').click();
+    await page.locator('[data-mobile-dock-more="true"]:visible:not([inert] *)').click();
     await page.getByRole('dialog', { name: 'Services & menu' }).getByRole('button', { name: 'বাংলা', exact: true }).click();
     await page.getByRole('dialog', { name: 'সেবা ও মেনু' }).getByRole('button', { name: 'বন্ধ করুন' }).click();
   }
