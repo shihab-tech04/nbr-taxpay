@@ -9,7 +9,7 @@ export function TransactionSummaryCell({values,secondary,reference,language}:{va
   return <div className="min-w-0 space-y-0.5 break-words">
     {visible.length>0&&<p className="font-semibold text-taxpay-text" data-testid="transaction-primary">{visible[0]}</p>}
     {secondary&&secondary!==visible[0]&&<p className="text-sm text-taxpay-muted">{secondary}</p>}
-    {hiddenCount>0&&<p className="text-sm font-medium text-taxpay-primary" data-testid="transaction-more">{transactionMoreLabel(hiddenCount,language)}</p>}
+    {hiddenCount>0&&<p className="text-sm font-semibold text-taxpay-primary" data-testid="transaction-more">{transactionMoreLabel(hiddenCount,language)}</p>}
     {reference&&<p className="text-sm text-taxpay-muted truncate block max-w-full" title={reference} data-testid="transaction-reference">{reference}</p>}
   </div>;
 }
@@ -28,7 +28,7 @@ export function TransactionPartyCell({parties,language,emptyLabel}:{parties:read
     <p className="font-normal text-taxpay-text" data-testid="transaction-party-primary">{maskTransactionName(first.name)}</p>
     {identifier&&<p className="text-sm tabular-nums text-taxpay-muted">{identifier}</p>}
     {first.secondary&&first.secondary!==identifier&&<p className="text-sm text-taxpay-muted">{first.secondary}</p>}
-    {hiddenCount>0&&<p className="text-sm font-medium text-taxpay-primary" data-testid="transaction-more">{transactionMoreLabel(hiddenCount,language)}</p>}
+    {hiddenCount>0&&<p className="text-sm font-semibold text-taxpay-primary" data-testid="transaction-more">{transactionMoreLabel(hiddenCount,language)}</p>}
   </div>;
 }
 

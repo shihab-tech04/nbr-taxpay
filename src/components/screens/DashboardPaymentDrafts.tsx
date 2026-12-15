@@ -266,7 +266,7 @@ export const DashboardPaymentDrafts: React.FC<{
       downloadLabel={tr('Download saved drafts CSV', 'সংরক্ষিত খসড়া CSV ডাউনলোড')}
       downloadDisabled={loading || catalog.status !== 'ready' || filteredRows.length === 0}
       actions={!loading ? <UiButton type="button" variant="quiet" onClick={retry} disabled={Boolean(busyId)}
-        className="px-3 py-2 text-sm font-medium">
+        className="px-3 py-2 text-sm font-semibold">
         <RefreshCw size={16} aria-hidden="true" />{tr('Refresh', 'নতুন করে লোড')}
       </UiButton> : undefined}
     />
@@ -322,7 +322,7 @@ export const DashboardPaymentDrafts: React.FC<{
             date:draft=><div className="space-y-0.5"><TransactionSummaryCell language={language} values={draftSummary(draft,language).years}/><time dateTime={draft.updated_at} className="block text-sm text-taxpay-muted">{draftDate(draft.updated_at)}</time></div>,
             by:draft=><TransactionPartyCell language={language} parties={draftSummary(draft,language).payer}/>,
             for:draft=><TransactionPartyCell language={language} parties={draftSummary(draft,language).recipients}/>,
-            status:()=> <p className="font-medium text-taxpay-muted">{tr('Draft','খসড়া')}</p>,
+            status:()=> <p className="font-normal text-taxpay-muted">{tr('Draft','খসড়া')}</p>,
             amount:draft=><div><p className="font-semibold tabular-nums">{draftSummary(draft,language).amountMinor===null?'—':formatCurrency(Number(draftSummary(draft,language).amountMinor)/100,language)}</p><p className="text-sm text-taxpay-muted">{tr('Not paid','পরিশোধ নয়')}</p></div>
           }}/>
         <TaxPayTablePagination
@@ -342,7 +342,7 @@ export const DashboardPaymentDrafts: React.FC<{
           {busyId===viewed.id?tr('Opening…','খোলা হচ্ছে…'):tr('Continue','চালিয়ে যান')}
         </UiButton>
         {pendingDelete===viewed.id?<><UiButton type="button" variant="outline" disabled={Boolean(busyId)} onClick={()=>void remove(viewed)}
-          className="border-taxpay-error px-3 font-medium text-taxpay-error hover:bg-taxpay-error/10">{tr('Confirm delete','মুছে ফেলা নিশ্চিত করুন')}</UiButton>
+          className="border-taxpay-error px-3 font-semibold text-taxpay-error hover:bg-taxpay-error/10">{tr('Confirm delete','মুছে ফেলা নিশ্চিত করুন')}</UiButton>
           <UiButton type="button" variant="quiet" disabled={Boolean(busyId)} onClick={()=>setPendingDelete(null)} className="px-3 text-taxpay-text">{tr('Cancel','বাতিল')}</UiButton></>:<UiButton type="button" variant="outline" disabled={Boolean(busyId)} onClick={()=>void remove(viewed)}
           className="px-3 text-taxpay-text">{tr('Delete','মুছুন')}</UiButton>}
       </div>}>
@@ -351,7 +351,7 @@ export const DashboardPaymentDrafts: React.FC<{
         <p className="text-sm text-taxpay-muted">{tr('Last saved:','সর্বশেষ সংরক্ষণ:')} {draftDate(viewed.updated_at)}</p>
         <p className="text-sm">{tr('Payment heads','পেমেন্ট খাত')}: {draftSummary(viewed,language).heads.join(' · ')}</p>
         <p className="text-sm">{tr('Assessment year','করবর্ষ')}: {draftSummary(viewed,language).years.join(' · ')||'—'}</p>
-        <p className="text-sm font-medium">{tr('Facilitated for','যার জন্য পরিশোধ')}</p>
+        <p className="text-sm font-normal">{tr('Facilitated for','যার জন্য পরিশোধ')}</p>
         {draftSummary(viewed,language).recipients.map((party,index)=><TransactionPartyCell key={index} language={language} parties={[party]}/>)}
         <p className="text-sm text-taxpay-muted">{tr('Saved draft only — no payment or settlement has been confirmed.','শুধু সংরক্ষিত খসড়া — পরিশোধ বা নিষ্পত্তি নিশ্চিত হয়নি।')}</p>
         {error&&<p role="alert" className="text-sm text-taxpay-error">{error}</p>}

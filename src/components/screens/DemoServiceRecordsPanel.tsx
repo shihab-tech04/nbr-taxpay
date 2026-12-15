@@ -172,7 +172,7 @@ export const DemoServiceRecordsPanel: React.FC<DemoServiceRecordsPanelProps> = (
             </>
           )}
         </div>
-        <span className="rounded-full border border-taxpay-border bg-taxpay-light px-3 py-1 text-sm font-medium text-taxpay-primary">
+        <span className="rounded-full border border-taxpay-border bg-taxpay-light px-3 py-1 text-sm font-semibold text-taxpay-primary">
           {userId}
         </span>
       </header>
@@ -198,7 +198,7 @@ export const DemoServiceRecordsPanel: React.FC<DemoServiceRecordsPanelProps> = (
           <div className="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4" aria-label={tr('Service activity summary', 'সেবা কার্যক্রমের সারসংক্ষেপ')}>
             {summaryCards.map(card => (
               <article className="min-w-0 rounded-xl border border-taxpay-border bg-taxpay-surface-subtle p-3 sm:p-4" key={card.key}>
-                <h3 className="text-sm font-medium text-taxpay-muted">{card.title}</h3>
+                <h3 className="text-sm font-semibold text-taxpay-muted">{card.title}</h3>
                 <p className="mt-2 break-words text-lg font-semibold tabular-nums text-taxpay-text sm:text-xl">{card.value}</p>
                 <p className="mt-1 text-sm leading-5 text-taxpay-muted">{card.detail}</p>
               </article>
@@ -236,7 +236,7 @@ export const DemoServiceRecordsPanel: React.FC<DemoServiceRecordsPanelProps> = (
                   </h3>
                   <p className="mt-1 break-all text-sm text-taxpay-muted">{selectedRecord.recordId}</p>
                 </div>
-                <UiButton type="button" variant="outline" className="px-3 text-sm font-medium"
+                <UiButton type="button" variant="outline" className="px-3 text-sm font-semibold"
                   onClick={() => setSelectedRecordId(null)}>{tr('Close details', 'বিস্তারিত বন্ধ করুন')}</UiButton>
               </div>
               <div className="mt-3 flex flex-wrap items-center gap-2">
@@ -247,11 +247,11 @@ export const DemoServiceRecordsPanel: React.FC<DemoServiceRecordsPanelProps> = (
                 <div><dt className="text-taxpay-muted">{tr('Recorded amount', 'নথিভুক্ত পরিমাণ')}</dt>
                   <dd className="font-semibold tabular-nums text-taxpay-text">{amount(selectedRecord.amountMinor, locale)}</dd></div>
                 <div><dt className="text-taxpay-muted">{tr('Assessment year', 'করবর্ষ')}</dt>
-                  <dd className="font-medium text-taxpay-text">{selectedRecord.assessmentYear ?? tr('Not applicable', 'প্রযোজ্য নয়')}</dd></div>
+                  <dd className="font-normal text-taxpay-text">{selectedRecord.assessmentYear ?? tr('Not applicable', 'প্রযোজ্য নয়')}</dd></div>
                 <div><dt className="text-taxpay-muted">{tr('Recorded date', 'রেকর্ডের তারিখ')}</dt>
-                  <dd className="font-medium text-taxpay-text"><time dateTime={selectedRecord.recordedAt}>{renderDate(selectedRecord.recordedAt)}</time></dd></div>
+                  <dd className="font-normal text-taxpay-text"><time dateTime={selectedRecord.recordedAt}>{renderDate(selectedRecord.recordedAt)}</time></dd></div>
                 <div><dt className="text-taxpay-muted">{tr('Participation', 'অংশগ্রহণ')}</dt>
-                  <dd className="font-medium text-taxpay-text">{participant(selectedRecord)}</dd></div>
+                  <dd className="font-normal text-taxpay-text">{participant(selectedRecord)}</dd></div>
               </dl>
               <p className="mt-4 rounded-lg bg-taxpay-light p-3 text-sm text-taxpay-muted">
                 {tr('The stored record is shown here. Treasury settlement, assessed balance and tax credit are not verified.',

@@ -961,13 +961,13 @@ export const CorrectionRequests: React.FC<{
                       )}
                       {viewed.requestedOutcome && (
                         <p className="text-[#334155] break-words">
-                          <span className="font-medium text-[#64748b]">{tr('Requested outcome', 'প্রত্যাশিত ফলাফল')}: </span>
+                          <span className="font-normal text-[#64748b]">{tr('Requested outcome', 'প্রত্যাশিত ফলাফল')}: </span>
                           {viewed.requestedOutcome}
                         </p>
                       )}
                       {viewed.evidenceNote && (
                         <p className="text-[#334155] break-words">
-                          <span className="font-medium text-[#64748b]">{tr('Evidence note', 'প্রমাণের বিবরণ')}: </span>
+                          <span className="font-normal text-[#64748b]">{tr('Evidence note', 'প্রমাণের বিবরণ')}: </span>
                           {viewed.evidenceNote}
                         </p>
                       )}

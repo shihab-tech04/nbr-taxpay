@@ -486,7 +486,7 @@ export const TaxJourney:React.FC<{activityTabs?:boolean}>=({activityTabs=false})
                   ?tr('Review request submitted','পর্যালোচনা অনুরোধ জমা দেওয়া হয়েছে')
                   :tr('Review status event','পর্যালোচনা অবস্থার ঘটনা')}</h3>
               </div>
-              <span className="rounded-lg border border-taxpay-border bg-white px-2 py-1 text-sm font-medium text-taxpay-primary">{status(item.status)}</span>
+              <span className="rounded-lg border border-taxpay-border bg-white px-2 py-1 text-sm font-semibold text-taxpay-primary">{status(item.status)}</span>
             </div>
             <p className="mt-2 break-all text-sm text-taxpay-muted">{tr('Request reference','অনুরোধের রেফারেন্স')}: {item.reference}</p>
             <p className="mt-2 text-sm font-semibold tabular-nums text-taxpay-text">

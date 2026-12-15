@@ -245,7 +245,7 @@ export function SavedBeneficiaryPicker({language,allowMultiple,selectedTins,onCh
     {!loading&&!checkingIdentity&&!error&&selectedFallback&&<TaxpayerIdentityCard
         testId="one-time-tin-selection"
         className="rounded-lg border border-taxpay-border bg-white p-3"
-        nameClassName="mt-1 block text-sm font-medium text-taxpay-text"
+        nameClassName="mt-1 block text-sm font-semibold text-taxpay-text"
         identifierClassName="block text-sm text-taxpay-muted"
         name={<>
           <span className="block font-semibold text-taxpay-text">{tr('One-time taxpayer','একবারের জন্য নির্বাচিত করদাতা')}</span>

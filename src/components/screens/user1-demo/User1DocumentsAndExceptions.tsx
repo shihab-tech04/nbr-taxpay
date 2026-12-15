@@ -285,7 +285,7 @@ export const User1ExceptionsSection: React.FC<User1ExceptionsSectionProps> = ({
 
   const metricCard = (title: string, titleBn: string, value: string, subtitle: string, subtitleBn: string) => (
     <article className={STORY_PANEL_CLASS}>
-      <p className="text-sm font-medium text-taxpay-muted">{tr(title, titleBn)}</p>
+      <p className="text-sm font-normal text-taxpay-muted">{tr(title, titleBn)}</p>
       <p className="mt-2 text-xl font-semibold tabular-nums text-taxpay-text">{value}</p>
       <p className="mt-1 text-sm leading-6 text-taxpay-muted">{tr(subtitle, subtitleBn)}</p>
     </article>

@@ -39,7 +39,7 @@ export function LegacyPaymentRecovery({language}:{language:Language}) {
           'Earlier saved payments in this browser can be added to your current profile. Existing records will be preserved.'}
       </p>
       <UiButton type="button" variant="outline" disabled={busy}
-        className="text-sm font-medium"
+        className="text-sm font-semibold"
         onClick={()=>{setBusy(true);setError('');
           void recoverLegacyStoryPayments().then(n=>{setRestored(n);window.dispatchEvent(new Event('taxpay:story-payments-recovered'));})
             .catch(e=>setError(e instanceof Error?e.message:'Recovery was not confirmed.'))

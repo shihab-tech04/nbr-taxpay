@@ -23,7 +23,7 @@
   margin: 0 0 .65rem;
   color: var(--citizen-muted);
   font-size:14px;
-  font-weight: 650;
+  font-weight: 600;
   line-height: 1.5;
 }
 .tax-service-choice__progress {
@@ -45,7 +45,7 @@
   padding: .25rem .15rem;
   color: var(--citizen-muted);
   font-size:14px;
-  font-weight: 650;
+  font-weight: 600;
   text-align: center;
   line-height: 1.35;
 }
@@ -74,7 +74,7 @@
   background: white;
   color: var(--citizen-muted);
   font-size:14px;
-  font-weight: 750;
+  font-weight: 700;
 }
 .tax-service-choice__progress li.tax-service-choice__stage--current {
   color: var(--citizen-primary-dark);
@@ -109,7 +109,7 @@
   background: var(--choice-bg, var(--citizen-primary-light));
   color: var(--choice-text, var(--citizen-primary-dark));
   padding: .25rem .7rem;
-  font-weight: 750;
+  font-weight: 700;
 }
 .tax-service-choice__account-access {
   display: flex;
@@ -711,7 +711,7 @@
 .taxpay-citizen-shell .taxpay-modal .taxpay-modal__header .taxpay-modal__title {
   grid-column: 2;
   text-align: center;
-  font-weight: 650;
+  font-weight: 600;
 }
 /* Keep the Pay Tax entry title beside the header Back arrow when present.
    Only the no-Back entry screen may span the empty first grid column. */
@@ -934,7 +934,7 @@
 .tax-service-choice__progress li {
   padding: .2rem .3rem;
   gap: .45rem;
-  font-weight: 650;
+  font-weight: 600;
   justify-content: flex-start;
 }
 .tax-service-choice__progress li:not(:last-child)::after {
@@ -955,7 +955,7 @@
   font-size: 14px;
 }
 .tax-service-choice__progress li.tax-service-choice__stage--current .tax-service-choice__stage-label {
-  font-weight: 800;
+  font-weight: 700;
 }
 .tax-service-choice__progress li.tax-service-choice__stage--upcoming .tax-service-choice__stage-number {
   color: var(--citizen-muted);
@@ -1434,7 +1434,7 @@
   margin-bottom: 6px;
   color: var(--citizen-text);
   font-size: 14px;
-  font-weight: 650;
+  font-weight: 600;
 }
 .other-tax-head-tools__row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: stretch; gap: 8px; min-width: 0; }
 .other-tax-head-tools__search {
@@ -1466,7 +1466,7 @@
   list-style: none;
   cursor: pointer;
   font-size: 14px;
-  font-weight: 650;
+  font-weight: 600;
   white-space: nowrap;
 }
 .other-tax-selection-menu > summary::-webkit-details-marker { display: none; }
@@ -1551,7 +1551,7 @@
   color: var(--citizen-primary-dark);
   font: inherit;
   font-size: 14px;
-  font-weight: 650;
+  font-weight: 600;
   text-align: start;
   cursor: pointer;
 }
@@ -1780,7 +1780,7 @@
   text-align: center;
   font: inherit;
   font-size: 14px;
-  font-weight: 650;
+  font-weight: 600;
   line-height: 1.3;
   cursor: pointer;
   scroll-snap-align: start;
@@ -1802,7 +1802,7 @@
   background: var(--citizen-border);
   color: var(--citizen-primary-dark);
   font-size: 14px;
-  font-weight: 750;
+  font-weight: 700;
 }
 .other-tax-taxpayer-chip[aria-pressed="true"] .other-tax-taxpayer-chip__count {
   background: #fff;
@@ -1817,7 +1817,7 @@
   color: #fff;
   background: #a3283c;
   font-size: 14px;
-  font-weight: 800;
+  font-weight: 700;
 }
 .other-tax-taxpayer-chip[data-invalid="true"]:not([aria-pressed="true"]) { border-color: #a3283c; }
 .other-tax-taxpayer-nav__arrow {
@@ -1847,7 +1847,7 @@
   margin: 0;
   color: var(--citizen-text);
   font-size: 15px;
-  font-weight: 750;
+  font-weight: 700;
   line-height: 1.45;
 }
 .other-tax-guidance {
@@ -2196,7 +2196,7 @@
     list-style: none;
     cursor: pointer;
     font-size: 14px;
-    font-weight: 650;
+    font-weight: 600;
   }
   .taxpay-citizen-shell .taxpay-modal[data-payment-stage="true"][data-public-service="travel"] .travel-flow__mobile-summary > summary::-webkit-details-marker {
     display: none;
@@ -2649,7 +2649,7 @@
 .taxpay-citizen-shell .taxpay-modal[data-payment-stage="true"]:has(.payment-flow-embedded:not(.payment-flow-embedded--unified) .other-tax-batch-panel[data-original-facilitation="true"]) .other-tax-batch-panel > .payment-form-layout__sections{padding:20px 24px 28px;min-width:0;align-content:start;background:var(--other-tax-lock-white);}
 .taxpay-citizen-shell .taxpay-modal[data-payment-stage="true"]:has(.payment-flow-embedded:not(.payment-flow-embedded--unified) .other-tax-batch-panel[data-original-facilitation="true"]) .other-tax-batch-panel .payment-form-section{border:0;box-shadow:none;border-radius:0;background:transparent;overflow:visible;}
 .taxpay-citizen-shell .taxpay-modal[data-payment-stage="true"]:has(.payment-flow-embedded:not(.payment-flow-embedded--unified) .other-tax-batch-panel[data-original-facilitation="true"]) .other-tax-batch-panel .payment-form-section__heading{padding:0 0 10px;min-height:0;margin:0;border:0;}
-.taxpay-citizen-shell .taxpay-modal[data-payment-stage="true"]:has(.payment-flow-embedded:not(.payment-flow-embedded--unified) .other-tax-batch-panel[data-original-facilitation="true"]) .other-tax-batch-panel .payment-form-section__heading h2{font-size:16px;color:var(--other-tax-lock-ink);font-weight:750;}
+.taxpay-citizen-shell .taxpay-modal[data-payment-stage="true"]:has(.payment-flow-embedded:not(.payment-flow-embedded--unified) .other-tax-batch-panel[data-original-facilitation="true"]) .other-tax-batch-panel .payment-form-section__heading h2{font-size:16px;color:var(--other-tax-lock-ink);font-weight: 700;}
 .taxpay-citizen-shell .taxpay-modal[data-payment-stage="true"]:has(.payment-flow-embedded:not(.payment-flow-embedded--unified) .other-tax-batch-panel[data-original-facilitation="true"]) .other-tax-batch-panel .payment-form-section__body{padding:0;}
 .taxpay-citizen-shell .taxpay-modal[data-payment-stage="true"]:has(.payment-flow-embedded:not(.payment-flow-embedded--unified) .other-tax-batch-panel[data-original-facilitation="true"]) .other-tax-batch-panel .other-tax-taxpayer-section{padding:0 0 15px;margin:0 0 16px;border-bottom:1px solid var(--other-tax-lock-line);}
 .taxpay-citizen-shell .taxpay-modal[data-payment-stage="true"]:has(.payment-flow-embedded:not(.payment-flow-embedded--unified) .other-tax-batch-panel[data-original-facilitation="true"]) .other-tax-batch-panel .other-tax-taxpayer-tabs{padding:1px 0 3px;gap:9px;}
@@ -2678,19 +2678,19 @@
 .taxpay-citizen-shell .taxpay-modal[data-payment-stage="true"]:has(.payment-flow-embedded:not(.payment-flow-embedded--unified) .other-tax-batch-panel[data-original-facilitation="true"]) .other-tax-batch-panel .other-tax-year-allocation__fields input, .taxpay-citizen-shell .taxpay-modal[data-payment-stage="true"]:has(.payment-flow-embedded:not(.payment-flow-embedded--unified) .other-tax-batch-panel[data-original-facilitation="true"]) .other-tax-batch-panel .other-tax-year-allocation__fields select{border-color:var(--other-tax-lock-input-border);background:var(--other-tax-lock-white);font-size:14px;min-width:0;}
 .taxpay-citizen-shell .taxpay-modal[data-payment-stage="true"]:has(.payment-flow-embedded:not(.payment-flow-embedded--unified) .other-tax-batch-panel[data-original-facilitation="true"]) .other-tax-batch-panel > .payment-form-summary{min-width:0;border:0;border-left:1px solid var(--other-tax-lock-rail-border);border-radius:0;background:var(--other-tax-lock-surface);color:var(--other-tax-lock-ink);box-shadow:none;}
 .taxpay-citizen-shell .taxpay-modal[data-payment-stage="true"]:has(.payment-flow-embedded:not(.payment-flow-embedded--unified) .other-tax-batch-panel[data-original-facilitation="true"]) .other-tax-batch-panel > .payment-form-summary .payment-form-summary__heading{padding:17px 19px;border-bottom:1px solid var(--other-tax-lock-line);color:var(--other-tax-lock-rail-title);}
-.taxpay-citizen-shell .taxpay-modal[data-payment-stage="true"]:has(.payment-flow-embedded:not(.payment-flow-embedded--unified) .other-tax-batch-panel[data-original-facilitation="true"]) .other-tax-batch-panel > .payment-form-summary .payment-form-summary__heading h2{font-size:16px;font-weight:750;color:var(--other-tax-lock-rail-title);}
+.taxpay-citizen-shell .taxpay-modal[data-payment-stage="true"]:has(.payment-flow-embedded:not(.payment-flow-embedded--unified) .other-tax-batch-panel[data-original-facilitation="true"]) .other-tax-batch-panel > .payment-form-summary .payment-form-summary__heading h2{font-size:16px;font-weight: 700;color:var(--other-tax-lock-rail-title);}
 .taxpay-citizen-shell .taxpay-modal[data-payment-stage="true"]:has(.payment-flow-embedded:not(.payment-flow-embedded--unified) .other-tax-batch-panel[data-original-facilitation="true"]) .other-tax-batch-panel > .payment-form-summary .payment-form-summary__eyebrow{padding:15px 19px 1px;color:var(--other-tax-lock-rail-caption);font-size:14px;}
 .taxpay-citizen-shell .taxpay-modal[data-payment-stage="true"]:has(.payment-flow-embedded:not(.payment-flow-embedded--unified) .other-tax-batch-panel[data-original-facilitation="true"]) .other-tax-batch-panel > .payment-form-summary .payment-form-summary__total{padding:0 19px 2px;color:var(--other-tax-lock-rail-total);font-size:clamp(24px,2.6vw,30px);line-height:1.3;}
 .taxpay-citizen-shell .taxpay-modal[data-payment-stage="true"]:has(.payment-flow-embedded:not(.payment-flow-embedded--unified) .other-tax-batch-panel[data-original-facilitation="true"]) .other-tax-batch-panel > .payment-form-summary .payment-form-summary__amount-words{padding:0 19px 17px;color:var(--other-tax-lock-rail-words);font-size:14px;line-height:1.45;}
 .taxpay-citizen-shell .taxpay-modal[data-payment-stage="true"]:has(.payment-flow-embedded:not(.payment-flow-embedded--unified) .other-tax-batch-panel[data-original-facilitation="true"]) .other-tax-batch-panel > .payment-form-summary .payment-form-summary__taxpayers{padding:14px 16px 18px;gap:9px;border-top:1px solid var(--other-tax-lock-line);}
-.taxpay-citizen-shell .taxpay-modal[data-payment-stage="true"]:has(.payment-flow-embedded:not(.payment-flow-embedded--unified) .other-tax-batch-panel[data-original-facilitation="true"]) .other-tax-batch-panel > .payment-form-summary .payment-form-summary__taxpayers > h3{font-size:16px;font-weight:750;color:var(--other-tax-lock-ink);}
+.taxpay-citizen-shell .taxpay-modal[data-payment-stage="true"]:has(.payment-flow-embedded:not(.payment-flow-embedded--unified) .other-tax-batch-panel[data-original-facilitation="true"]) .other-tax-batch-panel > .payment-form-summary .payment-form-summary__taxpayers > h3{font-size:16px;font-weight: 700;color:var(--other-tax-lock-ink);}
 .taxpay-citizen-shell .taxpay-modal[data-payment-stage="true"]:has(.payment-flow-embedded:not(.payment-flow-embedded--unified) .other-tax-batch-panel[data-original-facilitation="true"]) .other-tax-batch-panel > .payment-form-summary .payment-form-summary__taxpayer{border:1px solid var(--other-tax-lock-line);border-radius:10px;box-shadow:none;background:var(--other-tax-lock-white);transition:border-color .15s ease,box-shadow .15s ease;}
 .taxpay-citizen-shell .taxpay-modal[data-payment-stage="true"]:has(.payment-flow-embedded:not(.payment-flow-embedded--unified) .other-tax-batch-panel[data-original-facilitation="true"]) .other-tax-batch-panel > .payment-form-summary .payment-form-summary__taxpayer[open]{border-color:var(--other-tax-lock-open-border);box-shadow:0 3px 12px rgba(22,50,74,.08);}
 .taxpay-citizen-shell .taxpay-modal[data-payment-stage="true"]:has(.payment-flow-embedded:not(.payment-flow-embedded--unified) .other-tax-batch-panel[data-original-facilitation="true"]) .other-tax-batch-panel > .payment-form-summary .payment-form-summary__taxpayer[open] > summary{background:var(--other-tax-lock-card-expanded);}
 .taxpay-citizen-shell .taxpay-modal[data-payment-stage="true"]:has(.payment-flow-embedded:not(.payment-flow-embedded--unified) .other-tax-batch-panel[data-original-facilitation="true"]) .other-tax-batch-panel > .payment-form-summary .payment-form-summary__taxpayer > summary{min-height:66px;padding:12px;}
 .taxpay-citizen-shell .taxpay-modal[data-payment-stage="true"]:has(.payment-flow-embedded:not(.payment-flow-embedded--unified) .other-tax-batch-panel[data-original-facilitation="true"]) .other-tax-batch-panel > .payment-form-summary .payment-form-summary__taxpayer-name strong{font-size:14px;}
 .taxpay-citizen-shell .taxpay-modal[data-payment-stage="true"]:has(.payment-flow-embedded:not(.payment-flow-embedded--unified) .other-tax-batch-panel[data-original-facilitation="true"]) .other-tax-batch-panel > .payment-form-summary .payment-form-summary__taxpayer-name small{color:var(--other-tax-lock-secondary-text);font-size:14px;}
-.taxpay-citizen-shell .taxpay-modal[data-payment-stage="true"]:has(.payment-flow-embedded:not(.payment-flow-embedded--unified) .other-tax-batch-panel[data-original-facilitation="true"]) .other-tax-batch-panel > .payment-form-summary .payment-form-summary__taxpayer-total{color:var(--other-tax-lock-taxpayer-total);font-weight:750;font-size:14px;}
+.taxpay-citizen-shell .taxpay-modal[data-payment-stage="true"]:has(.payment-flow-embedded:not(.payment-flow-embedded--unified) .other-tax-batch-panel[data-original-facilitation="true"]) .other-tax-batch-panel > .payment-form-summary .payment-form-summary__taxpayer-total{color:var(--other-tax-lock-taxpayer-total);font-weight: 700;font-size:14px;}
 .taxpay-citizen-shell .taxpay-modal[data-payment-stage="true"]:has(.payment-flow-embedded:not(.payment-flow-embedded--unified) .other-tax-batch-panel[data-original-facilitation="true"]) .other-tax-batch-panel > .payment-form-summary .payment-form-summary__taxpayer-items{border-top:1px solid var(--other-tax-lock-card-separator);padding:8px 9px 11px;gap:6px;}
 .taxpay-citizen-shell .taxpay-modal[data-payment-stage="true"]:has(.payment-flow-embedded:not(.payment-flow-embedded--unified) .other-tax-batch-panel[data-original-facilitation="true"]) .other-tax-batch-panel > .payment-form-summary .payment-form-summary__taxpayer-item{padding:10px 8px;border-radius:7px;min-height:45px;align-items:start;}
 .taxpay-citizen-shell .taxpay-modal[data-payment-stage="true"]:has(.payment-flow-embedded:not(.payment-flow-embedded--unified) .other-tax-batch-panel[data-original-facilitation="true"]) .other-tax-batch-panel > .payment-form-summary .payment-form-summary__taxpayer-item.payment-form-summary__entry--link:hover{background:var(--other-tax-lock-entry-hover);}
@@ -2717,7 +2717,7 @@
 
 /* Only the original Other Tax step exposes a separate Clear selected action. */
 .taxpay-citizen-shell .taxpay-modal[data-payment-stage="true"]:has(.payment-flow-embedded:not(.payment-flow-embedded--unified) .other-tax-batch-panel[data-original-facilitation="true"]) .other-tax-head-tools__row:has(> .other-tax-clear-selection){grid-template-columns:minmax(0,1fr) auto auto;}
-.taxpay-citizen-shell .taxpay-modal[data-payment-stage="true"]:has(.payment-flow-embedded:not(.payment-flow-embedded--unified) .other-tax-batch-panel[data-original-facilitation="true"]) .other-tax-clear-selection{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:9px 12px;border:1px solid var(--other-tax-lock-control-border);border-radius:9px;background:var(--other-tax-lock-white);color:var(--citizen-primary-dark);font:inherit;font-size:14px;font-weight:650;cursor:pointer;white-space:nowrap;}
+.taxpay-citizen-shell .taxpay-modal[data-payment-stage="true"]:has(.payment-flow-embedded:not(.payment-flow-embedded--unified) .other-tax-batch-panel[data-original-facilitation="true"]) .other-tax-clear-selection{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:9px 12px;border:1px solid var(--other-tax-lock-control-border);border-radius:9px;background:var(--other-tax-lock-white);color:var(--citizen-primary-dark);font:inherit;font-size:14px;font-weight: 600;cursor:pointer;white-space:nowrap;}
 .taxpay-citizen-shell .taxpay-modal[data-payment-stage="true"]:has(.payment-flow-embedded:not(.payment-flow-embedded--unified) .other-tax-batch-panel[data-original-facilitation="true"]) .other-tax-clear-selection:hover:not(:disabled){background:var(--other-tax-lock-chip-hover);border-color:var(--citizen-primary);}
 .taxpay-citizen-shell .taxpay-modal[data-payment-stage="true"]:has(.payment-flow-embedded:not(.payment-flow-embedded--unified) .other-tax-batch-panel[data-original-facilitation="true"]) .other-tax-clear-selection:disabled{opacity:.45;cursor:not-allowed;}
 .taxpay-citizen-shell .taxpay-modal[data-payment-stage="true"]:has(.payment-flow-embedded:not(.payment-flow-embedded--unified) .other-tax-batch-panel[data-original-facilitation="true"]) .other-tax-clear-selection:focus-visible{outline:3px solid var(--citizen-primary);outline-offset:2px;}
@@ -2890,7 +2890,7 @@
 .taxpay-citizen-shell .taxpay-modal[data-public-service="travel"] .travel-flow__rate-caption {
   margin: 0 0 8px;
   font-size: 14px;
-  font-weight: 500;
+  font-weight: 400;
   color: var(--citizen-muted);
 }
 .taxpay-citizen-shell .taxpay-modal[data-public-service="travel"] .payment-form-draft-controls__save {

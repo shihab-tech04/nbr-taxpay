@@ -194,7 +194,7 @@ export const BentoPaymentAnalytics:React.FC<{
         <h2 id="dashboard-payment-analytics-title">{tr('Payment recipients','পেমেন্টের প্রাপক')}</h2>
       </div>
       <div className="flex flex-wrap items-center gap-2">
-        {isRefreshing&&viewState!=='loading'&&<span role="status" className="text-sm font-medium text-taxpay-muted">
+        {isRefreshing&&viewState!=='loading'&&<span role="status" className="text-sm font-normal text-taxpay-muted">
           {tr('Refreshing payment records…','পেমেন্ট রেকর্ড হালনাগাদ হচ্ছে…')}
         </span>}
         {allowExamples&&!previewOnlyExamples&&<div className="taxpay-bento-analytics__sources" role="group"

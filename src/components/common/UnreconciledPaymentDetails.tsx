@@ -103,7 +103,7 @@ export function UnreconciledPaymentDetails({receipt,language,giftSimulationDetai
               {taxpayerGroups.flatMap(group => group.items.map((item, index) => (
                 <tr key={`${group.key}:${index}`} data-testid="receipt-taxpayer-head-row" className="hover:bg-slate-50/50">
                   {index === 0 && <td rowSpan={group.items.length} className="align-top" data-testid="receipt-taxpayer-cell">
-                    <div className="font-medium text-slate-900">{group.taxpayerName}</div>
+                    <div className="font-semibold text-slate-900">{group.taxpayerName}</div>
                     {group.taxpayerTin && <div className="mt-1 break-all font-mono-plex text-sm text-slate-700">{group.taxpayerTin}</div>}
                     {group.items.length > 1 && <div className="mt-2 text-sm font-semibold text-taxpay-dark">{labels.taxpayerSubtotal}: {formatCurrency(group.totalMinor / 100, language)}</div>}
                   </td>}
@@ -118,7 +118,7 @@ export function UnreconciledPaymentDetails({receipt,language,giftSimulationDetai
             </tbody>
             <tfoot>
               <tr>
-                <td colSpan={3} className="text-right uppercase">{labels.grandTotal}</td>
+                <td colSpan={3} className="text-right">{labels.grandTotal}</td>
                 <td className="font-mono-plex text-right">{formatCurrency(receipt.totalAmount, language)}</td>
               </tr>
             </tfoot>
@@ -163,7 +163,7 @@ export function UnreconciledPaymentDetails({receipt,language,giftSimulationDetai
 
           <div>
             <span className="text-slate-700 block">{embedded ? (bn ? 'তারিখ ও সময়' : 'Date & time') : labels.timestamp}:</span>
-            <span className="font-mono-plex font-medium text-slate-800 mt-0.5 block">
+            <span className="font-mono-plex font-normal text-slate-800 mt-0.5 block">
               {readableDate}
             </span>
           </div>
@@ -225,7 +225,7 @@ export function UnreconciledPaymentDetails({receipt,language,giftSimulationDetai
             </h3>
             <div className="receipt-view__detail">
               <span className="text-slate-700">{labels.paymentMethod}:</span>
-              <strong className="col-span-2 font-medium text-slate-900">{paymentMethodLabels}</strong>
+              <strong className="col-span-2 font-semibold text-slate-900">{paymentMethodLabels}</strong>
             </div>
             {!travelPreview && <div className="receipt-view__detail">
               <span className="text-slate-700">{labels.transaction}:</span>
@@ -303,7 +303,7 @@ export function UnreconciledPaymentDetails({receipt,language,giftSimulationDetai
               {receipt.items.map((item, idx) => (
                 <article key={idx} className="p-3 space-y-3">
                   <div>
-                    <p className="text-sm font-semibold uppercase tracking-wide text-slate-700">{labels.headCode}</p>
+                    <p className="text-sm font-semibold text-slate-700">{labels.headCode}</p>
                     <p className="break-all font-mono-plex text-sm font-semibold text-emerald-900">{formatSourceHeadSection(item.economicCode, 'economic-code')}</p>
                   </div>
                   <div>
@@ -311,10 +311,10 @@ export function UnreconciledPaymentDetails({receipt,language,giftSimulationDetai
                     {item.note && <p className="mt-1 break-words text-sm leading-snug text-slate-600">{item.note}</p>}
                   </div>
                   <dl className="grid grid-cols-2 gap-x-3 gap-y-2 border-t border-slate-200 pt-3 text-sm">
-                    <div><dt className="text-slate-700">{labels.tax}</dt><dd className="font-mono-plex font-medium text-slate-900">{formatCurrency(item.taxAmount, language)}</dd></div>
-                    <div><dt className="text-slate-700">{labels.penalty}</dt><dd className="font-mono-plex font-medium text-slate-900">{formatCurrency(item.penaltyAmount, language)}</dd></div>
-                    <div><dt className="text-slate-700">{labels.surcharge}</dt><dd className="font-mono-plex font-medium text-slate-900">{formatCurrency(item.surchargeAmount, language)}</dd></div>
-                    <div><dt className="text-slate-700">{labels.interest}</dt><dd className="font-mono-plex font-medium text-slate-900">{formatCurrency(item.interestAmount, language)}</dd></div>
+                    <div><dt className="text-slate-700">{labels.tax}</dt><dd className="font-mono-plex font-normal text-slate-900">{formatCurrency(item.taxAmount, language)}</dd></div>
+                    <div><dt className="text-slate-700">{labels.penalty}</dt><dd className="font-mono-plex font-normal text-slate-900">{formatCurrency(item.penaltyAmount, language)}</dd></div>
+                    <div><dt className="text-slate-700">{labels.surcharge}</dt><dd className="font-mono-plex font-normal text-slate-900">{formatCurrency(item.surchargeAmount, language)}</dd></div>
+                    <div><dt className="text-slate-700">{labels.interest}</dt><dd className="font-mono-plex font-normal text-slate-900">{formatCurrency(item.interestAmount, language)}</dd></div>
                   </dl>
                   <div className="flex items-center justify-between gap-3 border-t border-emerald-200 pt-2 font-semibold text-emerald-950">
                     <span>{labels.total}</span><span className="shrink-0 font-mono-plex">{formatCurrency(item.totalAmount, language)}</span>
@@ -341,11 +341,11 @@ export function UnreconciledPaymentDetails({receipt,language,giftSimulationDetai
               <tbody className="divide-y divide-slate-200 bg-white">
                 {receipt.items.map((item, idx) => (
                   <tr key={idx} className="hover:bg-slate-50/50">
-                    <td className="px-3 py-2 font-mono-plex text-emerald-900 font-medium whitespace-nowrap">
+                    <td className="px-3 py-2 font-mono-plex text-emerald-900 font-normal whitespace-nowrap">
                       {formatSourceHeadSection(item.economicCode, 'economic-code')}
                     </td>
                     <td className="px-3 py-2 text-slate-800">
-                      <div className="font-medium">
+                      <div className="font-normal">
                         {itemName(item)}
                       </div>
                       {item.note && <div className="text-sm text-slate-700 italic">{item.note}</div>}
@@ -362,7 +362,7 @@ export function UnreconciledPaymentDetails({receipt,language,giftSimulationDetai
               </tbody>
               <tfoot className="bg-emerald-50/60 font-bold border-t-2 border-slate-300">
                 <tr>
-                  <td colSpan={6} className="px-3 py-2.5 text-right text-emerald-950 uppercase">
+                  <td colSpan={6} className="px-3 py-2.5 text-right text-emerald-950">
                     {labels.grandTotal}
                   </td>
                   <td className="px-3 py-2.5 text-right font-mono-plex text-sm text-emerald-950">

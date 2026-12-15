@@ -259,7 +259,7 @@ export const BeneficiaryProfile: React.FC<Props> = ({
 
         <div className="flex flex-wrap items-center gap-2.5 text-[14px] text-[#526071]">
           {tag && (
-            <span className="inline-flex items-center rounded-lg border border-[#dce4ef] bg-white px-2.5 py-1 font-medium text-[#1e293b]">
+            <span className="inline-flex items-center rounded-lg border border-[#dce4ef] bg-white px-2.5 py-1 font-semibold text-[#1e293b]">
               {tag}
             </span>
           )}
@@ -302,7 +302,7 @@ export const BeneficiaryProfile: React.FC<Props> = ({
                   key={item.label}
                   className="rounded-2xl border border-[#e5eaf0] bg-white px-5 py-4 transition-shadow duration-200 ease-in-out hover:shadow-[0_2px_8px_rgba(15,23,42,0.05)]"
                 >
-                  <p className="text-[14px] font-medium text-[#5f6b7a]">{item.label}</p>
+                  <p className="text-[14px] font-normal text-[#5f6b7a]">{item.label}</p>
                   <p className="mt-2 break-words text-[22px] font-bold leading-tight tabular-nums text-[#0f172a]">
                     {item.value}
                   </p>

@@ -46,7 +46,7 @@ export const User1TransactionBeneficiaryCell: React.FC<{
           {person.name}
         </button>
       ) : (
-        <span className="font-medium text-taxpay-text">{person.name}</span>
+        <span className="font-semibold text-taxpay-text">{person.name}</span>
       )}
       {!compact && <span className="ml-2 text-sm text-taxpay-muted">· {person.tag ?? tr('Tag not saved', 'ট্যাগ সংরক্ষিত নেই')}</span>}
       {!compact && (
@@ -232,7 +232,7 @@ export const User1YearSelect: React.FC<{
   const selectControl = (
     <UiSelect
       aria-label={tr('Assessment year', 'করবর্ষ')}
-      className={compact ? 'taxpay-toolbar-year-select !w-auto min-h-11 rounded-[10px] border-taxpay-border bg-white px-3 text-sm font-medium text-taxpay-text' : '!w-auto text-sm text-taxpay-text'}
+      className={compact ? 'taxpay-toolbar-year-select !w-auto min-h-11 rounded-[10px] border-taxpay-border bg-white px-3 text-sm font-semibold text-taxpay-text' : '!w-auto text-sm text-taxpay-text'}
       value={route === 'history' ? historyYear : route === 'corrections' ? correctionYear : year}
       onChange={(e) => onChangeYear(e.target.value)}
     >
@@ -245,7 +245,7 @@ export const User1YearSelect: React.FC<{
   );
   if (compact) return selectControl;
   return (
-    <label className="flex flex-col gap-1 text-sm font-medium text-taxpay-muted">
+    <label className="flex flex-col gap-1 text-sm font-semibold text-taxpay-muted">
       {tr('Assessment year', 'করবর্ষ')}
       {selectControl}
     </label>

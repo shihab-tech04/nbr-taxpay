@@ -170,7 +170,7 @@ export function PaymentActivityWizard({
               {txt('Copied from', 'কপি করা হয়েছে')} <strong className="break-all">{payAgainSource}</strong>.{' '}
               {txt('Original payment unchanged. Review each amount and assessment year.', 'আগের পেমেন্ট অপরিবর্তিত। প্রতিটি পরিমাণ ও করবর্ষ যাচাই করুন।')}
               {lines.some(l => !l.assessmentYear) && (
-                <span className="mt-1 block font-medium">
+                <span className="mt-1 block font-normal">
                   {txt(
                     lines.filter(l => !l.assessmentYear).length + ' assessment years require selection.',
                     lines.filter(l => !l.assessmentYear).length + 'টি করবর্ষ আলাদাভাবে নির্বাচন করতে হবে।'

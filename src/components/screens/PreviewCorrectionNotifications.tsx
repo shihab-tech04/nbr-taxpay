@@ -36,7 +36,7 @@ export function PreviewCorrectionNotifications(){
   onClick={openRow}
   onKeyDown={event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();openRow();}}}
   className="py-3 px-2 -mx-2 rounded-lg space-y-1 cursor-pointer transition-colors duration-200 ease-in-out hover:bg-taxpay-light/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-taxpay-primary">
- <div className="flex flex-wrap items-center justify-between gap-2"><p className={n.isRead?"text-sm font-medium":"text-sm font-semibold"}>{correctionNoticeTitle(n.code,language)}</p></div>
+ <div className="flex flex-wrap items-center justify-between gap-2"><p className={n.isRead?"text-sm font-semibold":"text-sm font-semibold"}>{correctionNoticeTitle(n.code,language)}</p></div>
  <p className="text-sm text-taxpay-muted truncate block max-w-full" title={`${n.reference} · ${formatUiDateTime(n.createdAt,language)}`}>{n.reference} · {formatUiDateTime(n.createdAt,language)}</p>
  {n.detail&&<p className="text-sm break-words">{n.detail}</p>}
  </li>;

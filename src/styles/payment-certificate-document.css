@@ -95,7 +95,7 @@
 
 .payment-certificate-document__summary-label {
   font-size: 13px;
-  font-weight: 500;
+  font-weight: 400;
   color: #64748b;
 }
 
@@ -131,7 +131,7 @@
 
 .payment-certificate-document__ref-label {
   font-size: 13px;
-  font-weight: 500;
+  font-weight: 400;
   color: #64748b;
 }
 
@@ -386,7 +386,7 @@
 
 .payment-certificate-document__paid-by-card dt {
   font-size: 13px;
-  font-weight: 500;
+  font-weight: 400;
   color: #64748b;
 }
 
@@ -458,7 +458,7 @@
 .payment-certificate-document__verification-primary {
   margin: 0;
   font-size: 14px;
-  font-weight: 500;
+  font-weight: 400;
   color: #0f172a;
 }
 

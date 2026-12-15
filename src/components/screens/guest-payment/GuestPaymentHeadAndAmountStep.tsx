@@ -162,7 +162,7 @@ export const GuestPaymentHeadAndAmountStep: React.FC<GuestPaymentHeadAndAmountSt
                 disabled={isWithholdingMode}
                 value={category}
                 onChange={e => onSelectCategory(e.target.value as PaymentCategory)}
-                className="taxpay-service-select text-sm font-medium"
+                className="taxpay-service-select text-sm font-semibold"
               >
                 {Object.entries(CATEGORY_LABELS).map(([catKey, label]) => (
                   <option key={catKey} value={catKey}>
@@ -247,12 +247,12 @@ export const GuestPaymentHeadAndAmountStep: React.FC<GuestPaymentHeadAndAmountSt
                           {language === 'bn' ? head.nameEn : head.nameBn}
                         </div>
                         {head.rateNote && (
-                          <div className="text-sm text-taxpay-success font-medium">
+                          <div className="text-sm text-taxpay-success font-semibold">
                             {noteLabel}: <span lang="en">{head.rateNote}</span>
                           </div>
                         )}
                         {head.blockedReason && (
-                          <div lang="en" className="text-sm text-taxpay-error font-medium">
+                          <div lang="en" className="text-sm text-taxpay-error font-semibold">
                             {head.blockedReason}
                           </div>
                         )}
@@ -297,7 +297,7 @@ export const GuestPaymentHeadAndAmountStep: React.FC<GuestPaymentHeadAndAmountSt
         >
           <div className="payment-amount-fields payment-amount-fields--simple">
             <div>
-              <label htmlFor="guest-assessment-year" className="block text-taxpay-muted font-medium mb-1">
+              <label htmlFor="guest-assessment-year" className="block text-taxpay-muted font-semibold mb-1">
                 {assessmentYearLabel} *
               </label>
               <UiSelect
@@ -325,7 +325,7 @@ export const GuestPaymentHeadAndAmountStep: React.FC<GuestPaymentHeadAndAmountSt
               >
                 <div className="payment-head-amount__control">
                   <div className="mb-1 flex items-center gap-1">
-                    <label htmlFor={index === 0 ? 'guest-tax-amount' : `guest-tax-amount-${head.id}`} className="text-taxpay-muted font-medium">
+                    <label htmlFor={index === 0 ? 'guest-tax-amount' : `guest-tax-amount-${head.id}`} className="text-taxpay-muted font-semibold">
                       {language === 'bn' ? 'পরিশোধের পরিমাণ (৳)' : 'Payment amount (৳)'} *
                     </label>
                     <PaymentHeadLawInfo

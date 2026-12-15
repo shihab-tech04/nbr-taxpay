@@ -29,7 +29,7 @@ export function GiftTaxSlabBreakdown({breakdown,language,formatAmount}:Props){
         {t('Sample estimate assumes no prior non-exempt gifts in this donor’s assessment year. The ৳20,000 annual allowance and other exemptions are not officially verified.','নমুনা হিসাবে এই দাতার করবর্ষে পূর্ববর্তী কোনো করযোগ্য দান নেই ধরা হয়েছে। বার্ষিক ৳২০,০০০ অব্যাহতি ও অন্যান্য অব্যাহতি সরকারি তথ্য দিয়ে যাচাই করা হয়নি।')}
       </p>
       {!breakdown&&<p className="mt-2" role="status">{t('Enter a valid gift amount to see the calculation.','হিসাব দেখতে সঠিক দানের পরিমাণ লিখুন।')}</p>}
-      {breakdown?.relationshipExempt&&<p className="mt-2 font-medium" data-testid="gift-tax-slab-exempt-rate">
+      {breakdown?.relationshipExempt&&<p className="mt-2 font-normal" data-testid="gift-tax-slab-exempt-rate">
         {rate(0)} — {t('Confirmed qualifying relationship (sample only)','নিশ্চিত যোগ্য সম্পর্ক (শুধু নমুনা)')}
       </p>}
       <div className="mt-2 border-t border-taxpay-border pt-2">
@@ -39,7 +39,7 @@ export function GiftTaxSlabBreakdown({breakdown,language,formatAmount}:Props){
           {([5,10,15,20] as const).map((value,index)=>{
             const slab=breakdown?.slabs[index];
             return <div key={value} className="border-b border-taxpay-border py-2 last:border-0" data-testid={'gift-slab-rate-'+value}>
-              <dt className="flex flex-wrap justify-between gap-1 font-medium"><span>{slabLabels[index][bn?1:0]}</span><span>{rate(value)}</span></dt>
+              <dt className="flex flex-wrap justify-between gap-1 font-semibold"><span>{slabLabels[index][bn?1:0]}</span><span>{rate(value)}</span></dt>
               <dd className="m-0 mt-1 flex flex-wrap justify-between gap-x-2 gap-y-1"><span>{t('Taxable','করযোগ্য')}</span><span className="tabular-nums break-all text-right" data-testid={'gift-slab-base-'+value}>{money(slab?.taxableMinor)}</span></dd>
               <dd className="m-0 flex flex-wrap justify-between gap-x-2 gap-y-1"><span>{t('Tax','কর')}</span><span className="tabular-nums break-all text-right" data-testid={'gift-slab-tax-'+value}>{money(slab?.taxMinor)}</span></dd>
             </div>;

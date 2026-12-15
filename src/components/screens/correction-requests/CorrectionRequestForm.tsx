@@ -238,7 +238,7 @@ export const CorrectionRequestForm: React.FC<CorrectionRequestFormProps> = ({
                     </option>
                   ))}
                 </UiSelect>
-                {fieldErrors.challan && <p id="correction-challan-error" className="mt-1 text-sm font-medium text-taxpay-error">{fieldErrors.challan}</p>}
+                {fieldErrors.challan && <p id="correction-challan-error" className="mt-1 text-sm font-semibold text-taxpay-error">{fieldErrors.challan}</p>}
               </div>
 
               <div className="min-w-0">
@@ -277,7 +277,7 @@ export const CorrectionRequestForm: React.FC<CorrectionRequestFormProps> = ({
                         </option>
                       ))}
                     </UiSelect>
-                    {fieldErrors.allocation && <p id="correction-allocation-error" className="mt-1 text-sm font-medium text-taxpay-error">{fieldErrors.allocation}</p>}
+                    {fieldErrors.allocation && <p id="correction-allocation-error" className="mt-1 text-sm font-semibold text-taxpay-error">{fieldErrors.allocation}</p>}
                   </>
                 ) : allocations.length === 1 ? (
                   <>
@@ -424,7 +424,7 @@ export const CorrectionRequestForm: React.FC<CorrectionRequestFormProps> = ({
                 )}
               </div>
             </div>
-            {fieldErrors.proposals && <p id="correction-proposals-error" className="mt-2 text-sm font-medium text-taxpay-error">{fieldErrors.proposals}</p>}
+            {fieldErrors.proposals && <p id="correction-proposals-error" className="mt-2 text-sm font-semibold text-taxpay-error">{fieldErrors.proposals}</p>}
           </fieldset>
 
           <fieldset className="taxpay-correction-group">
@@ -459,7 +459,7 @@ export const CorrectionRequestForm: React.FC<CorrectionRequestFormProps> = ({
               <p id="correction-reason-hint" className="mt-1 text-sm text-taxpay-muted">
                 {serverMode ? tr('10–1,000 characters.', '১০–১,০০০ অক্ষর।') : tr('10–450 characters in local mode.', 'স্থানীয় মোডে ১০–৪৫০ অক্ষর।')}
               </p>
-              {fieldErrors.reason && <p id="correction-reason-error" className="mt-1 text-sm font-medium text-taxpay-error">{fieldErrors.reason}</p>}
+              {fieldErrors.reason && <p id="correction-reason-error" className="mt-1 text-sm font-semibold text-taxpay-error">{fieldErrors.reason}</p>}
             </div>
           </fieldset>
 

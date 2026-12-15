@@ -237,7 +237,7 @@ export const DemoPaymentActivity:React.FC<{activityTabs?:boolean}>=({activityTab
       {canOpen?<UiButton type="button" variant="quiet" className="min-h-9 !px-0 !py-0 text-sm hover:bg-transparent hover:underline"
         onClick={event=>{event.stopPropagation();navigate('beneficiaries',{openBeneficiaryTin:person!.tin,returnTo:'history'});}}
         aria-label={txt('Open beneficiary profile for ','উপকারভোগীর প্রোফাইল খুলুন: ')+name}>{name}</UiButton>
-       :<span className="font-medium">{name}</span>}
+       :<span className="font-semibold">{name}</span>}
       {tag&&<span className="ml-2 text-sm text-taxpay-muted">· {tag}</span>}
       {person&&<span className="ml-2 break-all text-sm text-taxpay-muted">{maskTransactionTin(person.tin)}</span>}
     </span>;

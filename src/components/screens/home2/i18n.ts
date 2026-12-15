@@ -50,7 +50,7 @@ const en = {
       badge: 'Start here',
       body: 'Simple steps. Secure payments.',
       chips: ['Yourself', 'Family', 'Clients'],
-      stepPrefix: 'STEP',
+      stepPrefix: 'Step',
       stepNumbers: ['01', '02', '03'],
       steps: ['Choose tax type', 'Pay securely', 'Review details'],
     },

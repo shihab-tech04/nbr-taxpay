@@ -639,7 +639,7 @@ export const GuestPaymentStep1Workspace: React.FC<GuestPaymentStep1WorkspaceProp
                   .filter(person => person.tin)
                   .map((person, index) => (
                     <div key={person.id} className="rounded-lg border border-taxpay-border p-3">
-                      <div className="block text-sm font-medium text-taxpay-dark">
+                      <div className="block text-sm font-semibold text-taxpay-dark">
                         {person.name || (language === 'bn' ? `করদাতা ${index + 1}` : `Taxpayer ${index + 1}`)}
                         <span className="block text-sm font-normal text-taxpay-muted">
                           {demoIncomeTaxTypeForTin(person.tin) ? incomeTaxEntityTypeLabel(demoIncomeTaxTypeForTin(person.tin)!, language) : language === 'bn' ? 'যাচাই হয়নি' : 'Unverified'}

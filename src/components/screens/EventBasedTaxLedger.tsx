@@ -96,7 +96,7 @@ const pair=(en:string,bn:string,language:Language)=>language==='bn'?bn:en;
 const unavailable=(language:Language)=>pair('Not available','পাওয়া যায়নি',language);
 const Field=({title,value}:{title:string;value:React.ReactNode})=><div className="min-w-0">
   <dt className="text-sm text-taxpay-muted">{title}</dt>
-  <dd className="mt-1 break-words text-sm font-medium text-taxpay-text">{value||'—'}</dd>
+  <dd className="mt-1 break-words text-sm font-normal text-taxpay-text">{value||'—'}</dd>
 </div>;
 const FactGrid=({children}:{children:React.ReactNode})=><dl className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{children}</dl>;
 const LedgerSection=({section,language}:{section:string;language:Language})=><span className="inline-flex max-w-full items-start gap-1"><span className="min-w-0 break-words">{formatSourceHeadSection(section,'source-section')}</span><PaymentHeadLawInfo ledgerSection={section} language={language}/></span>;
@@ -173,7 +173,7 @@ export function PaymentLifecycleDetails({record,language}:{record:PaymentLifecyc
       <section className="rounded-xl border border-taxpay-border bg-white p-4">
         <h3 className="mb-3 text-sm font-semibold">{t('Activity history','কার্যক্রমের ইতিহাস')}</h3>
         {record.events.length?<ol className="space-y-3">{record.events.map(e=><li key={e.id} className="text-sm">
-          <p className="font-medium">{e.title}</p>
+          <p className="font-normal">{e.title}</p>
           <p className="text-sm text-taxpay-muted">{e.actor||t('Actor unavailable','কার্যকারী অনুপস্থিত')} · {e.source||record.source||t('Source unavailable','উৎস পাওয়া যায়নি')}</p>
           <p className="text-sm text-taxpay-muted">{dateTime(e.occurredAt,language)}</p>
         </li>)}</ol>:<p className="text-sm text-taxpay-muted">{t('No recorded history.','কোনো ইতিহাস নেই।')}</p>}
@@ -268,7 +268,7 @@ export function EventBasedTaxLedger({events,language,year,onYearChange,financial
     />
     {simulationPresentation&&<p role="note" data-testid="simulation-ledger-notice" className="rounded-lg border border-taxpay-border bg-taxpay-light p-3 text-sm font-semibold">{t('Simulation only — fictional User1 scenario postings and balances. Not official NBR liabilities, credits, challans or account transactions.','শুধু সিমুলেশন — কাল্পনিক User1-এর পোস্টিং ও ব্যালেন্স। সরকারি এনবিআর দায়, ক্রেডিট, চালান বা অ্যাকাউন্ট লেনদেন নয়।')}</p>}
     <div className="taxpay-ledger-summary-card flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-taxpay-border bg-white px-5 py-4">
-      <div><p className="text-sm font-medium text-taxpay-text">{simulationPresentation?t('Simulated ledger activity','সিমুলেশন লেজার কার্যক্রম'):t('Recorded ledger activity','নথিভুক্ত লেজার কার্যক্রম')}</p>
+      <div><p className="text-sm font-semibold text-taxpay-text">{simulationPresentation?t('Simulated ledger activity','সিমুলেশন লেজার কার্যক্রম'):t('Recorded ledger activity','নথিভুক্ত লেজার কার্যক্রম')}</p>
         <p className="mt-1 text-sm text-taxpay-muted">{t('A payment record alone does not confirm a tax credit.','শুধু পেমেন্ট রেকর্ড থাকলেই কর ক্রেডিট নিশ্চিত হয় না।')}</p></div>
       <div className="border-taxpay-border text-left sm:border-l sm:pl-5 sm:text-right">
         <p className="text-sm text-taxpay-muted">{simulationPresentation?t('Simulated balance for selected year','নির্বাচিত করবর্ষের সিমুলেশন ব্যালেন্স'):showRecordedScenarioBalance?t('Calculated balance for selected year','নির্বাচিত করবর্ষের হিসাবকৃত ব্যালেন্স'):t('Balance after eligible entries','যোগ্য এন্ট্রির পর ব্যালেন্স')}</p>

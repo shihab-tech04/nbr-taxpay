@@ -381,7 +381,7 @@
   padding: 10px 12px;
   font-size: var(--taxpay-type-body, 16px);
   line-height: 24px;
-  font-weight: 500;
+  font-weight: 400;
   color: var(--color-taxpay-text);
   border: 1px solid transparent;
   border-radius: 12px;
@@ -642,7 +642,7 @@
     color: #475569;
     font-size: 14px;
     line-height: 16px;
-    font-weight: 500;
+    font-weight: 400;
     text-align: center;
     transition: background-color 160ms ease, color 160ms ease;
   }
@@ -655,7 +655,7 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    font-weight: 500;
+    font-weight: 400;
   }
   .taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) .citizen-bottom-nav__item.taxpayer-mobile-dock__tab:hover {
     background: #F4F7FC;
@@ -666,7 +666,7 @@
     background: var(--color-taxpay-light, #EAF2FF);
     border-color: transparent;
     color: var(--color-taxpay-primary, #2C5EAD);
-    font-weight: 500;
+    font-weight: 400;
   }
   .taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) .citizen-bottom-nav__item.taxpayer-mobile-dock__tab--active svg,
   .taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) .citizen-bottom-nav__item.taxpayer-mobile-dock__tab[aria-current="page"] svg {
@@ -690,7 +690,7 @@
     color: #FFFFFF;
     font-size: 14px;
     line-height: 18px;
-    font-weight: 500;
+    font-weight: 400;
     white-space: nowrap;
     box-shadow: 0 8px 22px rgba(30, 68, 132, 0.28), 0 2px 6px rgba(30, 68, 132, 0.14);
     transition: background-color 160ms ease, transform 140ms ease;

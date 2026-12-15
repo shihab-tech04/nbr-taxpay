@@ -58,7 +58,7 @@
   }
   .taxpay-citizen-shell .gift-tax-workspace[data-testid="gift-tax-details-form"] .gift-tax-summary-lines dt {
     color: #526880;
-    font-weight: 500;
+    font-weight: 400;
   }
   .taxpay-citizen-shell .gift-tax-workspace[data-testid="gift-tax-details-form"] .gift-tax-summary-lines dd {
     margin: 0;

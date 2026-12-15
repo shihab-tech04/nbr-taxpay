@@ -179,7 +179,7 @@ export function SearchableSelect({
         {filtered.map((option,index)=>{
           const groupStart=!!option.group&&(index===0||option.group!==filtered[index-1].group);
           return <React.Fragment key={option.value}>
-            {groupStart&&<li role="presentation" className="px-3 pb-1 pt-3 text-sm font-semibold uppercase tracking-wide text-taxpay-primary">{option.group}</li>}
+            {groupStart&&<li role="presentation" className="px-3 pb-1 pt-3 text-sm font-semibold text-taxpay-primary">{option.group}</li>}
             <li id={id+'-option-'+index} role="option" data-option-value={option.value} aria-selected={value===option.value}
               aria-disabled={option.disabled||undefined}
               className={'flex min-h-11 cursor-pointer items-center justify-between gap-2 px-3 py-2 text-sm transition-colors '+

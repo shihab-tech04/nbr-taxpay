@@ -247,7 +247,7 @@ export const HeadCatalogue: React.FC = () => {
               cellClassName: 'w-[38%] align-top',
               renderCell: head => (
                 <div className="min-w-0 space-y-1">
-                  <p className="text-sm font-medium text-taxpay-muted tabular-nums">ID {head.id} · {bn ? head.grpBn : head.grpEn}</p>
+                  <p className="text-sm font-normal text-taxpay-muted tabular-nums">ID {head.id} · {bn ? head.grpBn : head.grpEn}</p>
                   <p className="font-semibold text-taxpay-text break-words">{head.en}</p>
                   <p lang="bn" className="font-bengali text-sm text-taxpay-muted break-words">{head.bn || t.missingBn}</p>
                   {head.note && <p className="text-sm text-taxpay-muted break-words">{t.note}: {head.note}</p>}
@@ -289,7 +289,7 @@ export const HeadCatalogue: React.FC = () => {
                 return (
                   <span className={blocked
                     ? 'inline-flex rounded-md border border-taxpay-warning/40 bg-taxpay-warning/10 px-2.5 py-1 text-sm font-semibold text-taxpay-warning'
-                    : 'text-sm font-medium text-taxpay-muted'}>
+                    : 'text-sm font-semibold text-taxpay-muted'}>
                     {blocked ? t.review : t.notCleared}
                   </span>
                 );

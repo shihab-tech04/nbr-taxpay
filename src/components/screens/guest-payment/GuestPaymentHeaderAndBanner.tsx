@@ -44,7 +44,7 @@ export const GuestPaymentHeaderAndBanner: React.FC<GuestPaymentHeaderAndBannerPr
         <>
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-taxpay-border pb-4">
             <div>
-              <span className="text-sm font-semibold uppercase tracking-wider text-taxpay-primary">
+              <span className="text-sm font-semibold text-taxpay-primary">
                 {isWithholdingMode ? copy.withholdingMode : copy.publicPortal}
               </span>
               <h1 className="text-2xl font-bold text-taxpay-dark">

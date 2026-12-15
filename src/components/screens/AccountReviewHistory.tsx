@@ -202,7 +202,7 @@ export const AccountReviewHistory:React.FC<{ownerUid:string;language:'en'|'bn';a
             [tr('Requested amount (not paid)','অনুরোধের পরিমাণ (পরিশোধ নয়)'),formattedReviewAmount(viewed.amount_minor,language)],
             [tr('Financial status','আর্থিক অবস্থা'),tr('Not verified','যাচাই হয়নি')],
             [tr('Tax credit','কর ক্রেডিট'),tr('Not verified','যাচাই হয়নি')]
-          ].map(([label,value])=><div key={label} className="min-w-0 break-words"><dt className="text-sm text-taxpay-muted">{label}</dt><dd className="mt-1 font-medium">{value}</dd></div>)}</dl>
+          ].map(([label,value])=><div key={label} className="min-w-0 break-words"><dt className="text-sm text-taxpay-muted">{label}</dt><dd className="mt-1 font-normal">{value}</dd></div>)}</dl>
         </TaxPayModal>}
       </>}
       {(state.status!=='ready'||state.rows.length===0||visible.length===0)&&<TaxPayOfficeRegisterFooter
@@ -211,9 +211,9 @@ export const AccountReviewHistory:React.FC<{ownerUid:string;language:'en'|'bn';a
         labels={{showing:tr('Showing','দেখানো হচ্ছে'),of:tr('of','মোট'),records:tr('records','রেকর্ড')}}/>}
     </section>
     <div className="flex flex-wrap gap-2">
-      <UiButton type="button" variant="outline" onClick={()=>navigate('secure_workspace')} className="px-3 text-sm font-medium">
+      <UiButton type="button" variant="outline" onClick={()=>navigate('secure_workspace')} className="px-3 text-sm font-semibold">
         {tr('Saved drafts & review workspace','সংরক্ষিত খসড়া ও পর্যালোচনা')}</UiButton>
-      <UiButton type="button" variant="outline" onClick={()=>navigate('corrections')} className="px-3 text-sm font-medium">
+      <UiButton type="button" variant="outline" onClick={()=>navigate('corrections')} className="px-3 text-sm font-semibold">
         {tr('Correction inquiries','সংশোধনের অনুসন্ধান')}</UiButton>
     </div>
   </TaxpayerPageShell>;

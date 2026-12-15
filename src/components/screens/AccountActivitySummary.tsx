@@ -290,17 +290,17 @@ export const AccountActivitySummary:React.FC<Props>=({ownerUid,language,onNaviga
         <h2 id="taxpay-owner-workflow-title" className="text-base font-semibold text-taxpay-text">
           {tr('My account activity', 'আমার অ্যাকাউন্টের কার্যক্রম')}
         </h2>
-        <p className="mt-1 text-sm font-medium text-taxpay-text">{accountName||maskedAccountEmail||tr('Logged-in application account','লগইন করা অ্যাপ অ্যাকাউন্ট')}</p>
+        <p className="mt-1 text-sm font-normal text-taxpay-text">{accountName||maskedAccountEmail||tr('Logged-in application account','লগইন করা অ্যাপ অ্যাকাউন্ট')}</p>
         <p className="text-sm text-taxpay-muted">{profileDescription}</p>
       </div>
       <div className="flex flex-wrap gap-2">
         <UiButton variant="outline" onClick={()=>onNavigate('account_profile')}
-          className="!min-h-10 !px-3 !py-2 !text-sm !font-medium">
+          className="!min-h-10 !px-3 !py-2 !text-sm !font-semibold">
           {tr('View profile','প্রোফাইল দেখুন')}
         </UiButton>
         <UiButton variant="outline" onClick={()=>setRevision(value=>value+1)} disabled={visible.phase==='loading'}
           aria-label={tr('Refresh account activity','অ্যাকাউন্টের কার্যক্রম হালনাগাদ করুন')}
-          className="!min-h-10 !px-3 !py-2 !text-sm !font-medium">
+          className="!min-h-10 !px-3 !py-2 !text-sm !font-semibold">
           <RefreshCcw size={15} aria-hidden="true"/>{tr('Refresh','হালনাগাদ')}
         </UiButton>
       </div>
@@ -338,7 +338,7 @@ export const AccountActivitySummary:React.FC<Props>=({ownerUid,language,onNaviga
       title={tr('Recent payment activity','সাম্প্রতিক পেমেন্ট কার্যক্রম')}
       headerSubtitle={<p className="mt-1 text-sm text-taxpay-muted">{tr('Financial records appear only when an approved account binding and its private records are available.','অনুমোদিত অ্যাকাউন্ট সংযোগ ও ব্যক্তিগত রেকর্ড থাকলেই আর্থিক তথ্য দেখানো হয়।')}</p>}
       headerAction={<div className="flex flex-wrap items-end gap-2">
-        {visibleScenario.phase==='linked'&&<label className="flex min-w-0 flex-col gap-1 text-sm font-medium text-taxpay-muted">
+        {visibleScenario.phase==='linked'&&<label className="flex min-w-0 flex-col gap-1 text-sm font-semibold text-taxpay-muted">
           {tr('Filter recent activity by service','সাম্প্রতিক কার্যক্রম সেবাভিত্তিক ফিল্টার')}
           <UiSelect aria-label={tr('Filter recent activity by service','সাম্প্রতিক কার্যক্রম সেবাভিত্তিক ফিল্টার')}
             data-testid="dashboard-recent-service-filter" value={recentService}
@@ -350,7 +350,7 @@ export const AccountActivitySummary:React.FC<Props>=({ownerUid,language,onNaviga
             </option>)}
           </UiSelect>
         </label>}
-        {visibleScenario.phase!=='loading'&&visibleScenario.phase!=='error'&&availableYears.length>0&&<label className="flex flex-col gap-1 text-sm font-medium text-taxpay-muted">
+        {visibleScenario.phase!=='loading'&&visibleScenario.phase!=='error'&&availableYears.length>0&&<label className="flex flex-col gap-1 text-sm font-semibold text-taxpay-muted">
           {tr('Assessment year','করবর্ষ')}
           <UiSelect aria-label={tr('Assessment year','করবর্ষ')} value={selectedYear} onChange={event=>{
             setAssessmentYear(event.target.value);
@@ -361,7 +361,7 @@ export const AccountActivitySummary:React.FC<Props>=({ownerUid,language,onNaviga
           </UiSelect>
         </label>}
         <UiButton variant="outline" onClick={()=>onNavigate('history')}
-          className="!min-h-10 !px-3 !py-2 !text-sm !font-medium">
+          className="!min-h-10 !px-3 !py-2 !text-sm !font-semibold">
           {tr('Open payment history','পেমেন্টের ইতিহাস দেখুন')}
         </UiButton>
       </div>}
@@ -469,7 +469,7 @@ export const AccountActivitySummary:React.FC<Props>=({ownerUid,language,onNaviga
               <p className="shrink-0 text-sm font-semibold tabular-nums text-taxpay-text">{scenarioAmountLabel(BigInt(transaction.amountMinor))}</p>
             </div>
             <p className="mt-2 text-sm text-taxpay-muted">{serviceLabels(transaction)} · {tr('Assessment year','করবর্ষ')} {assessmentYears(transaction)}</p>
-            <p className="mt-1 text-sm font-medium text-taxpay-muted">{transactionStatus(transaction.state)}</p>
+            <p className="mt-1 text-sm font-semibold text-taxpay-muted">{transactionStatus(transaction.state)}</p>
             <UiButton
               variant="outline"
               data-testid={'dashboard-recent-history-'+transaction.transactionId}
@@ -486,7 +486,7 @@ export const AccountActivitySummary:React.FC<Props>=({ownerUid,language,onNaviga
       <p className="mb-2 text-sm font-semibold text-taxpay-text">{tr('Account shortcuts','অ্যাকাউন্ট শর্টকাট')}</p>
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
         {shortcutItems.map(item=><UiButton key={item.route} variant="outline" onClick={()=>item.route==='corrections'?triggerCorrections():onNavigate(item.route)}
-          className="!justify-start !px-3 !py-2 text-left !text-sm !font-medium">
+          className="!justify-start !px-3 !py-2 text-left !text-sm !font-semibold">
           {item.label}
         </UiButton>)}
       </div>

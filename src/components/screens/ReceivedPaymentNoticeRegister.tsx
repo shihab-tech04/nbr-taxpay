@@ -382,7 +382,7 @@ export function ReceivedPaymentNoticeRegister({profileId,authOwnerUid,language,c
       {loadSelectedCertificate&&mode&&ownerId?<RecipientRegisterCertificate key={owner+':'+selected.eventId} row={selected} mode={mode} ownerId={ownerId} local={local} language={language} registerActions={registerActions}/>:<ReceivedPaymentNoticeDetails notice={selected} language={language}/>}
       <div className="mt-4 space-y-3 border-t border-taxpay-border pt-3.5">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="text-sm text-taxpay-muted">{tr('Payment head','পেমেন্ট খাত')}: <strong className="font-medium text-taxpay-text">{receivedPaymentHeadLabel(selected,language)}</strong></p>
+          <p className="text-sm text-taxpay-muted">{tr('Payment head','পেমেন্ট খাত')}: <strong className="font-semibold text-taxpay-text">{receivedPaymentHeadLabel(selected,language)}</strong></p>
           <PaymentStatusBadge status={resolveRowStatus(selected)} language={language}/>
         </div>
         {(selected.receiptReference||selected.paymentId)&&<p className="text-xs text-taxpay-muted break-all">{tr('Payment reference','পেমেন্ট রেফারেন্স')}: <span className="font-mono text-taxpay-text">{selected.receiptReference??selected.paymentId}</span></p>}
