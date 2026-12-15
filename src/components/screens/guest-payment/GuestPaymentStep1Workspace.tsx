@@ -219,11 +219,15 @@ export const GuestPaymentStep1Workspace: React.FC<GuestPaymentStep1WorkspaceProp
           classification: (tinValue: string) =>
             demoIncomeTaxTypeForTin(tinValue) ?? (availableSavedTins?.includes(tinValue) ? 'NON_COMPANY' : null),
           savedBeneficiaryPeople: savedBeneficiaryPeople ?? [],
+          onManageBeneficiaries,
           savedBeneficiaries: (
             <SavedBeneficiaryPicker
               key={beneficiaryRefreshKey}
               language={language}
               allowMultiple
+              hideManageButton
+              hideSearchInput
+              hideSelectionCount
               selectedTins={selectedAccountRecipients.filter(p => p.tin !== signedInProfile?.tin).map(p => p.tin)}
               onAvailableTins={onSetAvailableSavedTins}
               onAvailablePeople={onSetSavedBeneficiaryPeople}

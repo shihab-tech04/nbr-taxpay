@@ -1,6 +1,6 @@
 import {useCorrectionNotices} from '../../services/previewCorrections';
 import React, { useEffect, useRef, useState } from 'react';
-import { Activity, Bell, BookOpen, CircleHelp, CreditCard, FileCheck2, Globe2, Home, List, LogOut, Menu, Plus, Receipt, RotateCcw, Route, ShieldAlert, UserRound, UsersRound, X } from 'lucide-react';
+import { Activity, Bell, BookOpen, CircleHelp, CirclePlus, FileCheck2, Gift, Globe2, Home, List, LogOut, Menu, Plane, Plus, Receipt, RotateCcw, ShieldAlert, UserRound, UsersRound, X } from 'lucide-react';
 import { useTaxState } from '../../services/taxState';
 import { useAccountIdentity, signOutApplicationAccount } from '../../services/accountIdentity';
 import { canonicalHomeUrl } from '../../services/routeContract';
@@ -37,16 +37,14 @@ const taxpayerLinks: CitizenAction[] = [
   { route: 'ledger', en: 'Tax ledger', bn: 'কর লেজার' }
 ];
 const taxpayerMenuLinks: CitizenAction[] = [
-  ...taxpayerLinks,
+  { route: 'taxpayer_home', en: 'Overview', bn: 'সংক্ষিপ্ত বিবরণ' },
+  { route: 'beneficiaries', en: 'Beneficiaries', bn: 'উপকারভোগী' },
+  { route: 'history', en: 'Activity', bn: 'লেনদেন' },
+  { route: 'ledger', en: 'Tax ledger', bn: 'কর লেজার' },
   { route: 'certificates', en: 'Tax credit certificates', bn: 'কর ক্রেডিট সনদপত্র' },
   { route: 'account_notifications', en: 'Notifications', bn: 'বিজ্ঞপ্তি' }
 ];
-const serviceLinks: CitizenAction[] = [
-  { route: 'services', en: 'Payment services', bn: 'কর পরিশোধ সেবা' },
-  { route: 'journey', en: 'Tax journey', bn: 'কর যাত্রা' }
-];
 const accountLinks: CitizenAction[] = [
-  { route: 'beneficiaries', en: 'Beneficiaries', bn: 'উপকারভোগী' },
   { route: 'account_profile', en: 'Profile', bn: 'প্রোফাইল' }
 ];
 const guestServiceLinks: CitizenAction[] = [
@@ -325,9 +323,9 @@ export function CitizenNavigation() {
   const menuAction = (item: CitizenAction) => {
     const Icon = item.route === 'taxpayer_home' || item.route === 'home-2' ? Home
       : item.route === 'history' ? Activity : item.route === 'ledger' ? BookOpen
-      : item.route === 'verify' ? Receipt : item.route === 'services' ? CreditCard
+      : item.route === 'verify' ? Receipt
       : item.route === 'certificates' ? FileCheck2 : item.route === 'corrections' ? RotateCcw
-      : item.route === 'journey' ? Route : item.route === 'account_notifications' ? Bell
+      : item.route === 'account_notifications' ? Bell
       : item.route === 'account_profile' ? UserRound
       : item.route === 'beneficiaries' ? UsersRound
       : item.route === 'head_catalogue' ? List : item.route === 'incident' ? ShieldAlert : CircleHelp;
@@ -550,13 +548,13 @@ export function CitizenNavigation() {
             options[target]?.focus();
           }}>
           <button type="button" role="menuitem" onClick={() => {setPayPopoverOpen(false);openAccountIncomeTax();}}>
-            <Plus size={17} aria-hidden="true"/>{bn ? 'আয়কর পরিশোধ করুন' : 'Pay income tax'}
+            <CirclePlus size={17} aria-hidden="true"/>{bn ? 'আয়কর পরিশোধ করুন' : 'Pay income tax'}
           </button>
           <button type="button" role="menuitem" onClick={() => {setPayPopoverOpen(false);openPaymentServiceChoice('TRAVEL_TAX');}}>
-            <Route size={17} aria-hidden="true"/>{bn ? 'ভ্রমণ কর' : 'Travel tax'}
+            <Plane size={17} aria-hidden="true"/>{bn ? 'ভ্রমণ কর' : 'Travel tax'}
           </button>
           <button type="button" role="menuitem" onClick={() => {setPayPopoverOpen(false);setGiftTaxOpen(true);}}>
-            <CreditCard size={17} aria-hidden="true"/>{bn ? 'দানকর' : 'Gift tax'}
+            <Gift size={17} aria-hidden="true"/>{bn ? 'দানকর' : 'Gift tax'}
           </button>
         </div>
       )}
@@ -576,20 +574,17 @@ export function CitizenNavigation() {
                     <p className="citizen-dialog__section-label">{bn ? 'কর পরিশোধ' : 'Pay tax'}</p>
                     <div className="citizen-dialog__links">
                       <button type="button" className="citizen-dialog__link" onClick={() => {setMenuOpen(false);openAccountIncomeTax();}}>
-                        <CreditCard size={19} aria-hidden="true"/><span>{bn ? 'আয়কর পরিশোধ করুন' : 'Pay income tax'}</span>
+                        <CirclePlus size={19} aria-hidden="true"/><span>{bn ? 'আয়কর পরিশোধ করুন' : 'Pay income tax'}</span>
                       </button>
                       <button type="button" className="citizen-dialog__link" onClick={() => {setMenuOpen(false);openPaymentServiceChoice('TRAVEL_TAX');}}>
-                        <Route size={19} aria-hidden="true"/><span>{bn ? 'ভ্রমণ কর' : 'Travel tax'}</span>
+                        <Plane size={19} aria-hidden="true"/><span>{bn ? 'ভ্রমণ কর' : 'Travel tax'}</span>
                       </button>
                       <button type="button" className="citizen-dialog__link" onClick={() => {setMenuOpen(false);setGiftTaxOpen(true);}}>
-                        <CreditCard size={19} aria-hidden="true"/><span>{bn ? 'দানকর' : 'Gift tax'}</span>
+                        <Gift size={19} aria-hidden="true"/><span>{bn ? 'দানকর' : 'Gift tax'}</span>
                       </button>
                     </div>
                   </div>}
-                  {isTaxpayer ? <div>
-                    <p className="citizen-dialog__section-label">{bn ? 'সেবা' : 'Services'}</p>
-                    <div className="citizen-dialog__links">{serviceLinks.map(menuAction)}</div>
-                  </div> : <>
+                  {!isTaxpayer && <>
                     <p className="citizen-dialog__section-label">{bn ? 'সেবা' : 'Services'}</p>
                     <div className="citizen-dialog__links">{guestServiceLinks.map(menuAction)}</div>
                   </>}

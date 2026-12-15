@@ -3,12 +3,13 @@ import {
   Activity,
   Bell,
   BookOpen,
-  CreditCard,
+  CirclePlus,
   FileCheck2,
+  Gift,
   Globe2,
   Home,
   LogOut,
-  Route,
+  Plane,
   UserRound,
   UsersRound,
   X,
@@ -16,6 +17,10 @@ import {
 import { useTaxState } from '../../services/taxState';
 import { signOutApplicationAccount, useAccountIdentity } from '../../services/accountIdentity';
 import { canonicalHomeUrl } from '../../services/routeContract';
+
+const GiftTaxServiceModal = React.lazy(() =>
+  import('../screens/GiftTaxEntryModal').then((module) => ({ default: module.GiftTaxEntryModal })),
+);
 
 type DrawerItem = {
   route: string;
@@ -26,19 +31,14 @@ type DrawerItem = {
 
 const WORKSPACE_LINKS: readonly DrawerItem[] = [
   { route: 'taxpayer_home', en: 'Overview', bn: 'সংক্ষিপ্ত বিবরণ', icon: Home },
+  { route: 'beneficiaries', en: 'Beneficiaries', bn: 'উপকারভোগী', icon: UsersRound },
   { route: 'history', en: 'Activity', bn: 'লেনদেন', icon: Activity },
   { route: 'ledger', en: 'Tax ledger', bn: 'কর লেজার', icon: BookOpen },
   { route: 'certificates', en: 'Tax credit certificates', bn: 'কর ক্রেডিট সনদপত্র', icon: FileCheck2 },
   { route: 'account_notifications', en: 'Notifications', bn: 'বিজ্ঞপ্তি', icon: Bell },
 ];
 
-const SERVICE_LINKS: readonly DrawerItem[] = [
-  { route: 'services', en: 'Payment services', bn: 'কর পরিশোধ সেবা', icon: CreditCard },
-  { route: 'journey', en: 'Tax journey', bn: 'কর যাত্রা', icon: Route },
-];
-
 const ACCOUNT_LINKS: readonly DrawerItem[] = [
-  { route: 'beneficiaries', en: 'Beneficiaries', bn: 'উপকারভোগী', icon: UsersRound },
   { route: 'account_profile', en: 'Profile', bn: 'প্রোফাইল', icon: UserRound },
 ];
 
@@ -65,6 +65,7 @@ export function PublicSignedInMenuDrawer({ open, onClose }: PublicSignedInMenuDr
   const { user: applicationUser } = useAccountIdentity();
   const [signingOut, setSigningOut] = useState(false);
   const [signOutError, setSignOutError] = useState('');
+  const [giftTaxOpen, setGiftTaxOpen] = useState(false);
   const dialogRef = useRef<HTMLDivElement>(null);
   const bn = language === 'bn';
 
@@ -101,7 +102,7 @@ export function PublicSignedInMenuDrawer({ open, onClose }: PublicSignedInMenuDr
     };
   }, [open, onClose]);
 
-  if (!open) return null;
+  if (!open && !giftTaxOpen) return null;
 
   const go = (route: string) => {
     onClose();
@@ -158,98 +159,113 @@ export function PublicSignedInMenuDrawer({ open, onClose }: PublicSignedInMenuDr
   };
 
   return (
-    <div
-      className="citizen-overlay"
-      onMouseDown={(event) => {
-        if (event.target === event.currentTarget) onClose();
-      }}
-    >
-      <div
-        ref={dialogRef}
-        id="public-signed-in-menu-dialog"
-        className="citizen-dialog"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="public-signed-in-menu-title"
-      >
-        <div className="citizen-dialog__title">
-          <h2 id="public-signed-in-menu-title">{bn ? 'সেবা ও মেনু' : 'Services & menu'}</h2>
-          <button type="button" onClick={onClose} aria-label={bn ? 'বন্ধ করুন' : 'Close'}>
-            <X aria-hidden="true" />
-          </button>
-        </div>
-
-        <nav className="citizen-dialog__navigation" aria-label={bn ? 'সেবার নেভিগেশন' : 'Services navigation'}>
-          <p className="citizen-dialog__section-label">{bn ? 'প্রধান নেভিগেশন' : 'Navigation'}</p>
-          <div className="citizen-dialog__links">{WORKSPACE_LINKS.map(renderLink)}</div>
-
-          <div>
-            <p className="citizen-dialog__section-label">{bn ? 'কর পরিশোধ' : 'Pay tax'}</p>
-            <div className="citizen-dialog__links">
-              <button
-                type="button"
-                className="citizen-dialog__link"
-                onClick={() => {
-                  onClose();
-                  openAllTaxPayments();
-                }}
-              >
-                <CreditCard size={20} strokeWidth={1.9} aria-hidden="true" />
-                <span>{bn ? 'আয়কর পরিশোধ করুন' : 'Pay income tax'}</span>
-              </button>
-              <button
-                type="button"
-                className="citizen-dialog__link"
-                onClick={() => {
-                  onClose();
-                  openPaymentServiceChoice('TRAVEL_TAX');
-                }}
-              >
-                <Route size={20} strokeWidth={1.9} aria-hidden="true" />
-                <span>{bn ? 'ভ্রমণ কর' : 'Travel tax'}</span>
+    <>
+      {open && (
+        <div
+          className="citizen-overlay"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) onClose();
+          }}
+        >
+          <div
+            ref={dialogRef}
+            id="public-signed-in-menu-dialog"
+            className="citizen-dialog"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="public-signed-in-menu-title"
+          >
+            <div className="citizen-dialog__title">
+              <h2 id="public-signed-in-menu-title">{bn ? 'সেবা ও মেনু' : 'Services & menu'}</h2>
+              <button type="button" onClick={onClose} aria-label={bn ? 'বন্ধ করুন' : 'Close'}>
+                <X aria-hidden="true" />
               </button>
             </div>
-          </div>
 
-          <div>
-            <p className="citizen-dialog__section-label">{bn ? 'সেবা' : 'Services'}</p>
-            <div className="citizen-dialog__links">{SERVICE_LINKS.map(renderLink)}</div>
-          </div>
+            <nav className="citizen-dialog__navigation" aria-label={bn ? 'সেবার নেভিগেশন' : 'Services navigation'}>
+              <p className="citizen-dialog__section-label">{bn ? 'প্রধান নেভিগেশন' : 'Navigation'}</p>
+              <div className="citizen-dialog__links">{WORKSPACE_LINKS.map(renderLink)}</div>
 
-          <div>
-            <p className="citizen-dialog__section-label">{bn ? 'অ্যাকাউন্ট' : 'Account'}</p>
-            <div className="citizen-dialog__links">{ACCOUNT_LINKS.map(renderLink)}</div>
-          </div>
-        </nav>
+              <div>
+                <p className="citizen-dialog__section-label">{bn ? 'কর পরিশোধ' : 'Pay tax'}</p>
+                <div className="citizen-dialog__links">
+                  <button
+                    type="button"
+                    className="citizen-dialog__link"
+                    onClick={() => {
+                      onClose();
+                      openAllTaxPayments();
+                    }}
+                  >
+                    <CirclePlus size={20} strokeWidth={1.9} aria-hidden="true" />
+                    <span>{bn ? 'আয়কর পরিশোধ করুন' : 'Pay income tax'}</span>
+                  </button>
+                  <button
+                    type="button"
+                    className="citizen-dialog__link"
+                    onClick={() => {
+                      onClose();
+                      openPaymentServiceChoice('TRAVEL_TAX');
+                    }}
+                  >
+                    <Plane size={20} strokeWidth={1.9} aria-hidden="true" />
+                    <span>{bn ? 'ভ্রমণ কর' : 'Travel tax'}</span>
+                  </button>
+                  <button
+                    type="button"
+                    className="citizen-dialog__link"
+                    onClick={() => {
+                      onClose();
+                      setGiftTaxOpen(true);
+                    }}
+                  >
+                    <Gift size={20} strokeWidth={1.9} aria-hidden="true" />
+                    <span>{bn ? 'দানকর' : 'Gift tax'}</span>
+                  </button>
+                </div>
+              </div>
 
-        <section className="citizen-dialog__account" aria-label={bn ? 'ভাষা ও অ্যাকাউন্ট' : 'Language and account'}>
-          <div className="citizen-dialog__language-row">
-            <p>{bn ? 'ভাষা' : 'Language'}</p>
-            <button
-              type="button"
-              className="citizen-dialog-language"
-              onClick={() => setLanguage(bn ? 'en' : 'bn')}
-            >
-              <Globe2 size={18} aria-hidden="true" />
-              {bn ? 'English' : 'বাংলা'}
-            </button>
+              <div>
+                <p className="citizen-dialog__section-label">{bn ? 'অ্যাকাউন্ট' : 'Account'}</p>
+                <div className="citizen-dialog__links">{ACCOUNT_LINKS.map(renderLink)}</div>
+              </div>
+            </nav>
+
+            <section className="citizen-dialog__account" aria-label={bn ? 'ভাষা ও অ্যাকাউন্ট' : 'Language and account'}>
+              <div className="citizen-dialog__language-row">
+                <p>{bn ? 'ভাষা' : 'Language'}</p>
+                <button
+                  type="button"
+                  className="citizen-dialog-language"
+                  onClick={() => setLanguage(bn ? 'en' : 'bn')}
+                >
+                  <Globe2 size={18} aria-hidden="true" />
+                  {bn ? 'English' : 'বাংলা'}
+                </button>
+              </div>
+              <button
+                type="button"
+                className="citizen-dialog-signout"
+                onClick={handleLogOut}
+                disabled={signingOut}
+              >
+                <LogOut size={18} aria-hidden="true" />
+                {bn ? 'লগআউট' : 'Log out'}
+              </button>
+              {signOutError && (
+                <p role="alert" className="citizen-dialog__notice">
+                  {signOutError}
+                </p>
+              )}
+            </section>
           </div>
-          <button
-            type="button"
-            className="citizen-dialog-signout"
-            onClick={handleLogOut}
-            disabled={signingOut}
-          >
-            <LogOut size={18} aria-hidden="true" />
-            {bn ? 'লগআউট' : 'Log out'}
-          </button>
-          {signOutError && (
-            <p role="alert" className="citizen-dialog__notice">
-              {signOutError}
-            </p>
-          )}
-        </section>
-      </div>
-    </div>
+        </div>
+      )}
+      {giftTaxOpen && (
+        <React.Suspense fallback={<p role="status">{bn ? 'দানকর লোড হচ্ছে…' : 'Loading gift tax…'}</p>}>
+          <GiftTaxServiceModal signedIn onClose={() => setGiftTaxOpen(false)} />
+        </React.Suspense>
+      )}
+    </>
   );
 }
