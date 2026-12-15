@@ -519,10 +519,12 @@ jobs:
         run: |
           set -euo pipefail
           # user27–30 owner pairs are isolated by project, so these can run together.
-          npx playwright test tests/e2e/account-payment-draft-browser-ui-real-local.spec.ts --project=desktop-1280 --project=mobile-375 --workers=2 --grep 'payment form drafts survive another browser'
+          result=0
+          npx playwright test tests/e2e/account-payment-draft-browser-ui-real-local.spec.ts --project=desktop-1280 --project=mobile-375 --workers=2 --grep 'payment form drafts survive another browser' || result=1
           # The Overview case necessarily exercises user1 in both projects.
           # Serializing only this case prevents cross-project writes to one owner.
-          npx playwright test tests/e2e/account-payment-draft-browser-ui-real-local.spec.ts --project=desktop-1280 --project=mobile-375 --workers=1 --grep 'user1 Overview shows account-scoped saved drafts'
+          npx playwright test tests/e2e/account-payment-draft-browser-ui-real-local.spec.ts --project=desktop-1280 --project=mobile-375 --workers=1 --grep 'user1 Overview shows account-scoped saved drafts' || result=1
+          exit "$result"
 
       - name: Verify signed-in Travel Tax draft save, safe resume and owner isolation
         if: ${{ !cancelled() && steps.local_browser_ready.outcome == 'success' }}
@@ -599,8 +601,10 @@ jobs:
             sleep 2
           done
           curl -fsS -o /dev/null http://127.0.0.1:4174/payments/transactions
-          npx playwright test tests/e2e/taxpay-office-complete-local.spec.ts --project=mobile-375
-          npx playwright test tests/e2e/taxpay-office-private-review-local.spec.ts --project=mobile-375
+          result=0
+          npx playwright test tests/e2e/taxpay-office-complete-local.spec.ts --project=mobile-375 || result=1
+          npx playwright test tests/e2e/taxpay-office-private-review-local.spec.ts --project=mobile-375 || result=1
+          exit "$result"
 
       - name: Restart disposable database services without deleting volumes
         if: ${{ !cancelled() && steps.local_browser_ready.outcome == 'success' }}

@@ -77,12 +77,18 @@ test('bound taxpayers and TaxPay officer read back a multi-beneficiary payment w
  };
  const one=await visit(payer,'history',{width:375,height:812},payerPreview);
  await expect(one.page.getByRole('heading',{name:'Payments and transaction history'})).toBeVisible({timeout:15000});
- await expect(one.page.getByText('User ID: user6')).toBeVisible();
+ // The approved compact heading no longer displays the account subtitle.
+ // Verify the actual authenticated SQL binding and the rendered self allocation.
+ const ownerBinding=await request('/rest/v1/rpc/sim_my_taxpayer_profile',{},payer.session.access_token);
+ expect(ownerBinding.status).toBe(200);
+ expect(ownerBinding.data).toBe('user6');
  await expect(one.page.getByRole('heading',{name:'Choose payment category'})).toBeVisible();
  // Tax with Return is deliberately exclusive; use an eligible mixed-head pair.
  await one.page.getByRole('button',{name:/ADVANCE TAX/i}).click();
  await expect(one.page.getByRole('heading',{name:'Information before payment'})).toBeVisible();
  await one.page.getByRole('button',{name:'Make Payment →'}).click();
+ await expect(one.page.getByLabel('Pay for').first()).toHaveValue('user6');
+ await expect(one.page.getByLabel('Pay for').first().locator('option:checked')).toHaveText('user6 (self)');
  await one.page.getByLabel('Amount (৳)').first().fill('150.25');
  await one.page.getByRole('button',{name:'Add beneficiary / category'}).click();
  await one.page.getByLabel('Pay for').nth(1).selectOption('user7');

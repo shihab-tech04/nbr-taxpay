@@ -62,13 +62,19 @@ test('taxpayer → shared SQL → Maker/Reviewer/Approver Office UI → benefici
  }
  const taxpayer=await visit(payer,'http://127.0.0.1:4173/?action=history');
  await expect(taxpayer.page.getByRole('heading',{name:'Payments and transaction history'})).toBeVisible({timeout:16000});
- await expect(taxpayer.page.getByText('User ID: user8')).toBeVisible();
+ // The approved compact heading no longer displays the account subtitle.
+ // Verify the actual authenticated SQL binding and the rendered self allocation.
+ const ownerBinding=await rpc('sim_my_taxpayer_profile',{},payer.access_token);
+ expect(ownerBinding.status).toBe(200);
+ expect(ownerBinding.data).toBe('user8');
  await expect(taxpayer.page.getByRole('heading',{name:'Choose payment category'})).toBeVisible();
  // A mixed payment cannot include Tax with Return. Exercise the legal
   // Advance Tax + Penalty combination across TaxPay → Office review instead.
   await taxpayer.page.getByRole('button',{name:/ADVANCE TAX/i}).click();
  await expect(taxpayer.page.getByRole('heading',{name:'Information before payment'})).toBeVisible();
  await taxpayer.page.getByRole('button',{name:'Make Payment →'}).click();
+ await expect(taxpayer.page.getByLabel('Pay for').first()).toHaveValue('user8');
+ await expect(taxpayer.page.getByLabel('Pay for').first().locator('option:checked')).toHaveText('user8 (self)');
  await taxpayer.page.getByLabel('Amount (৳)').first().fill('123.45');
  await taxpayer.page.getByRole('button',{name:'Add beneficiary / category'}).click();
  await taxpayer.page.getByLabel('Pay for').nth(1).selectOption('user9');

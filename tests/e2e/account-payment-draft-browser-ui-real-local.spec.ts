@@ -714,8 +714,7 @@ for (const language of ['en', 'bn'] as const) {
     // Refresh then resume the exact updated value. Draft activity must not create a payment.
     await resume.goto(`/?action=taxpayer_home&lang=${language}`);
     await expect(cards.locator('[data-draft-id="' + draftId + '"]:visible')).toBeVisible();
-    await cards.locator('[data-draft-id="' + draftId + '"]:visible').click();
-    await draftDetail(resume).getByRole('button', { name: continueLabel, exact: true }).click();
+    await cards.locator('[data-draft-id="' + draftId + '"]:visible').getByRole('button', { name: continueLabel, exact: true }).click();
     const refreshedModal = resume.getByRole('dialog', { name: bn ? 'কর পরিশোধ' : 'Pay Tax' });
     await expect(refreshedModal.locator('#guest-assessment-year')).toHaveValue('2025-26');
     await expect(refreshedModal.locator('#guest-income-type-NON_COMPANY')).toBeChecked();
@@ -739,13 +738,12 @@ for (const language of ['en', 'bn'] as const) {
 
     // Delete confirmation can be cancelled; confirming deletes this draft only.
     const finalCard = cards.locator('[data-draft-id="' + draftId + '"]:visible');
-    await finalCard.click();
-    await draftDetail(resume).getByRole('button', { name: bn ? 'মুছুন' : 'Delete', exact: true }).click();
-    await expect(draftDetail(resume).getByRole('button', { name: bn ? 'মুছে ফেলা নিশ্চিত করুন' : 'Confirm delete', exact: true })).toBeVisible();
-    await draftDetail(resume).getByRole('button', { name: bn ? 'বাতিল' : 'Cancel', exact: true }).click();
+    await finalCard.getByRole('button', { name: bn ? /^মুছুন:/ : /^Delete:/ }).click();
+    await expect(finalCard.getByRole('button', { name: bn ? 'মুছে ফেলা নিশ্চিত করুন' : 'Confirm delete', exact: true })).toBeVisible();
+    await finalCard.getByRole('button', { name: bn ? 'বাতিল' : 'Cancel', exact: true }).click();
     await expect(finalCard).toBeVisible();
-    await draftDetail(resume).getByRole('button', { name: bn ? 'মুছুন' : 'Delete', exact: true }).click();
-    await draftDetail(resume).getByRole('button', { name: bn ? 'মুছে ফেলা নিশ্চিত করুন' : 'Confirm delete', exact: true }).click();
+    await finalCard.getByRole('button', { name: bn ? /^মুছুন:/ : /^Delete:/ }).click();
+    await finalCard.getByRole('button', { name: bn ? 'মুছে ফেলা নিশ্চিত করুন' : 'Confirm delete', exact: true }).click();
     await expect(finalCard).toHaveCount(0);
     expect(await readRows(owner.session, { owner_uid: 'eq.' + owner.id, id: 'eq.' + draftId })).toEqual([]);
     const siblingCard = cards.locator('[data-draft-id="' + siblingDraft!.id + '"]:visible');
@@ -758,15 +756,13 @@ for (const language of ['en', 'bn'] as const) {
       .toBe(marker + '-STALE');
     const forkCard = cards.locator('[data-draft-id="' + fork!.id + '"]:visible');
     await expect(forkCard).toBeVisible();
-    await forkCard.click();
-    await draftDetail(resume).getByRole('button', { name: bn ? 'মুছুন' : 'Delete', exact: true }).click();
-    await draftDetail(resume).getByRole('button', { name: bn ? 'মুছে ফেলা নিশ্চিত করুন' : 'Confirm delete', exact: true }).click();
+    await forkCard.getByRole('button', { name: bn ? /^মুছুন:/ : /^Delete:/ }).click();
+    await forkCard.getByRole('button', { name: bn ? 'মুছে ফেলা নিশ্চিত করুন' : 'Confirm delete', exact: true }).click();
     await expect(forkCard).toHaveCount(0);
     expect((await readRows(owner.session, { owner_uid: 'eq.' + owner.id })).map(row => row.id))
       .toEqual([siblingDraft!.id]);
-    await siblingCard.click();
-    await draftDetail(resume).getByRole('button', { name: bn ? 'মুছুন' : 'Delete', exact: true }).click();
-    await draftDetail(resume).getByRole('button', { name: bn ? 'মুছে ফেলা নিশ্চিত করুন' : 'Confirm delete', exact: true }).click();
+    await siblingCard.getByRole('button', { name: bn ? /^মুছুন:/ : /^Delete:/ }).click();
+    await siblingCard.getByRole('button', { name: bn ? 'মুছে ফেলা নিশ্চিত করুন' : 'Confirm delete', exact: true }).click();
     await expect(siblingCard).toHaveCount(0);
     expect(await readRows(owner.session, { owner_uid: 'eq.' + owner.id })).toEqual([]);
     expect(query('select count(*) from public.sim_payment_transactions')).toBe(paymentCountBefore);

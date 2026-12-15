@@ -228,11 +228,9 @@ test('signed-in Travel Tax draft survives refresh, rechecks passengers and stays
     await expect(exitPrompt).toHaveCount(0);
     const refreshedCard = dashboard.locator('[data-draft-id="' + draftId + '"]:visible');
     await expect(refreshedCard).toBeVisible();
-    await refreshedCard.click();
-    await expect(draftDetail).toBeVisible();
-    await draftDetail.getByRole('button', { name: 'মুছুন', exact: true }).click();
-    await expect(draftDetail.getByRole('button', { name: 'মুছে ফেলা নিশ্চিত করুন', exact: true })).toBeVisible();
-    await draftDetail.getByRole('button', { name: 'মুছে ফেলা নিশ্চিত করুন', exact: true }).click();
+    await refreshedCard.getByRole('button', { name: /^মুছুন:/ }).click();
+    await expect(refreshedCard.getByRole('button', { name: 'মুছে ফেলা নিশ্চিত করুন', exact: true })).toBeVisible();
+    await refreshedCard.getByRole('button', { name: 'মুছে ফেলা নিশ্চিত করুন', exact: true }).click();
     await expect(refreshedCard).toHaveCount(0);
     expect(readPreviewDrafts('user27').some(row => row.id === draftId)).toBe(false);
     expect(readPreviewDrafts('user27').some(row => {
