@@ -1108,6 +1108,11 @@
   gap:12px;
   margin-top:16px;
 }
+@media (min-width: 1280px) {
+  .taxpay-taxpayer-reference .taxpayer-workspace .taxpayer-transaction-panel .taxpayer-transaction-filters:has(> label:nth-of-type(6):last-of-type) {
+    grid-template-columns: repeat(6,minmax(0,1fr));
+  }
+}
 .taxpay-taxpayer-reference .taxpayer-workspace .taxpayer-transaction-panel .taxpayer-transaction-filter--search {grid-column:auto;}
 .taxpay-taxpayer-reference .taxpayer-workspace .taxpayer-transaction-panel .taxpayer-transaction-count {margin:14px 0 8px;}
 .taxpay-taxpayer-reference .taxpayer-workspace .taxpayer-transaction-panel .taxpayer-transaction-row {
