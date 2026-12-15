@@ -571,6 +571,8 @@ test('User1 historical Activity exposes all three correction entries and persist
     await page.getByTestId('taxpayer-login-submit').click();
     await expect(page).toHaveURL(/action=taxpayer_home/);
     await page.goto('/?action=history&scenarioYear=2023-2024');
+    // Fail at the specific unavailable control before the overall context cleanup deadline.
+    page.setDefaultTimeout(15000);
     const recordedPanel=page.locator('.taxpayer-transaction-panel');
     await recordedPanel.getByRole('searchbox').fill('DEMO-PAY-23-01');
     await expect(recordedPanel.locator('tr[data-clickable-row="true"]:visible,li.taxpay-mobile-table-card[role="button"]:visible')).toHaveCount(0);
