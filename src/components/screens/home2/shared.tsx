@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore, type FormEvent, type ReactNode } from 'react'
-import { ArrowRight, CreditCard, FileCheck2, FileText, History, Search, X } from 'lucide-react'
+import { ArrowRight, CreditCard, FileCheck, FileText, History, Search, X } from 'lucide-react'
 import type { Copy } from './i18n'
+import { LineArt, type LineArtName } from './lineArt'
 import { SiteLogo } from '../../layout/SiteLogo'
 import { Home2BrandLink } from './HeaderBrand'
 
@@ -160,41 +161,90 @@ export function SearchPanel({ c, size = 'md', onSearch }: { c: Copy; size?: 'md'
   )
 }
 
-/** Clean 3-step horizontal visual stepper with recipient chips inside All tax payments. */
-export function PaymentStepsTrack({ all, compact = false }: { all: Copy['features']['all']; compact?: boolean }) {
-  const stepIcons = [FileText, CreditCard, FileCheck2]
+const bentoSurface = 'rounded-[20px] ring-1 ring-black/[0.04]'
+const bentoHover =
+  'transition duration-200 ease-in-out hover:ring-black/[0.1] hover:shadow-[0_14px_30px_-18px_rgba(15,29,52,0.28)]'
+
+export type BentoHorizontalTileProps = {
+  benefit: string
+  art: LineArtName
+  title: string
+  body: string
+  onClick: () => void
+  tone: string
+  bodyTone: string
+  accent: string
+  delay: number
+  className?: string
+  compact?: boolean
+}
+
+/** Shared horizontal bento tile matching the approved desktop design across desktop, tablet, and mobile. */
+export function BentoHorizontalTile({
+  benefit,
+  art,
+  title,
+  body,
+  onClick,
+  tone,
+  bodyTone,
+  accent,
+  delay,
+  className = '',
+  compact = false,
+}: BentoHorizontalTileProps) {
   return (
-    <div className={compact ? 'mt-4' : 'mt-6'}>
-      <div className="flex flex-wrap items-center gap-2">
-        {all.chips.map((chip) => (
-          <span
-            key={chip}
-            className="inline-flex items-center rounded-full bg-white/85 px-3 py-1 text-[14px] font-medium text-[#162d53] ring-1 ring-black/[0.06]"
-          >
-            {chip}
-          </span>
-        ))}
-      </div>
-      <ol className={`relative grid grid-cols-3 ${compact ? 'mt-4 gap-2' : 'mt-6 gap-3 pb-1'}`}>
-        <span
-          aria-hidden="true"
-          className={`pointer-events-none absolute right-[16.666%] left-[16.666%] border-t-2 border-dotted border-[#556f99]/75 ${compact ? 'top-[24px]' : 'top-[27px]'}`}
-        />
-        {all.steps.map((step, i) => {
-          const Icon = stepIcons[i] ?? FileText
-          const num = all.stepNumbers[i] ?? `0${i + 1}`
+    <Tile delay={delay} className={className}>
+      <button
+        type="button"
+        data-benefit={benefit}
+        onClick={onClick}
+        className={
+          `home2-press group relative flex h-full w-full items-center justify-between gap-3 overflow-hidden text-left ${compact ? 'px-4 py-4 sm:px-5 sm:py-4.5' : 'px-5 py-4.5'} ` +
+          bentoSurface +
+          ' ' +
+          bentoHover +
+          ' ' +
+          tone
+        }
+      >
+        <div className="min-w-0 flex-1">
+          <h3 className="text-[16px] leading-snug font-bold tracking-[-0.015em] text-[#0f1d34]">{title}</h3>
+          <p className={`mt-1 text-[14px] font-normal leading-snug ${bodyTone}`}>{body}</p>
+        </div>
+        <LineArt name={art} accent={accent} className="size-11 shrink-0 text-[#162d53]" />
+      </button>
+    </Tile>
+  )
+}
+
+/** Connected 3-step horizontal dotted stepper inside All tax payments (responsive across desktop and mobile). */
+export function PaymentStepsTrack({ all, compact = false }: { all: Copy['features']['all']; compact?: boolean }) {
+  const icons = [FileText, CreditCard, FileCheck]
+  return (
+    <div className={`relative pt-1 pb-1 ${compact ? 'mt-5 sm:mt-6' : 'mt-6'}`}>
+      <div
+        aria-hidden="true"
+        className={`pointer-events-none absolute right-[17%] left-[17%] border-t-2 border-dotted border-[#8ea5cb] ${compact ? 'top-[26px] sm:top-[30px]' : 'top-[30px]'}`}
+      />
+      <ol className={`relative z-10 grid grid-cols-3 ${compact ? 'gap-2 sm:gap-3' : 'gap-3'}`}>
+        {all.desktopSteps.map((step, index) => {
+          const Icon = icons[index] ?? FileText
+          const tag = all.desktopStepTags[index] ?? `Step 0${index + 1}`
           return (
-            <li key={step} className="relative z-10 flex min-w-0 flex-col items-center text-center">
+            <li key={step} className="flex min-w-0 flex-col items-center text-center">
               <span
                 aria-hidden="true"
-                className={`grid shrink-0 place-items-center rounded-[14px] bg-white text-[#162d53] shadow-[0_6px_16px_-10px_rgba(15,29,52,0.22)] ring-1 ring-black/[0.04] transition-transform duration-200 ease-in-out group-hover:-translate-y-0.5 ${compact ? 'size-12' : 'size-[54px]'}`}
+                className={`grid shrink-0 place-items-center bg-white text-[#162d53] shadow-[0_2px_8px_rgba(15,29,52,0.06)] ring-1 ring-black/[0.04] ${compact ? 'size-[44px] rounded-[13px] sm:size-[52px] sm:rounded-[14px]' : 'size-[52px] rounded-[14px]'}`}
               >
-                <Icon className="size-5 stroke-[1.75]" />
+                <Icon className={compact ? 'size-[20px] stroke-[1.75] sm:size-[22px]' : 'size-[22px] stroke-[1.75]'} />
               </span>
-              <span className="mt-2.5 block text-[14px] leading-tight font-normal text-[#2b3f60]">
-                {all.stepPrefix} {num}
+              <span
+                className={`block text-[14px] leading-snug font-medium tracking-[0.04em] text-[#4a5c78] uppercase ${compact ? 'mt-2.5 sm:mt-3' : 'mt-3'}`}
+              >
+                {tag}
               </span>
-              <span className="mt-0.5 block text-[14px] leading-snug font-bold text-[#0f1d34] sm:text-[15px]">
+              <span className="mt-0.5 block min-w-0 break-words text-[14px] leading-snug font-bold text-[#0f1d34]">
                 {step}
               </span>
             </li>
@@ -205,35 +255,32 @@ export function PaymentStepsTrack({ all, compact = false }: { all: Copy['feature
   )
 }
 
-/** Informational rows inside the Payment History card; clean unboxed rows with white square icon tiles. */
+/** Clean 2-row inline summary inside the Payment history card (responsive across desktop and mobile). */
 export function HistoryRecordInfo({ history, compact = false }: { history: Copy['features']['history']; compact?: boolean }) {
-  const icons = [History, FileText, FileCheck2]
+  const icons = [History, FileText]
   return (
-    <div data-testid="home2-history-record-info" className={`relative min-w-0 ${compact ? 'mt-3.5' : 'mt-4'}`}>
-      <p className="mb-2.5 text-[14px] leading-snug font-semibold text-[#4e473e]">{history.includes}</p>
-      <div className="divide-y divide-[#cec5b8]">
-        {history.records.map((record, index) => {
-          const Icon = icons[index] ?? FileText
-          return (
-            <div
-              key={record.title}
-              data-testid="home2-history-record-row"
-              className={`flex min-w-0 items-center gap-3 ${index === 0 ? 'pb-2.5' : index === history.records.length - 1 ? 'pt-2.5' : 'py-2.5'}`}
+    <div data-testid="home2-history-record-info" className={`divide-y divide-[#dcd4c7] ${compact ? 'mt-4 sm:mt-5' : 'mt-5'}`}>
+      {history.desktopRecords.map((record, index) => {
+        const Icon = icons[index] ?? FileText
+        return (
+          <div
+            key={record.title}
+            data-testid="home2-history-record-row"
+            className={`flex min-w-0 items-center gap-3.5 ${index === 0 ? 'pb-3.5' : 'pt-3.5'}`}
+          >
+            <span
+              aria-hidden="true"
+              className="grid size-10 shrink-0 place-items-center rounded-[12px] bg-white text-[#162d53] shadow-[0_1px_4px_rgba(15,29,52,0.05)] ring-1 ring-black/[0.04]"
             >
-              <span
-                className="grid size-9 shrink-0 place-items-center rounded-xl bg-white/95 text-[#162d53] shadow-[0_2px_8px_-4px_rgba(15,29,52,0.14)] ring-1 ring-black/[0.04]"
-                aria-hidden="true"
-              >
-                <Icon className="size-[18px] stroke-[1.8]" />
-              </span>
-              <span className="min-w-0 flex-1 break-words">
-                <span className="block text-[14px] leading-snug font-bold text-[#0f1d34]">{record.title}</span>
-                <span className="mt-0.5 block text-[14px] leading-snug font-normal text-[#4e473e]">{record.body}</span>
-              </span>
-            </div>
-          )
-        })}
-      </div>
+              <Icon className="size-[19px] stroke-[1.8]" />
+            </span>
+            <span className="min-w-0 flex-1 break-words">
+              <span className="block text-[14px] leading-snug font-bold text-[#0f1d34]">{record.title}</span>
+              <span className="mt-0.5 block text-[14px] leading-snug text-[#564e44]">{record.body}</span>
+            </span>
+          </div>
+        )
+      })}
     </div>
   )
 }

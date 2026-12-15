@@ -177,12 +177,12 @@ test('mobile bento retains separate travel tax and opens its approved payment mo
   expect(bounds!.x+bounds!.width).toBeLessThanOrEqual(page.viewportSize()!.width+1);
 });
 
-test('mobile public Help entry clears the footer identity area',async({page},info)=>{
+test('mobile public navigation clears the footer identity area',async({page},info)=>{
   test.skip(info.project.name==='desktop-1280','Mobile footer geometry');
   await page.goto('/?action=landing');
   const home2=page.getByTestId('home2-root');
   await expect(home2).toBeVisible();
-  await expect(home2.getByTestId('home2-help-trigger')).toBeVisible();
+  await expect(home2.getByTestId('public-unified-bottom-nav')).toBeVisible();
   await home2.getByTestId('home2-card-guide-action').click();
   await expect(page.getByRole('heading',{name:'Sohojkor user guide'})).toBeVisible();
   await page.evaluate(async()=>{
@@ -192,11 +192,13 @@ test('mobile public Help entry clears the footer identity area',async({page},inf
   });
   const footerBrand=page.getByTestId('public-footer-brand-box');
   await expect(footerBrand).toBeVisible();
-  const help=await page.getByTestId('home2-help-trigger').boundingBox();
+  const activeNav=page.locator('[data-testid="public-unified-bottom-nav"], [data-testid="public-mobile-compact-nav"]').first();
+  await expect(activeNav).toBeVisible();
+  const navBox=await activeNav.boundingBox();
   const identity=await footerBrand.boundingBox();
-  expect(help).not.toBeNull();expect(identity).not.toBeNull();
-  const overlap=help!.x < identity!.x+identity!.width && help!.x+help!.width > identity!.x &&
-    help!.y < identity!.y+identity!.height && help!.y+help!.height > identity!.y;
+  expect(navBox).not.toBeNull();expect(identity).not.toBeNull();
+  const overlap=navBox!.x < identity!.x+identity!.width && navBox!.x+navBox!.width > identity!.x &&
+    navBox!.y < identity!.y+identity!.height && navBox!.y+navBox!.height > identity!.y;
   expect(overlap).toBe(false);
 });
 

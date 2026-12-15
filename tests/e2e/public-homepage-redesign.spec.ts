@@ -302,7 +302,7 @@ test('Home 2 matches the new uploaded Bento palette and monoline artwork',async(
     const root=page.getByTestId('home2-root');
     const desktop=(page.viewportSize()?.width??1280)>=960;
     const labels=lang==='en'?['All tax payments','Payment history','Tax certificates','Corrections & requests','Pay again','Saved drafts']:['সকল কর পরিশোধ','পেমেন্টের ইতিহাস','কর সনদ','সংশোধন ও অনুরোধ','আবার পরিশোধ','সংরক্ষিত খসড়া'];
-    const colors=['rgb(165, 188, 225)','rgb(227, 221, 212)','rgb(206, 207, 235)','rgb(227, 210, 212)',desktop?'rgb(227, 221, 212)':'rgb(204, 228, 235)','rgb(213, 230, 212)'];
+    const colors=['rgb(207, 220, 242)','rgb(235, 229, 220)','rgb(224, 223, 242)','rgb(239, 224, 226)','rgb(236, 230, 220)','rgb(224, 237, 224)'];
     for(const [i,label] of labels.entries()){
       const tile=root.getByRole('button').filter({has:page.getByRole('heading',{name:label,exact:true})});
       await expect(tile).toBeVisible();
@@ -312,11 +312,15 @@ test('Home 2 matches the new uploaded Bento palette and monoline artwork',async(
     await expect(root.getByRole('heading',{name:lang==='en'?'New to paying online?':'অনলাইনে কর দেওয়া নতুন?',exact:true})).toBeVisible();
     await expect(root.getByTestId('home2-card-guide-action')).toBeVisible();
     await expect(root.getByTestId('home2-card-chat-action')).toBeVisible();
-    await root.getByTestId('home2-help-trigger').click();
-    await expect(root.getByTestId('home2-guide-action')).toBeVisible();
-    await expect(root.getByTestId('home2-chat-action')).toBeVisible();
-    await page.keyboard.press('Escape');
-    await expect(root.getByTestId('home2-help-trigger')).toBeFocused();
+    if(desktop){
+      await root.getByTestId('home2-help-trigger').click();
+      await expect(root.getByTestId('home2-guide-action')).toBeVisible();
+      await expect(root.getByTestId('home2-chat-action')).toBeVisible();
+      await page.keyboard.press('Escape');
+      await expect(root.getByTestId('home2-help-trigger')).toBeFocused();
+    } else {
+      await expect(root.getByTestId('public-unified-bottom-nav')).toBeVisible();
+    }
     await expect(root.getByTestId('slider2').locator('[data-testid="slider2-artwork"][data-active="true"] img')).toHaveCount(1);
     expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
   }
@@ -458,8 +462,8 @@ test('Slider 2 protects complete bilingual description lines and removes the All
       await expect(root.getByText(/^(Start here|এখান থেকে শুরু)$/i)).toHaveCount(0);
       const paymentCard=copy.locator('xpath=ancestor::button[1]');
       await expect(paymentCard.locator('ol li')).toHaveCount(3);
-      await expect(paymentCard.getByText(lang==='en'?'Yourself':'নিজের জন্য',{exact:true})).toBeVisible();
-      await expect(paymentCard.getByText(lang==='en'?'Family':'পরিবার',{exact:true})).toBeVisible();
+      await expect(paymentCard.getByText(lang==='en'?'Step 01':'ধাপ ০১',{exact:true})).toBeVisible();
+      await expect(paymentCard.getByText(lang==='en'?'Step 03':'ধাপ ০৩',{exact:true})).toBeVisible();
       // Check every actual text line against the frame and its solid fade edge.
       if(!desktop){
         await expect(slider.locator('.home2-slider2__controls')).toBeHidden();
@@ -558,9 +562,14 @@ for (const lang of ['en', 'bn']) {
     await expect(footer.getByRole('link',{name:/^(Original Home|মূল পাতা|Home 3)$/})).toHaveCount(0);
     await expect(header.getByRole('button')).toHaveCount(1);
     await expect(root.getByTestId('home2-reference')).toBeVisible();
-    await root.getByTestId('home2-help-trigger').click();
-    await expect(root.getByTestId('home2-guide-action')).toBeVisible();
-    await page.keyboard.press('Escape');
+    if (await root.getAttribute('data-viewport') === 'desktop') {
+      await root.getByTestId('home2-help-trigger').click();
+      await expect(root.getByTestId('home2-guide-action')).toBeVisible();
+      await page.keyboard.press('Escape');
+    } else {
+      await expect(root.getByTestId('public-unified-bottom-nav')).toBeVisible();
+      await expect(root.getByTestId('home2-card-guide-action')).toBeVisible();
+    }
     expect(await header.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(2);
     expect(await page.evaluate(() => document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
     await page.goto('/?action=landing&lang='+lang);
@@ -585,14 +594,15 @@ test('Home 2 Payment History reference card preserves its single action and fits
     const root=page.getByTestId('home2-root');
     const card=root.getByRole('button').filter({has:page.getByRole('heading',{name:lang==='en'?'Payment history':'পেমেন্টের ইতিহাস',exact:true})});
     await expect(card).toBeVisible();
-    await expect(card).toContainText(lang==='en'?'Past payments, assessment years and payment certificates.':'আগের পেমেন্ট, করবর্ষ ও পেমেন্ট সনদ।');
     await expect(card).not.toContainText(lang==='en'?'Past payments, assessment years and receipts.':'আগের পেমেন্ট, করবর্ষ ও রসিদ।');
     const panel=card.getByTestId('home2-history-record-info');
-    await expect(panel).toContainText(lang==='en'?'Each record includes':'প্রতিটি রেকর্ডে রয়েছে');
     const rows=panel.getByTestId('home2-history-record-row');
-    await expect(rows).toHaveCount(3);
-    const expected=lang==='en'?[['Payment activity','Every payment by date, amount and status'],['Tax ledger','Assessment year debit, credit and balance entries'],['Payment certificates','View available payment certificates']]:[['পেমেন্ট কার্যক্রম','তারিখ, পরিমাণ ও অবস্থা অনুযায়ী প্রতিটি পেমেন্ট'],['কর লেজার','করবর্ষ অনুযায়ী ডেবিট, ক্রেডিট ও ব্যালেন্স রেকর্ড'],['পেমেন্ট সনদ','উপলব্ধ পেমেন্ট সনদ দেখুন']];
-    for(let i=0;i<3;i++){
+    await expect(card).toContainText(lang==='en'?'Every payment. One place.':'প্রতিটি পেমেন্ট। এক জায়গায়।');
+    await expect(rows).toHaveCount(2);
+    const expected=lang==='en'
+      ? [['Payment activity','Self & beneficiary payments'],['Tax ledger','Liabilities & balances']]
+      : [['পেমেন্ট কার্যক্রম','নিজের ও সুবিধাভোগীর পেমেন্ট'],['কর লেজার','দায় ও ব্যালেন্স']];
+    for(let i=0;i<2;i++){
       await expect(rows.nth(i)).toContainText(expected[i][0]);
       await expect(rows.nth(i)).toContainText(expected[i][1]);
       expect(await rows.nth(i).evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(2);
@@ -615,7 +625,7 @@ test('Home 2 payment record wording and unchanged destinations EN/BN', async ({p
     expect(c.find.noRecordHint).toBe(bn?'আপনার চালান, টোকেন বা লেনদেনের রেফারেন্স যাচাই করুন, অথবা সব পেমেন্ট দেখতে লগইন করুন।':'Check your challan, token or transaction reference, or log in to see all your payments.');
     await page.goto('/?action=home-2&lang='+lang);
     const root=page.getByTestId('home2-root');
-    await expect(root.getByText(bn?'পেমেন্টের তথ্য দেখুন':'Review payment details',{exact:true})).toBeVisible();
+    await expect(root.getByText(bn?'তথ্য যাচাই':'Review details',{exact:true})).toBeVisible();
     await expect(root.getByText(bn?'এনক্রিপ্টেড পেমেন্ট ও পেমেন্ট রেকর্ড অনুসন্ধান।':'Encrypted payments and payment record lookup.',{exact:true})).toBeVisible();
     await expect(root.getByText(bn?'রসিদ নিন':'Get your receipt',{exact:true})).toHaveCount(0);
     await expect(root.getByText(bn?'পেমেন্টের অবস্থা ও রসিদ':'Payment status & receipt',{exact:true})).toHaveCount(0);
@@ -651,25 +661,27 @@ test('Home 2 Other Tax and Help retain bilingual action access',async({page})=>{
     expect(Math.abs(otherBounds.y-payBounds.y)).toBeLessThanOrEqual(2);
     await actions.getByTestId('home2-other').click();
     await expect(page.getByRole('dialog')).toBeVisible();
-    await page.goto('/?action=home-2&lang='+lang);
-    const trigger=root.getByTestId('home2-help-trigger');
-    await trigger.focus();
-    await expect(trigger).toBeFocused();
-    await trigger.press('Enter');
-    await expect(trigger).toHaveAttribute('aria-expanded','true');
-    await root.getByTestId('home2-guide-action').focus();
-    await expect(root.getByTestId('home2-guide-action')).toBeFocused();
-    await page.keyboard.press('Escape');
-    await expect(trigger).toHaveAttribute('aria-expanded','false');
-    await expect(trigger).toBeFocused();
-    await trigger.click();
-    await expect(trigger).toHaveAttribute('aria-expanded','true');
-    await root.getByTestId('home2-chat-action').click();
-    await expect(page.locator('#public-help-panel')).toBeVisible();
-    await page.goto('/?action=home-2&lang='+lang);
-    await trigger.click();
-    await root.getByTestId('home2-guide-action').click();
-    await expect(page).toHaveURL(/action=user_guide/);
+    if ((page.viewportSize()?.width ?? 1280) >= 960) {
+      await page.goto('/?action=home-2&lang='+lang);
+      const trigger=root.getByTestId('home2-help-trigger');
+      await trigger.focus();
+      await expect(trigger).toBeFocused();
+      await trigger.press('Enter');
+      await expect(trigger).toHaveAttribute('aria-expanded','true');
+      await root.getByTestId('home2-guide-action').focus();
+      await expect(root.getByTestId('home2-guide-action')).toBeFocused();
+      await page.keyboard.press('Escape');
+      await expect(trigger).toHaveAttribute('aria-expanded','false');
+      await expect(trigger).toBeFocused();
+      await trigger.click();
+      await expect(trigger).toHaveAttribute('aria-expanded','true');
+      await root.getByTestId('home2-chat-action').click();
+      await expect(page.locator('#public-help-panel')).toBeVisible();
+      await page.goto('/?action=home-2&lang='+lang);
+      await trigger.click();
+      await root.getByTestId('home2-guide-action').click();
+      await expect(page).toHaveURL(/action=user_guide/);
+    }
     await page.goto('/?action=home-2&lang='+lang);
     await root.getByTestId('home2-card-guide-action').focus();
     await expect(root.getByTestId('home2-card-guide-action')).toBeFocused();
@@ -683,7 +695,7 @@ test('Home 2 Other Tax and Help retain bilingual action access',async({page})=>{
   }
 });
 
-// HP-03: this income-only shortcut keeps its existing action and fits narrow phones.
+// HP-03: floating mobile Pay tax CTA keeps its approved bilingual copy and preserves entry.
 test('Home 2 mobile income-tax shortcut uses approved bilingual copy and preserves entry',async({page})=>{
   await page.emulateMedia({reducedMotion:'reduce'});
   for(const width of [320,375]){
@@ -691,8 +703,8 @@ test('Home 2 mobile income-tax shortcut uses approved bilingual copy and preserv
     for(const lang of ['en','bn']){
       await page.goto('/?action=home-2&lang='+lang);
       const root=page.getByTestId('home2-root');
-      const nav=root.getByRole('navigation',{name:lang==='en'?'Home':'হোম',exact:true});
-      const action=nav.getByRole('button',{name:lang==='en'?'Pay income tax':'আয়কর পরিশোধ করুন',exact:true});
+      const nav=root.getByTestId('public-unified-bottom-nav');
+      const action=nav.locator('[data-mobile-dock-pay="true"]');
       await expect(action).toBeVisible();
       const bounds=await action.boundingBox();
       const navBounds=await nav.boundingBox();

@@ -1,9 +1,10 @@
 import { useState } from 'react'
-import { MessageCircle } from 'lucide-react'
+import { ArrowRight, MessageCircle } from 'lucide-react'
 import { Slider2 } from '../Slider2'
 import { MobileHeaderBrand } from '../HeaderBrand'
-import { LineArt, type LineArtName } from '../lineArt'
+import { LineArt } from '../lineArt'
 import {
+  BentoHorizontalTile,
   HistoryRecordInfo,
   PaymentStepsTrack,
   SearchPanel,
@@ -15,8 +16,10 @@ import {
 import {
   Home2HeaderBar,
   PublicMobileBottomNav,
+  PublicMobileCompactNav,
   PublicMobileFooter,
   PublicMobileMenuButton,
+  usePublicMobileNavCompact,
 } from '../../../layout/PublicShellShared'
 import { PublicSignedInMenuDrawer } from '../../../layout/PublicSignedInMenuDrawer'
 
@@ -28,9 +31,10 @@ export function MobileView({ c, onAction, onSearch, signedIn, unreadNotification
   const open = (action: Home2Action) => () => onAction(action)
   const tablet = useMediaQuery('(min-width: 640px)')
   const [menuOpen, setMenuOpen] = useState(false)
+  const { compact, resetCompact } = usePublicMobileNavCompact({ disabled: menuOpen })
 
   return (
-    <div className="min-h-screen w-full bg-[#f5f7fb] pb-36">
+    <div className="min-h-screen w-full bg-[#f5f7fb] pb-[calc(112px+env(safe-area-inset-bottom))]">
       <Home2HeaderBar
         variant="mobile"
         brand={<MobileHeaderBrand />}
@@ -49,6 +53,8 @@ export function MobileView({ c, onAction, onSearch, signedIn, unreadNotification
         onLogin={open('login')}
         onNotifications={open('notifications')}
         onProfile={open('profile')}
+        inert={compact}
+        className={compact ? 'public-mobile-header--hidden' : ''}
       />
       <section aria-label={c.section.title} className="mx-auto w-full max-w-[920px] space-y-3.5 px-4 pt-3.5 sm:px-6 sm:pt-4">
         {/* Slider 2: existing CMS, Home 2 presentation (untouched) */}
@@ -59,14 +65,16 @@ export function MobileView({ c, onAction, onSearch, signedIn, unreadNotification
         <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
           <Tile
             delay={80}
-            className="home2-v2-type flex flex-col justify-between rounded-[22px] bg-white p-4 ring-1 ring-[#dfe5ee] sm:p-5"
+            className="home2-v2-type flex flex-col justify-between rounded-[20px] bg-white p-4 ring-1 ring-[#dfe5ee] sm:p-5"
           >
             <div className="flex items-start justify-between gap-3" data-testid="home2-record-heading">
               <div className="min-w-0">
                 <h2 className="pt-0.5 text-[18px] leading-snug font-bold tracking-[-0.015em] text-[#0f1d34]">
                   {c.find.title}
                 </h2>
-                <p className="mt-1 text-[14px] leading-snug font-normal text-[#4d5b72]">{c.find.body}</p>
+                <p className="mt-1 text-[14px] font-normal leading-snug text-[#4e5b73]">
+                  {c.find.body}
+                </p>
               </div>
               <LineArt name="search" accent="#cad8ef" className="size-11 shrink-0 text-[#162d53]" />
             </div>
@@ -77,22 +85,25 @@ export function MobileView({ c, onAction, onSearch, signedIn, unreadNotification
 
           {tablet && (
             <Tile delay={120} className="home2-v2-type flex flex-col">
-              <div className={'flex flex-1 flex-col justify-between gap-3.5 bg-[#dfedf0] p-5 ' + surface}>
-                <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3 gap-y-1">
-                  <h3 className="pt-0.5 text-[18px] leading-snug font-bold tracking-[-0.015em] text-[#0f1d34]">
+              <div className={'flex flex-1 flex-col justify-between gap-3.5 bg-[#d5e8ed] p-5 ' + surface}>
+                <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3">
+                  <h3 className="col-start-1 row-start-1 pt-0.5 text-[18px] leading-snug font-bold tracking-[-0.015em] text-[#0f1d34]">
                     {c.help.title}
                   </h3>
-                  <LineArt name="guide" accent="#bfd9e0" className="row-span-2 size-11 shrink-0 text-[#162d53]" />
-                  <p className="text-[14px] leading-snug font-normal text-[#39535b]">{c.help.body}</p>
+                  <p className="col-start-1 row-start-2 mt-1 text-[14px] font-normal leading-snug text-[#3d5663]">
+                    {c.help.body}
+                  </p>
+                  <LineArt name="guide" accent="#b9d8e0" className="col-start-2 row-span-2 size-12 shrink-0 text-[#162d53]" />
                 </div>
                 <div className="grid grid-cols-2 gap-2.5">
                   <button
                     type="button"
                     data-testid="home2-card-guide-action"
                     onClick={open('guide')}
-                    className="home2-press flex min-h-11 min-w-0 items-center justify-center rounded-xl bg-white px-2.5 text-[14px] font-semibold whitespace-nowrap text-[#0f1d34] shadow-[0_1px_2px_rgba(15,29,52,0.04)] ring-1 ring-black/[0.04] transition duration-200 ease-in-out hover:bg-[#f7fafc]"
+                    className="home2-press flex min-h-11 min-w-0 items-center justify-center gap-1.5 rounded-xl bg-white px-2.5 text-[14px] font-semibold whitespace-nowrap text-[#0f1d34] shadow-[0_1px_2px_rgba(15,29,52,0.04)] ring-1 ring-black/[0.04] transition duration-200 ease-in-out hover:bg-[#f7fafc]"
                   >
-                    {c.help.guide}
+                    <span className="truncate">{c.help.guide}</span>
+                    <ArrowRight className="size-4 shrink-0 text-[#162d53]" aria-hidden="true" />
                   </button>
                   <button
                     type="button"
@@ -116,14 +127,14 @@ export function MobileView({ c, onAction, onSearch, signedIn, unreadNotification
             </h2>
           </Tile>
 
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-6 sm:gap-3.5">
-            <Tile delay={180} className="col-span-2 sm:col-span-6">
+          <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-6">
+            <Tile delay={180} className="sm:col-span-6">
               <button
                 type="button"
                 data-benefit="payments"
                 onClick={open('pay')}
                 className={
-                  'home2-press group relative block w-full overflow-hidden bg-[#a5bce1] p-4 text-left transition duration-200 ease-in-out sm:p-5 ' +
+                  'home2-press group relative block w-full overflow-hidden bg-[#cfdcf2] p-4 text-left transition duration-200 ease-in-out sm:p-5 ' +
                   surface
                 }
               >
@@ -132,21 +143,21 @@ export function MobileView({ c, onAction, onSearch, signedIn, unreadNotification
                     <h3 className="text-[20px] leading-tight font-bold tracking-[-0.02em] text-[#0f1d34]">
                       {f.all.title}
                     </h3>
-                    <p className="mt-1 text-[14px] leading-snug font-normal text-[#243959]">{f.all.body}</p>
+                    <p className="mt-1 text-[14px] font-normal leading-snug text-[#3d4e6b]">{f.all.desktopBody}</p>
                   </div>
-                  <LineArt name="paymentCard" accent="#8ca8d6" className="size-12 shrink-0 text-[#162d53] sm:size-14" />
+                  <LineArt name="paymentCard" accent="#b4c9ec" className="size-13 shrink-0 text-[#162d53] sm:size-[60px]" />
                 </div>
                 <PaymentStepsTrack all={f.all} compact />
               </button>
             </Tile>
 
-            <Tile delay={220} className="col-span-2 sm:col-span-3">
+            <Tile delay={220} className="sm:col-span-3">
               <button
                 type="button"
                 data-benefit="history"
                 onClick={open('history')}
                 className={
-                  'home2-press group relative flex h-full w-full flex-col justify-between overflow-hidden bg-[#e3ddd4] p-4 text-left transition duration-200 ease-in-out sm:p-5 ' +
+                  'home2-press group relative flex h-full w-full flex-col justify-between overflow-hidden bg-[#ebe5dc] p-4 text-left transition duration-200 ease-in-out sm:p-5 ' +
                   surface
                 }
               >
@@ -155,100 +166,104 @@ export function MobileView({ c, onAction, onSearch, signedIn, unreadNotification
                     <h3 className="text-[18px] leading-snug font-bold tracking-[-0.015em] text-[#0f1d34]">
                       {f.history.title}
                     </h3>
-                    <p className="mt-1 text-[14px] leading-snug font-normal text-[#4e473e]">{f.history.body}</p>
+                    <p className="mt-1 text-[14px] font-normal leading-snug text-[#564e44]">{f.history.desktopBody}</p>
                   </div>
-                  <LineArt name="receipts" accent="#d2c9bc" className="size-11 shrink-0 text-[#162d53]" />
+                  <LineArt name="receipts" accent="#d9d0c2" className="size-11 shrink-0 text-[#162d53]" />
                 </div>
                 <HistoryRecordInfo history={f.history} compact />
               </button>
             </Tile>
 
-            <div className="col-span-2 grid grid-cols-2 gap-3 sm:col-span-3 sm:flex sm:flex-col sm:gap-3.5">
-              <MobileBentoTile
+            <div className="flex flex-col gap-3.5 sm:col-span-3">
+              <BentoHorizontalTile
                 benefit="certificates"
                 delay={260}
                 art="certificate"
                 title={f.certs.title}
                 body={f.certs.body}
                 onClick={open('certificates')}
-                tone="bg-[#cecfeb]"
-                bodyTone="text-[#3e3e58]"
-                accent="#b9bade"
-                compactMobile
-                className="h-full sm:flex-1"
+                tone="bg-[#e0dff2]"
+                bodyTone="text-[#4b4c6b]"
+                accent="#c9c8e6"
+                className="flex-1"
+                compact
               />
-              <MobileBentoTile
+              <BentoHorizontalTile
                 benefit="corrections"
                 delay={300}
                 art="edit"
                 title={f.corrections.title}
                 body={f.corrections.body}
                 onClick={open('corrections')}
-                tone="bg-[#e3d2d4]"
-                bodyTone="text-[#564145]"
-                accent="#d4bcc0"
-                compactMobile
-                className="h-full sm:flex-1"
+                tone="bg-[#efe0e2]"
+                bodyTone="text-[#5d484c]"
+                accent="#dec4c7"
+                className="flex-1"
+                compact
               />
             </div>
 
-            <MobileBentoTile
-              benefit="pay-again"
-              delay={340}
-              art="repeat"
-              title={f.again.title}
-              body={f.again.body}
-              onClick={open('again')}
-              tone="bg-[#cce4eb]"
-              bodyTone="text-[#354f57]"
-              accent="#b4d5df"
-              compactMobile
-              className="col-span-1 h-full sm:col-span-2"
-            />
-            <MobileBentoTile
-              benefit="saved-drafts"
-              delay={380}
-              art="folder"
-              title={f.drafts.title}
-              body={f.drafts.body}
-              onClick={open('drafts')}
-              tone="bg-[#d5e6d4]"
-              bodyTone="text-[#394b3c]"
-              accent="#bed7bd"
-              compactMobile
-              className="col-span-1 h-full sm:col-span-2"
-            />
-            <MobileBentoTile
-              benefit="security"
-              delay={420}
-              art="shield"
-              title={f.secure.title}
-              body={f.secure.body}
-              onClick={open('security')}
-              tone="bg-[#d9e5f5]"
-              bodyTone="text-[#3d4d66]"
-              accent="#bfd2ec"
-              className="col-span-2 sm:col-span-2"
-            />
+            <div className="grid grid-cols-1 gap-3.5 sm:col-span-6 sm:grid-cols-2 md:grid-cols-3">
+              <BentoHorizontalTile
+                benefit="pay-again"
+                delay={340}
+                art="repeat"
+                title={f.again.title}
+                body={f.again.body}
+                onClick={open('again')}
+                tone="bg-[#ece6dc]"
+                bodyTone="text-[#564e44]"
+                accent="#d9d0c2"
+                compact
+              />
+              <BentoHorizontalTile
+                benefit="saved-drafts"
+                delay={380}
+                art="folder"
+                title={f.drafts.title}
+                body={f.drafts.body}
+                onClick={open('drafts')}
+                tone="bg-[#e0ede0]"
+                bodyTone="text-[#425645]"
+                accent="#c6dec6"
+                compact
+              />
+              <BentoHorizontalTile
+                benefit="security"
+                delay={420}
+                art="shield"
+                title={f.secure.title}
+                body={f.secure.body}
+                onClick={open('security')}
+                tone="bg-[#dfe7f5]"
+                bodyTone="text-[#42536e]"
+                accent="#c3d3ec"
+                className="sm:col-span-2 md:col-span-1"
+                compact
+              />
+            </div>
 
             {!tablet && (
-              <Tile delay={460} className="col-span-2">
-                <div className={'flex flex-col justify-between gap-3.5 bg-[#dfedf0] p-4 ' + surface}>
-                  <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3 gap-y-1">
-                    <h3 className="pt-0.5 text-[18px] leading-snug font-bold tracking-[-0.015em] text-[#0f1d34]">
+              <Tile delay={460}>
+                <div className={'flex flex-col justify-between gap-3.5 bg-[#d5e8ed] p-4 ' + surface}>
+                  <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3">
+                    <h3 className="col-start-1 row-start-1 pt-0.5 text-[18px] leading-snug font-bold tracking-[-0.015em] text-[#0f1d34]">
                       {c.help.title}
                     </h3>
-                    <LineArt name="guide" accent="#bfd9e0" className="row-span-2 size-11 shrink-0 text-[#162d53]" />
-                    <p className="text-[14px] leading-snug font-normal text-[#39535b]">{c.help.body}</p>
+                    <p className="col-start-1 row-start-2 mt-1 text-[14px] font-normal leading-snug text-[#3d5663]">
+                      {c.help.body}
+                    </p>
+                    <LineArt name="guide" accent="#b9d8e0" className="col-start-2 row-span-2 size-12 shrink-0 text-[#162d53]" />
                   </div>
                   <div className="grid grid-cols-2 gap-2.5">
                     <button
                       type="button"
                       data-testid="home2-card-guide-action"
                       onClick={open('guide')}
-                      className="home2-press flex min-h-11 min-w-0 items-center justify-center rounded-xl bg-white px-2.5 text-[14px] font-semibold text-[#0f1d34] shadow-[0_1px_2px_rgba(15,29,52,0.04)] ring-1 ring-black/[0.04] transition duration-200 ease-in-out hover:bg-[#f7fafc]"
+                      className="home2-press flex min-h-11 min-w-0 items-center justify-center gap-1.5 rounded-xl bg-white px-2.5 text-[14px] font-semibold text-[#0f1d34] shadow-[0_1px_2px_rgba(15,29,52,0.04)] ring-1 ring-black/[0.04] transition duration-200 ease-in-out hover:bg-[#f7fafc]"
                     >
-                      {c.help.guide}
+                      <span className="truncate">{c.help.guide}</span>
+                      <ArrowRight className="size-4 shrink-0 text-[#162d53]" aria-hidden="true" />
                     </button>
                     <button
                       type="button"
@@ -271,81 +286,23 @@ export function MobileView({ c, onAction, onSearch, signedIn, unreadNotification
         </div>
       </section>
 
-      {!menuOpen && (
-        <PublicMobileBottomNav c={c} activeKey="home" ariaLabel={c.nav.home} onAction={onAction} />
+      {!compact && !menuOpen && (
+        <PublicMobileBottomNav c={c} activeKey="home" onAction={onAction} />
+      )}
+      {compact && !menuOpen && (
+        <PublicMobileCompactNav
+          c={c}
+          signedIn={signedIn}
+          activeKey="home"
+          menuOpen={menuOpen}
+          onOpenMenu={signedIn ? () => setMenuOpen(true) : undefined}
+          onAction={onAction}
+          onResetCompact={resetCompact}
+        />
       )}
       {signedIn && (
         <PublicSignedInMenuDrawer open={menuOpen} onClose={() => setMenuOpen(false)} />
       )}
     </div>
-  )
-}
-
-type TileProps = {
-  benefit: string
-  art: LineArtName
-  title: string
-  body: string
-  onClick: () => void
-  tone: string
-  bodyTone: string
-  accent: string
-  delay: number
-  compactMobile?: boolean
-  className?: string
-}
-
-function MobileBentoTile({
-  benefit,
-  art,
-  title,
-  body,
-  onClick,
-  tone,
-  bodyTone,
-  accent,
-  delay,
-  compactMobile = false,
-  className = '',
-}: TileProps) {
-  const layoutClasses = compactMobile
-    ? 'flex-col items-start justify-between gap-3 p-3.5 sm:flex-row sm:items-center sm:justify-between sm:gap-3.5 sm:px-5 sm:py-4'
-    : 'flex-row items-center justify-between gap-3.5 px-4 py-4 sm:px-5'
-  return (
-    <Tile delay={delay} className={className}>
-      <button
-        type="button"
-        data-benefit={benefit}
-        onClick={onClick}
-        className={
-          `home2-press group relative flex h-full w-full overflow-hidden text-left transition duration-200 ease-in-out ${layoutClasses} ` +
-          surface +
-          ' ' +
-          tone
-        }
-      >
-        {compactMobile ? (
-          <>
-            <LineArt name={art} accent={accent} className="size-10 shrink-0 text-[#162d53] sm:order-2 sm:size-11" />
-            <div className="min-w-0 w-full flex-1 sm:order-1">
-              <h3 className="break-words text-[14px] leading-[1.35] font-bold tracking-[-0.015em] text-[#0f1d34]">
-                {title}
-              </h3>
-              <p className={`mt-1 break-words text-[14px] leading-[1.35] font-normal sm:leading-snug ${bodyTone}`}>{body}</p>
-            </div>
-          </>
-        ) : (
-          <>
-            <div className="min-w-0 flex-1">
-              <h3 className="break-words text-[16px] leading-snug font-bold tracking-[-0.015em] text-[#0f1d34]">
-                {title}
-              </h3>
-              <p className={`mt-1 break-words text-[14px] leading-snug font-normal ${bodyTone}`}>{body}</p>
-            </div>
-            <LineArt name={art} accent={accent} className="size-11 shrink-0 text-[#162d53]" />
-          </>
-        )}
-      </button>
-    </Tile>
   )
 }

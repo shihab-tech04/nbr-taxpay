@@ -9,8 +9,7 @@ test('public header, user-guide topics, footer links, language and browser histo
   if(page.viewportSize()!.width<=900){
     const bottomNav=page.getByTestId('public-unified-bottom-nav');
     await expect(bottomNav).toBeVisible();
-    await bottomNav.getByRole('button',{name:'Help'}).click();
-    await page.getByTestId('home2-guide-action').click();
+    await bottomNav.getByRole('button',{name:'Guide',exact:true}).click();
   } else {
     await expect(page.getByTestId('unified-top-nav').getByRole('navigation')).toHaveCount(0);
   }

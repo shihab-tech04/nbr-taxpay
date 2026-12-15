@@ -10,7 +10,6 @@ import {
   LayoutDashboard,
   LogIn,
   Menu,
-  MessageCircle,
   Plus,
   SearchCheck,
   ShieldAlert,
@@ -21,7 +20,7 @@ import {
 import nbrArtwork from '../../assets/nbr-original-ws01.png';
 import { PublicBrandLockup, type PublicBrandLockupProps } from './PublicBrandLockup';
 import type { Copy } from '../screens/home2/i18n';
-import { Home2HelpMenu, Logo, type Home2Action } from '../screens/home2/shared';
+import { Logo, type Home2Action } from '../screens/home2/shared';
 import {
   createInitialMobileNavScrollState,
   resolvePublicCompactHomeAction,
@@ -454,9 +453,10 @@ export function PublicMobileMenuButton({
 }
 
 /**
- * Unified 5-slot public mobile bottom navigation shared by Home2 mobile views
- * and public supporting routes: prominent Pay income tax primary CTA plus
- * Home, Guide, Report, and Help disclosure menu.
+ * Unified floating public mobile bottom navigation shared by Home2 mobile views
+ * and public supporting routes: matches the approved logged-in floating pill
+ * design (Home | Guide | Report inside a white floating pill + separate blue
+ * '+ Pay tax' primary CTA).
  */
 export function PublicMobileBottomNav({
   c,
@@ -469,6 +469,7 @@ export function PublicMobileBottomNav({
   ariaLabel?: string;
   onAction: (action: Home2Action) => void;
 }) {
+  const bn = c.langSwitch === 'English';
   const tabs: readonly { key: Exclude<PublicBottomNavKey, null>; icon: LucideIcon; label: string; action: Home2Action }[] = [
     { key: 'home', icon: Home, label: c.nav.home, action: 'home' },
     { key: 'guide', icon: CircleHelp, label: c.nav.guideShort, action: 'guide' },
@@ -477,20 +478,11 @@ export function PublicMobileBottomNav({
 
   return (
     <nav
-      aria-label={ariaLabel ?? c.nav.home}
+      aria-label={ariaLabel ?? (bn ? 'মোবাইল প্রধান নেভিগেশন' : 'Mobile primary navigation')}
       data-home2-view="chrome"
       data-testid="public-unified-bottom-nav"
       className="home2-v2-type public-mobile-dock"
     >
-      <button
-        type="button"
-        onClick={() => onAction('pay')}
-        className="public-mobile-dock__pay"
-        data-mobile-dock-pay="true"
-      >
-        <Plus size={PUBLIC_MOBILE_ICON_SIZE} strokeWidth={2.15} aria-hidden="true" />
-        <span>{c.payTax}</span>
-      </button>
       <div className="public-mobile-dock__pill">
         {tabs.map((tab, index) => {
           const active = activeKey === tab.key;
@@ -504,24 +496,23 @@ export function PublicMobileBottomNav({
                 aria-current={active ? 'page' : undefined}
                 className={`public-mobile-dock__tab${active ? ' public-mobile-dock__tab--active' : ''}`}
               >
-                <Icon size={18} strokeWidth={PUBLIC_MOBILE_ICON_STROKE} aria-hidden="true" />
+                <Icon size={PUBLIC_MOBILE_ICON_SIZE} strokeWidth={PUBLIC_MOBILE_ICON_STROKE} aria-hidden="true" />
                 <span className="public-mobile-dock__label">{tab.label}</span>
               </button>
             </React.Fragment>
           );
         })}
-        <span aria-hidden="true" className="public-mobile-dock__divider" />
-        <div className="public-mobile-dock__help-slot">
-          <Home2HelpMenu
-            c={c}
-            onAction={onAction}
-            triggerClass="public-mobile-dock__tab public-mobile-dock__tab--help"
-          >
-            <MessageCircle size={18} strokeWidth={PUBLIC_MOBILE_ICON_STROKE} aria-hidden="true" />
-            <span className="public-mobile-dock__label">{c.nav.help}</span>
-          </Home2HelpMenu>
-        </div>
       </div>
+      <button
+        type="button"
+        onClick={() => onAction('pay')}
+        aria-label={bn ? 'কর পরিশোধ করুন' : 'Pay tax'}
+        className="public-mobile-dock__pay"
+        data-mobile-dock-pay="true"
+      >
+        <Plus size={PUBLIC_MOBILE_ICON_SIZE} strokeWidth={2.15} aria-hidden="true" />
+        <span>{bn ? 'কর পরিশোধ' : 'Pay tax'}</span>
+      </button>
     </nav>
   );
 }

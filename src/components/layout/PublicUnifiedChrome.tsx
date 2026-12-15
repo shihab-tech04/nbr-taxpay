@@ -10,8 +10,10 @@ import {
   Home2DesktopFooterBar,
   Home2HeaderBar,
   PublicMobileBottomNav,
+  PublicMobileCompactNav,
   PublicMobileFooter,
   PublicMobileMenuButton,
+  usePublicMobileNavCompact,
   type PublicBottomNavKey,
 } from './PublicShellShared';
 import { PublicSignedInMenuDrawer } from './PublicSignedInMenuDrawer';
@@ -41,6 +43,7 @@ export function PublicUnifiedChrome({ children }: { children: React.ReactNode })
   const desktop = useMediaQuery('(min-width: 960px)');
   const [helpRequest, setHelpRequest] = useState(0);
   const [menuOpen, setMenuOpen] = useState(false);
+  const { compact, resetCompact } = usePublicMobileNavCompact({ disabled: desktop || menuOpen });
   const helpTrigger = useRef<HTMLElement | null>(null);
   const c = copy[language];
   const bn = language === 'bn';
@@ -141,6 +144,8 @@ export function PublicUnifiedChrome({ children }: { children: React.ReactNode })
         onLogin={() => onAction('login')}
         onNotifications={() => onAction('notifications')}
         onProfile={() => onAction('profile')}
+        inert={!desktop && compact}
+        className={!desktop && compact ? 'public-mobile-header--hidden' : ''}
       />
       {children}
       {desktop ? (
@@ -158,8 +163,19 @@ export function PublicUnifiedChrome({ children }: { children: React.ReactNode })
       ) : (
         <>
           <PublicMobileFooter c={c} onAction={onAction} />
-          {!menuOpen && (
+          {!compact && !menuOpen && (
             <PublicMobileBottomNav c={c} activeKey={activeKey} onAction={onAction} />
+          )}
+          {compact && !menuOpen && (
+            <PublicMobileCompactNav
+              c={c}
+              signedIn={signedIn}
+              activeKey={activeKey}
+              menuOpen={menuOpen}
+              onOpenMenu={signedIn ? () => setMenuOpen(true) : undefined}
+              onAction={onAction}
+              onResetCompact={resetCompact}
+            />
           )}
           {signedIn && (
             <PublicSignedInMenuDrawer open={menuOpen} onClose={() => setMenuOpen(false)} />
