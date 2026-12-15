@@ -106,10 +106,16 @@ export function TaxPayActiveFilterChips({filters,clearLabel,onClear,language='en
 }) {
   if(!filters.length)return null;
   const bn=language==='bn';
+  const clearSearch=bn?'অনুসন্ধান মুছুন':'Clear search';
+  const chipLabel=(filter:TaxPayActiveFilter)=>{
+    const remove=(bn?'ফিল্টার সরান: ':'Remove filter: ')+filter.label;
+    const label=filter.accessibleLabel??(filter.key==='search'?clearSearch:remove);
+    return label===clearLabel?remove:label;
+  };
   return <div className="taxpay-office-active-filters" aria-label={bn?'সক্রিয় টেবিল ফিল্টার':'Active table filters'}>
     <div className="taxpay-office-active-filters__chips">{filters.map(filter=>
       <button type="button" key={filter.key} className="taxpay-office-active-filters__chip"
-        aria-label={filter.accessibleLabel??(filter.key==='search'?(bn?'অনুসন্ধান মুছুন':'Clear search'):(bn?'ফিল্টার সরান: ':'Remove filter: ')+filter.label)}
+        aria-label={chipLabel(filter)}
         onClick={filter.onRemove}>
         <span>{filter.label}</span><X size={13} aria-hidden="true"/>
       </button>

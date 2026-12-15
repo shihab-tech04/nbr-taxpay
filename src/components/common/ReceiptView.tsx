@@ -253,6 +253,7 @@ export const ReceiptView: React.FC<ReceiptViewProps> = ({ receipt, onBack, embed
 
   if (!embedded) return (
     <TaxPayModal title={canViewCertificate ? (bn ? 'পেমেন্ট সনদ' : 'Payment certificate') : labels.title} service="status" className="receipt-modal" footer={<></>}
+      ariaLabel={canViewCertificate ? (bn ? 'সহজকর পেমেন্ট সনদ' : 'Sohojkor payment certificate') : undefined}
       closeIconLabel={bn ? 'বন্ধ করুন' : 'Close modal'}
       onClose={onBack ?? (() => navigate('history'))}>
       <ReceiptView receipt={receipt} embedded certificate={certificate} onBack={onBack} backLabel={backLabel} onNewPayment={onNewPayment}
