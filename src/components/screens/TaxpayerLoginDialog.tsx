@@ -25,9 +25,7 @@ function demoTinForAccount(id: DemoUserId): string {
 }
 function resolveDemoAccountId(input: string): DemoUserId | null {
   const trimmed = input.trim();
-  if (!trimmed) return null;
-  const direct = getDemoUser(trimmed);
-  if (direct) return direct.id;
+  if (!/^\d{12}$/.test(trimmed)) return null;
   const byTin = resolveDemoUserIdFromTin(trimmed);
   return byTin ? (getDemoUser(byTin)?.id ?? null) : null;
 }
@@ -103,7 +101,7 @@ export function TaxpayerLoginDialog({ onClose, onSuccess, preservePaymentJourney
   }) : [];
   const choosePreview=(id:DemoUserId)=>{
     // Credentials here identify fictional public QA profiles only; never auto-fill real Auth credentials.
-    setUserId(id);
+    setUserId(demoTinForAccount(id));
     setPassword(id);
     setError(null);
     setSuggestionsOpen(false);
@@ -224,20 +222,21 @@ export function TaxpayerLoginDialog({ onClose, onSuccess, preservePaymentJourney
         data-demo-login-step={step} onSubmit={submit} noValidate>
         {step==='credentials'&&<>
         <div className="taxpayer-login-field">
-          <label htmlFor="taxpayer-login-user-id">{bn ? 'ইউজার আইডি' : 'User ID'}</label>
+          <label htmlFor="taxpayer-login-user-id">{bn ? 'টিআইএন' : 'TIN'}</label>
           <div className="taxpayer-login-input-wrap">
             <User size={18} aria-hidden="true" />
             <UiInput
               ref={inputRef}
               id="taxpayer-login-user-id"
               type="text"
+              inputMode="numeric"
               autoComplete="off"
               aria-autocomplete={showPreviewAccountDirectory ? 'list' : undefined}
               aria-haspopup={showPreviewAccountDirectory ? 'listbox' : undefined}
               aria-expanded={showPreviewAccountDirectory ? suggestionsOpen : undefined}
               aria-controls={showPreviewAccountDirectory ? 'taxpayer-login-account-options' : undefined}
               aria-activedescendant={showPreviewAccountDirectory&&suggestionsOpen&&suggestions.length ? `taxpayer-login-account-${suggestions[Math.min(highlighted,suggestions.length-1)]}`:undefined}
-              placeholder={bn ? 'আপনার ইউজার আইডি লিখুন' : 'Enter your User ID'}
+              placeholder={bn ? 'আপনার টিআইএন লিখুন' : 'Enter your TIN'}
               aria-invalid={Boolean(error) || undefined}
               aria-describedby={error?'taxpayer-login-error':undefined}
               value={userId}
@@ -275,7 +274,7 @@ export function TaxpayerLoginDialog({ onClose, onSuccess, preservePaymentJourney
                 className={index===highlighted?'taxpayer-login-suggestion--active':undefined}
                 onPointerDown={event=>{event.preventDefault();choosePreview(id);}}
                 onClick={()=>choosePreview(id)}>
-                <span>{id}</span>
+                <span>{demoTinForAccount(id)}</span>
                 <span>{bn?DEMO_USERS[id].nameBn:DEMO_USERS[id].nameEn}</span>
               </li>)}
               {!suggestions.length&&<li role="presentation" className="taxpayer-login-suggestions__empty">{bn?'কোনো পরীক্ষামূলক অ্যাকাউন্ট পাওয়া যায়নি':'No test accounts found'}</li>}
@@ -304,7 +303,7 @@ export function TaxpayerLoginDialog({ onClose, onSuccess, preservePaymentJourney
         </div>
         {showRecovery && <p id="taxpayer-login-recovery" className="taxpayer-login-recovery" role="status">
           {showPreviewAccountDirectory
-            ? (bn ? 'যেকোনো পরীক্ষামূলক অ্যাকাউন্ট (user1–user30) নির্বাচন করুন; পাসওয়ার্ড ইউজার আইডির মতোই।' : 'Choose any preview account (user1–user30); the password is the same as the User ID.')
+            ? (bn ? 'যেকোনো পরীক্ষামূলক অ্যাকাউন্ট (user1–user30) নির্বাচন করুন; পাসওয়ার্ড হলো অ্যাকাউন্টের ডেমো আইডি।' : 'Choose any preview account (user1–user30); its password is its demo ID.')
             : (bn ? 'আপনার লগইন তথ্য পুনরুদ্ধারের জন্য সংশ্লিষ্ট কর অফিস বা অ্যাকাউন্ট প্রশাসকের সাথে যোগাযোগ করুন।' : 'Contact your tax office or account administrator to recover your login details.')}
         </p>}
         </>}
@@ -335,7 +334,7 @@ export function TaxpayerLoginDialog({ onClose, onSuccess, preservePaymentJourney
               ? (bn ? 'আপনার প্রোফাইল লোড করা যায়নি। আবার চেষ্টা করুন।' : 'Could not load your saved profile. Please retry.')
               : error==='invalid_otp'
                 ?(bn?'ডেমো কোড সঠিক নয়। 111111 লিখুন।':'Incorrect demo code. Enter 111111.')
-                :(bn ? 'ইউজার আইডি বা পাসওয়ার্ড সঠিক নয়।' : 'Incorrect User ID or password.')}
+                :(bn ? 'টিআইএন বা পাসওয়ার্ড সঠিক নয়।' : 'Incorrect TIN or password.')}
         </p>}
       </form>
     </section>;
