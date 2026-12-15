@@ -1,3 +1,4 @@
+import { fillHostedLoginIdentifier } from './hosted-login-identifier.mjs';
 import {chromium, expect} from '@playwright/test';
 import {mkdir,readFile} from 'node:fs/promises';
 
@@ -507,7 +508,7 @@ try{
     await expect(login).toBeVisible({timeout:30000});
     // These are the same fictional User1 credentials and approved demo OTP
     // used by scripts/verify-live-public-auth.mjs, not real taxpayer credentials.
-    await login.getByRole('textbox',{name:'User ID'}).fill('user1');
+    await fillHostedLoginIdentifier(login, 'user1');
     await login.getByLabel('Password',{exact:true}).fill('user1');
     await login.getByRole('button',{name:/^(Login|Sign In)$/}).click();
     const demoOtp=login.getByTestId('demo-otp-input');

@@ -1,3 +1,4 @@
+import { fillHostedLoginIdentifier } from './hosted-login-identifier.mjs';
 import { chromium, expect } from '@playwright/test';
 import assert from 'node:assert/strict';
 import { mkdir } from 'node:fs/promises';
@@ -202,7 +203,7 @@ try {
     await page.goto(route('taxpayer_login'), { waitUntil: 'domcontentloaded', timeout: 45000 });
     const dialog = page.getByRole('dialog', { name: hostedLoginTitle });
     await expect(dialog).toBeVisible({ timeout: 30000 });
-    await dialog.getByRole('textbox', { name: 'User ID' }).fill('user1');
+    await fillHostedLoginIdentifier(dialog, 'user1');
     await dialog.getByLabel('Password', { exact: true }).fill('user1');
     await dialog.getByRole('button', { name: hostedLoginAction, exact: true }).click();
 

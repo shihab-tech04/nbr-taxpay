@@ -1,3 +1,4 @@
+import { hostedLoginIdentifier, fillHostedLoginIdentifier } from './hosted-login-identifier.mjs';
 import { chromium, expect } from '@playwright/test';
 import { mkdir } from 'node:fs/promises';
 
@@ -49,10 +50,10 @@ try {
       // The published private-route entry now opens the existing approved
       // sign-in dialog directly; there is no duplicate intermediate gate.
       await expect(dialog).toBeVisible();
-      await expect(dialog.getByRole('textbox',{name:'User ID'})).toBeVisible();
+      await expect((await hostedLoginIdentifier(dialog)).field).toBeVisible();
       await expect(dialog.getByLabel('Password',{exact:true})).toBeVisible();
       await expect(dialog.getByRole('textbox',{name:'Email address'})).toHaveCount(0);
-      await dialog.getByRole('textbox',{name:'User ID'}).fill('user1');
+      await fillHostedLoginIdentifier(dialog, 'user1');
       await dialog.getByLabel('Password',{exact:true}).fill('user1');
       await dialog.getByRole('button',{name: hostedLoginAction, exact: true}).click();
       // The approved first-sign-in OTP checkpoint must complete before
@@ -251,7 +252,7 @@ try {
     if (requireBeneficiaryModal || await beneficiaryModal.isVisible()) {
       await expect(beneficiaryModal).toBeVisible({ timeout: 30_000 });
       await expect(beneficiaryModal).toHaveCount(1);
-      await expect(beneficiaryModal.getByRole('textbox', { name: 'User ID' })).toBeVisible();
+      await expect((await hostedLoginIdentifier(beneficiaryModal)).field).toBeVisible();
       await expect(beneficiaries.getByRole('heading', { name: 'Private taxpayer workspace' })).toHaveCount(0);
     } else {
       // PR preflight checks the previous live version; it may still show the
@@ -271,7 +272,7 @@ try {
     }
     if (requireBeneficiaryModal || await beneficiaryModal.isVisible()) {
       await expect(beneficiaryModal).toBeVisible({ timeout: 30_000 });
-      await expect(beneficiaryModal.getByRole('textbox', { name: 'ইউজার আইডি' })).toBeVisible();
+      await expect((await hostedLoginIdentifier(beneficiaryModal, 'bn')).field).toBeVisible();
       await expect(beneficiaries.getByRole('heading', { name: 'করদাতার ব্যক্তিগত তথ্য' })).toHaveCount(0);
     } else {
       await expect(beneficiaries.getByRole('heading', { name: 'করদাতার ব্যক্তিগত তথ্য' })).toBeVisible({ timeout: 30_000 });
