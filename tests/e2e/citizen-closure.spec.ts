@@ -76,28 +76,25 @@ test('sample payment activity retains filtering and does not assert tax-credit o
 test('public mobile keeps unified bottom navigation and Help chat without account items',async({page})=>{
  await page.setViewportSize({width:390,height:844});
  await page.goto('/?action=landing');
- const home2Dock=page.getByTestId('home2-root').getByRole('navigation',{name:'Home'});
+ const home2Dock=page.getByTestId('home2-root').getByTestId('public-unified-bottom-nav');
  await expect(home2Dock).toBeVisible();
- await expect(home2Dock.getByRole('button',{name:'Home'})).toBeVisible();
- await expect(home2Dock.getByRole('button',{name:'Pay income tax'})).toBeVisible();
- await expect(home2Dock.getByRole('button',{name:'Guide'})).toBeVisible();
- await expect(home2Dock.getByRole('button',{name:'Report'})).toBeVisible();
- await expect(page.getByTestId('home2-help-trigger')).toBeVisible();
+ for (const item of ['Home','Guide','Report','Pay tax']) {
+   await expect(home2Dock.getByRole('button',{name:item,exact:true})).toBeVisible();
+ }
+ await page.getByTestId('home2-card-chat-action').click();
+ const chat=page.locator('#public-help-panel');
+ await expect(chat).toBeVisible();
+ await page.keyboard.press('Escape');
+ await expect(chat).toHaveCount(0);
  await page.goto('/?action=user_guide');
  await expect(page.getByTestId('unified-top-nav')).toBeVisible();
  await expect(page.getByTestId('unified-top-nav').getByRole('button',{name:'Log in',exact:true})).toBeVisible();
  const publicDock=page.getByTestId('public-unified-bottom-nav');
  await expect(publicDock).toBeVisible();
- for (const item of ['Home','Pay income tax','Guide','Report','Help']) {
+ for (const item of ['Home','Guide','Report','Pay tax']) {
    await expect(publicDock.getByRole('button',{name:item,exact:true})).toBeVisible();
  }
  await expect(publicDock.getByRole('button',{name:'Beneficiaries'})).toHaveCount(0);
- await publicDock.getByRole('button',{name:'Help',exact:true}).click();
- await page.getByTestId('home2-chat-action').click();
- const chat=page.locator('#public-help-panel');
- await expect(chat).toBeVisible();
- await page.keyboard.press('Escape');
- await expect(chat).toHaveCount(0);
 });
 
 test('obligations dashboard cannot assert fictional credits, demand or paid instalments',async({page})=>{

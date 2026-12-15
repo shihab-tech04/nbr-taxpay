@@ -1,4 +1,4 @@
-import { MessageCircle } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, MessageCircle } from 'lucide-react'
 import { Slider2 } from '../Slider2'
 import { HeaderBrand } from '../HeaderBrand'
 import { LineArt, type LineArtName } from '../lineArt'
@@ -14,9 +14,9 @@ import {
 } from '../shared'
 import { Home2DesktopFooterBar, Home2HeaderBar } from '../../../layout/PublicShellShared'
 
-const surface = 'rounded-[22px] ring-1 ring-black/[0.04]'
+const surface = 'rounded-[20px] ring-1 ring-black/[0.04]'
 const hover =
-  'transition duration-200 ease-in-out hover:-translate-y-0.5 hover:ring-black/[0.08] hover:shadow-[0_14px_30px_-18px_rgba(15,29,52,0.28)]'
+  'transition duration-200 ease-in-out hover:ring-black/[0.1] hover:shadow-[0_14px_30px_-18px_rgba(15,29,52,0.28)]'
 
 export function DesktopView({ c, onAction, onSearch, signedIn, unreadNotificationCount, sliderPaused }: ViewProps) {
   const f = c.features
@@ -43,12 +43,17 @@ export function DesktopView({ c, onAction, onSearch, signedIn, unreadNotificatio
           <div className="home2-v2-type flex flex-col gap-4">
             <Tile
               delay={80}
-              className="home2-v2-type flex flex-1 flex-col justify-center gap-4 rounded-[22px] bg-white px-5 py-5 ring-1 ring-[#dfe5ee]"
+              className="home2-v2-type flex flex-1 flex-col justify-center gap-4 rounded-[20px] bg-white p-6 ring-1 ring-[#dfe5ee]"
             >
-              <div className="flex items-center justify-between gap-3" data-testid="home2-record-heading">
-                <h2 className="text-[18px] leading-snug font-bold tracking-[-0.015em] text-[#0f1d34]">
-                  {c.find.title}
-                </h2>
+              <div className="flex items-start justify-between gap-3" data-testid="home2-record-heading">
+                <div className="min-w-0">
+                  <h2 className="text-[18px] leading-snug font-bold tracking-[-0.015em] text-[#0f1d34]">
+                    {c.find.title}
+                  </h2>
+                  <p className="mt-1 text-[14px] font-normal leading-snug text-[#4e5b73]">
+                    {c.find.body}
+                  </p>
+                </div>
                 <LineArt name="search" accent="#cad8ef" className="size-11 shrink-0 text-[#162d53]" />
               </div>
               <div>
@@ -56,21 +61,25 @@ export function DesktopView({ c, onAction, onSearch, signedIn, unreadNotificatio
               </div>
             </Tile>
             <Tile delay={140} className="flex flex-1 flex-col">
-              <div className={'flex flex-1 flex-col justify-center gap-4 bg-[#dfedf0] px-5 py-5 ' + surface}>
-                <div className="flex items-center justify-between gap-3">
-                  <h3 className="text-[18px] leading-snug font-bold tracking-[-0.015em] text-[#0f1d34]">
+              <div className={'flex flex-1 flex-col justify-center gap-4 bg-[#d5e8ed] p-6 ' + surface}>
+                <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3">
+                  <h3 className="col-start-1 row-start-1 text-[18px] leading-snug font-bold tracking-[-0.015em] text-[#0f1d34]">
                     {c.help.title}
                   </h3>
-                  <LineArt name="guide" accent="#bfd9e0" className="size-11 shrink-0 text-[#162d53]" />
+                  <p className="col-start-1 row-start-2 mt-1 text-[14px] font-normal leading-snug text-[#3d5663]">
+                    {c.help.body}
+                  </p>
+                  <LineArt name="guide" accent="#b9d8e0" className="col-start-2 row-span-2 size-12 shrink-0 text-[#162d53]" />
                 </div>
                 <div className="grid grid-cols-2 gap-2.5">
                   <button
                     type="button"
                     data-testid="home2-card-guide-action"
                     onClick={open('guide')}
-                    className="home2-press flex min-h-11 min-w-0 items-center justify-center rounded-xl bg-white px-3 text-[14px] font-semibold text-[#0f1d34] shadow-[0_1px_2px_rgba(15,29,52,0.04)] ring-1 ring-black/[0.04] transition duration-200 ease-in-out hover:bg-[#f7fafc]"
+                    className="home2-press flex min-h-11 min-w-0 items-center justify-center gap-1.5 rounded-xl bg-white px-3 text-[14px] font-semibold text-[#0f1d34] shadow-[0_1px_2px_rgba(15,29,52,0.04)] ring-1 ring-black/[0.04] transition duration-200 ease-in-out hover:bg-[#f7fafc]"
                   >
-                    {c.help.guide}
+                    <span className="truncate">{c.help.guide}</span>
+                    <ArrowRight className="size-4 shrink-0 text-[#162d53]" aria-hidden="true" />
                   </button>
                   <button
                     type="button"
@@ -89,19 +98,19 @@ export function DesktopView({ c, onAction, onSearch, signedIn, unreadNotificatio
 
         <section className="home2-v2-type mt-7" aria-labelledby="features-title">
           <Tile delay={200} className="mb-4 flex items-center">
-            <h2 id="features-title" className="min-w-0 text-[25px] leading-tight font-bold tracking-[-0.02em] text-[#0f1d34]">
+            <h2 id="features-title" className="min-w-0 text-[24px] leading-tight font-bold tracking-[-0.02em] text-[#0f1d34]">
               {c.section.title}
             </h2>
           </Tile>
           <div className="space-y-4">
-            <div className="grid grid-cols-[minmax(0,1.62fr)_minmax(0,1.08fr)_minmax(0,1fr)] gap-4">
+            <div className="grid grid-cols-[minmax(0,1.55fr)_minmax(0,1.15fr)_minmax(0,1fr)] gap-4">
               <Tile delay={240}>
                 <button
                   type="button"
                   data-benefit="payments"
                   onClick={open('pay')}
                   className={
-                    'home2-press group relative flex h-full w-full flex-col justify-between overflow-hidden bg-[#d3e0f4] p-6 text-left ' +
+                    'home2-press group relative flex h-full w-full flex-col justify-between overflow-hidden bg-[#a5bce1] p-6 text-left ' +
                     surface +
                     ' ' +
                     hover
@@ -109,12 +118,13 @@ export function DesktopView({ c, onAction, onSearch, signedIn, unreadNotificatio
                 >
                   <div className="flex items-start justify-between gap-4">
                     <div data-testid="home2-all-payments-copy" className="min-w-0">
-                      <h3 className="text-[26px] leading-tight font-bold tracking-[-0.02em] text-[#0f1d34]">
-                        {f.all.title}
+                      <h3 className="inline-flex items-center gap-1.5 text-[26px] leading-tight font-bold tracking-[-0.02em] text-[#0f1d34]">
+                        <span>{f.all.title}</span>
+                        <ArrowUpRight className="size-5 shrink-0 text-[#334b72]" aria-hidden="true" />
                       </h3>
-                      <p className="mt-1.5 text-[14px] leading-snug text-[#3d4f6b]">{f.all.body}</p>
+                      <p className="mt-1.5 text-[14px] font-normal leading-snug text-[#273957]">{f.all.body}</p>
                     </div>
-                    <LineArt name="paymentCard" accent="#b5cae8" className="size-[60px] shrink-0 text-[#162d53]" />
+                    <LineArt name="wallet" accent="#8ca8d6" className="size-[60px] shrink-0 text-[#162d53]" />
                   </div>
                   <PaymentStepsTrack all={f.all} />
                 </button>
@@ -126,7 +136,7 @@ export function DesktopView({ c, onAction, onSearch, signedIn, unreadNotificatio
                   data-benefit="history"
                   onClick={open('history')}
                   className={
-                    'home2-press group relative flex h-full w-full flex-col justify-between overflow-hidden bg-[#ece5d8] p-5 text-left ' +
+                    'home2-press group relative flex h-full w-full flex-col justify-between overflow-hidden bg-[#e3ddd4] p-5 text-left ' +
                     surface +
                     ' ' +
                     hover
@@ -137,9 +147,9 @@ export function DesktopView({ c, onAction, onSearch, signedIn, unreadNotificatio
                       <h3 className="text-[18px] leading-snug font-bold tracking-[-0.015em] text-[#0f1d34]">
                         {f.history.title}
                       </h3>
-                      <p className="mt-1 text-[14px] leading-snug text-[#534c42]">{f.history.body}</p>
+                      <p className="mt-1 text-[14px] font-normal leading-snug text-[#4e473e]">{f.history.body}</p>
                     </div>
-                    <LineArt name="receipts" accent="#dcd2c1" className="size-11 shrink-0 text-[#162d53]" />
+                    <LineArt name="receipts" accent="#d1c8b8" className="size-11 shrink-0 text-[#162d53]" />
                   </div>
                   <HistoryRecordInfo history={f.history} />
                 </button>
@@ -153,9 +163,9 @@ export function DesktopView({ c, onAction, onSearch, signedIn, unreadNotificatio
                   title={f.certs.title}
                   body={f.certs.body}
                   onClick={open('certificates')}
-                  tone="bg-[#e4e1f2]"
-                  bodyTone="text-[#46465f]"
-                  accent="#ccc7e5"
+                  tone="bg-[#cecfeb]"
+                  bodyTone="text-[#414362]"
+                  accent="#b9bae0"
                   className="flex-1"
                 />
                 <BentoHorizontalTile
@@ -165,9 +175,9 @@ export function DesktopView({ c, onAction, onSearch, signedIn, unreadNotificatio
                   title={f.corrections.title}
                   body={f.corrections.body}
                   onClick={open('corrections')}
-                  tone="bg-[#efe2e4]"
-                  bodyTone="text-[#5b474b]"
-                  accent="#dfc5c9"
+                  tone="bg-[#e3d2d4]"
+                  bodyTone="text-[#564246]"
+                  accent="#d2b9bc"
                   className="flex-1"
                 />
               </div>
@@ -181,9 +191,9 @@ export function DesktopView({ c, onAction, onSearch, signedIn, unreadNotificatio
                 title={f.again.title}
                 body={f.again.body}
                 onClick={open('again')}
-                tone="bg-[#ece5d8]"
-                bodyTone="text-[#534c42]"
-                accent="#dcd2c1"
+                tone="bg-[#e3ddd4]"
+                bodyTone="text-[#4e473e]"
+                accent="#d1c8b8"
                 className="min-h-[104px]"
               />
               <BentoHorizontalTile
@@ -193,9 +203,9 @@ export function DesktopView({ c, onAction, onSearch, signedIn, unreadNotificatio
                 title={f.drafts.title}
                 body={f.drafts.body}
                 onClick={open('drafts')}
-                tone="bg-[#e2eee2]"
-                bodyTone="text-[#415344]"
-                accent="#c8dec8"
+                tone="bg-[#d5e6d4]"
+                bodyTone="text-[#3b4f3e]"
+                accent="#bdd6bc"
                 className="min-h-[104px]"
               />
               <BentoHorizontalTile
@@ -205,9 +215,9 @@ export function DesktopView({ c, onAction, onSearch, signedIn, unreadNotificatio
                 title={f.secure.title}
                 body={f.secure.body}
                 onClick={open('security')}
-                tone="bg-[#e3ebf6]"
-                bodyTone="text-[#42526b]"
-                accent="#c6d5ec"
+                tone="bg-[#cedbf0]"
+                bodyTone="text-[#394b66]"
+                accent="#b6c8e6"
                 className="min-h-[104px]"
               />
             </div>
@@ -268,8 +278,8 @@ function BentoHorizontalTile({
         }
       >
         <div className="min-w-0 flex-1">
-          <h3 className="text-[17px] leading-snug font-bold tracking-[-0.015em] text-[#0f1d34]">{title}</h3>
-          <p className={`mt-1 text-[14px] leading-snug ${bodyTone}`}>{body}</p>
+          <h3 className="text-[16px] leading-snug font-bold tracking-[-0.015em] text-[#0f1d34]">{title}</h3>
+          <p className={`mt-1 text-[14px] font-normal leading-snug ${bodyTone}`}>{body}</p>
         </div>
         <LineArt name={art} accent={accent} className="size-11 shrink-0 text-[#162d53]" />
       </button>
