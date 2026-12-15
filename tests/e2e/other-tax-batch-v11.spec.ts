@@ -1111,7 +1111,7 @@ test('F-039 unified account dashboard: own TIN and saved recipients share the ap
   const own=dialog.getByTestId('unified-account-own').getByRole('checkbox');
   const picker=dialog.getByTestId('saved-beneficiary-picker');
   await expect(dialog.getByTestId('unified-v5-tin-blocks').locator('span')).toHaveCount(12);
-  await expect(picker.getByRole('button',{name:'Manage beneficiaries'})).toBeVisible();
+  await expect(dialog.locator('.unified-account-beneficiaries').getByRole('button',{name:'Manage beneficiaries',exact:true})).toBeVisible();
   await expect(dialog.getByTestId('unified-taxpayer-count')).toHaveText('0');
   await assertAccountDraftFooter(dialog);
   await own.check();
