@@ -448,7 +448,7 @@ export const PaymentCertificateDocument: React.FC<Props> = ({
                   <div>
                     <strong className="block text-[#0f172a]">{group.recipientName}</strong>
                     {group.recipientTin && (
-                      <span className="block text-[13px] text-[#64748b] font-mono-plex">
+                      <span className="block text-[14px] text-[#475569] font-mono-plex">
                         e-TIN: {group.recipientTin}
                       </span>
                     )}
