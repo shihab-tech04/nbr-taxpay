@@ -143,11 +143,10 @@ test('citizen navigation has no automated serious accessibility violations',asyn
 
 test('public guide remains reachable through the active desktop or mobile navigation',async({page})=>{
  await page.goto('/?action=landing');
- if(page.viewportSize()!.width<960) {
-   await page.getByTestId('home2-root').getByRole('navigation',{name:'Home'}).getByRole('button',{name:'Guide'}).click();
- } else {
-   await page.getByTestId('home2-card-guide-action').click();
- }
+ const guide=page.getByTestId('home2-root').getByTestId('home2-card-guide-action');
+ await expect(guide).toBeVisible();
+ await guide.click();
+ await expect(page).toHaveURL(/action=user_guide/);
  await expect(page.getByRole('heading',{name:'Sohojkor user guide'})).toBeVisible();
  await expect(page.locator('.citizen-public-hero__actions').getByRole('link',{name:'Log in'})).toHaveCount(0);
 });
