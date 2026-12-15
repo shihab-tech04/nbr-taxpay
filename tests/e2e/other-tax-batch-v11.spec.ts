@@ -1,3 +1,10 @@
+import {sampleTinForUserNumber} from '../../src/data/sampleTinSuggestions';
+function testLoginTin(id:string):string {
+  const n=/^user(\d+)$/.exec(id);
+  const tin=n?sampleTinForUserNumber(Number(n[1])):null;
+  if(!tin)throw new Error('Unknown synthetic login fixture: '+id);
+  return tin;
+}
 import { expectTaxHeadSpacing } from './payment-head-spacing-assertion';
 import { expect, test, type Page } from '@playwright/test';
 import {mockSubmittedPaymentSqlReadback} from './mock-submitted-payment-readback';
@@ -59,7 +66,7 @@ async function mockSignedInOtherTax(page: Page, writes: string[], language: 'en'
   });
   await page.goto('/?action=taxpayer_login');
   const login=page.getByRole('dialog',{name:'Login to your sohojkor account'});
-  await login.getByRole('textbox',{name:'User ID'}).fill('user1');
+  await login.getByRole('textbox',{name:'TIN'}).fill(testLoginTin('user1'));
   await login.getByLabel('Password',{exact:true}).fill('user1');
   await login.getByRole('button',{name:'Login'}).click();
   await expect(login).toHaveCount(0);
@@ -743,7 +750,7 @@ test('walk-in self payer keeps multiple heads and years without adding a second 
 test('signed-in SELF Other Tax preserves the locked account identity and canonical head catalogue', async ({ page }) => {
   await page.goto('/?action=taxpayer_login');
   const login = page.getByRole('dialog', { name: 'Login to your sohojkor account' });
-  await login.getByRole('textbox', { name: 'User ID' }).fill('user2');
+  await login.getByRole('textbox', { name: 'TIN' }).fill(testLoginTin('user2'));
   await login.getByLabel('Password', { exact: true }).fill('user2');
   await login.getByRole('button', { name: 'Login' }).click();
   await expect(login).toHaveCount(0);
@@ -799,7 +806,7 @@ test('signed-in OTHER Tax uses only saved beneficiaries and never exposes manual
   }));
   await page.goto('/?action=taxpayer_login');
   const login = page.getByRole('dialog', { name: 'Login to your sohojkor account' });
-  await login.getByRole('textbox', { name: 'User ID' }).fill('user1');
+  await login.getByRole('textbox', { name: 'TIN' }).fill(testLoginTin('user1'));
   await login.getByLabel('Password', { exact: true }).fill('user1');
   await login.getByRole('button', { name: 'Login' }).click();
   await expect(login).toHaveCount(0);
@@ -853,7 +860,7 @@ test('additional taxpayers are not blocked by an unapproved 20-person limit', as
 test('own-tax payment hides redundant taxpayer picker and keeps bulk actions beside search', async ({ page }) => {
   await page.goto('/?action=taxpayer_login');
   const login = page.getByRole('dialog', { name: 'Login to your sohojkor account' });
-  await login.getByRole('textbox', { name: 'User ID' }).fill('user1');
+  await login.getByRole('textbox', { name: 'TIN' }).fill(testLoginTin('user1'));
   await login.getByLabel('Password', { exact: true }).fill('user1');
   await login.getByRole('button', { name: 'Login' }).click();
   await page.goto('/?action=landing');

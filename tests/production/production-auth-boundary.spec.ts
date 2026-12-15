@@ -1,3 +1,10 @@
+import {sampleTinForUserNumber} from '../../src/data/sampleTinSuggestions';
+function testLoginTin(id:string):string {
+  const n=/^user(\d+)$/.exec(id);
+  const tin=n?sampleTinForUserNumber(Number(n[1])):null;
+  if(!tin)throw new Error('Unknown synthetic login fixture: '+id);
+  return tin;
+}
 import { expect, test } from '@playwright/test';
 
 // CI route/auth checks must not download large live CMS artworks; app fallback stays intact.
@@ -15,14 +22,14 @@ test('the public TaxPay login restores the approved User ID/password modal', asy
   await page.goto(site + '?action=taxpayer_login');
   const dialog = page.getByRole('dialog', { name: 'Login to your sohojkor account' });
   await expect(dialog).toBeVisible();
-  await expect(dialog.getByLabel('User ID',{exact:true})).toBeVisible();
+  await expect(dialog.getByLabel('TIN',{exact:true})).toBeVisible();
   await expect(dialog.getByLabel('Password',{exact:true})).toBeVisible();
   await expect(dialog.getByRole('textbox',{name:'Email address'})).toHaveCount(0);
   await expect(dialog.getByRole('button',{name:'Login',exact:true})).toBeDisabled();
-  await dialog.getByLabel('User ID',{exact:true}).fill('invalid-user');
+  await dialog.getByLabel('TIN',{exact:true}).fill('012345678901');
   await dialog.getByLabel('Password',{exact:true}).fill('invalid-password');
   await dialog.getByRole('button',{name:'Login',exact:true}).click();
-  await expect(dialog.getByRole('alert')).toContainText('Incorrect User ID or password');
+  await expect(dialog.getByRole('alert')).toContainText('Incorrect TIN or password');
 });
 
 test('query strings cannot sign in a taxpayer or reveal private Beneficiaries',async({page})=>{
@@ -62,7 +69,7 @@ test('User ID login continues into the taxpayer workspace and survives refresh',
   });
   await page.goto(site+'?action=taxpayer_login');
   const dialog=page.getByRole('dialog',{name:'Login to your sohojkor account'});
-  await dialog.getByLabel('User ID',{exact:true}).fill('user1');
+  await dialog.getByLabel('TIN',{exact:true}).fill(testLoginTin('user1'));
   await dialog.getByLabel('Password',{exact:true}).fill('user1');
   await dialog.getByRole('button',{name:'Login',exact:true}).click();
   const demoOtp=dialog.getByTestId('demo-otp-input');
@@ -110,7 +117,7 @@ test('User ID login continues into the taxpayer workspace and survives refresh',
 test('Bengali login retains its existing fields and language',async({page})=>{
   await page.goto(site+'?action=taxpayer_login&lang=bn');
   const dialog=page.getByRole('dialog');
-  await expect(dialog.getByLabel('ইউজার আইডি',{exact:true})).toBeVisible();
+  await expect(dialog.getByLabel('টিআইএন',{exact:true})).toBeVisible();
   await expect(dialog.getByLabel('পাসওয়ার্ড',{exact:true})).toBeVisible();
   await expect(page).toHaveURL(/lang=bn/);
 });

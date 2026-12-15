@@ -1,3 +1,10 @@
+import {sampleTinForUserNumber} from '../../src/data/sampleTinSuggestions';
+function testLoginTin(id:string):string {
+  const n=/^user(\d+)$/.exec(id);
+  const tin=n?sampleTinForUserNumber(Number(n[1])):null;
+  if(!tin)throw new Error('Unknown synthetic login fixture: '+id);
+  return tin;
+}
 import {test,expect} from '@playwright/test';
 
 /** Exercises the real preview sign-out UI and pending-setting flush.
@@ -37,7 +44,7 @@ test('failed preference write keeps profile signed in, retries, and restores sav
   });
 
   await page.goto('/?action=taxpayer_login');
-  await page.getByRole('textbox',{name:'User ID'}).fill('user9');
+  await page.getByRole('textbox',{name:'TIN'}).fill(testLoginTin('user9'));
   await page.getByLabel('Password',{exact:true}).fill('user9');
   await page.getByTestId('taxpayer-login-submit').click();
   await expect(page).toHaveURL(/action=taxpayer_home/);
@@ -67,7 +74,7 @@ test('failed preference write keeps profile signed in, retries, and restores sav
   expect(await page.evaluate(()=>sessionStorage.getItem('taxpay-taxpayer-preview-user'))).toBeNull();
   expect(persistedLanguage).toBe('bn');
   await page.goto('/?action=taxpayer_login');
-  await page.getByRole('textbox',{name:'User ID'}).fill('user9');
+  await page.getByRole('textbox',{name:'TIN'}).fill(testLoginTin('user9'));
   await page.getByLabel('Password',{exact:true}).fill('user9');
   await page.getByTestId('taxpayer-login-submit').click();
   await expect(page.locator('.taxpay-citizen-shell')).toHaveAttribute('lang','bn');
@@ -102,7 +109,7 @@ test('failed preference write keeps profile signed in, retries, and restores sav
   // Home 2 is the approved signed-in public shell. Its language switch and
   // dashboard entry must preserve the pending preference until sign-out retries.
   await page.goto('/?action=taxpayer_login');
-  await page.getByRole('textbox',{name:'User ID'}).fill('user9');
+  await page.getByRole('textbox',{name:'TIN'}).fill(testLoginTin('user9'));
   await page.getByLabel('Password',{exact:true}).fill('user9');
   await page.getByTestId('taxpayer-login-submit').click();
   await expect(page).toHaveURL(/action=taxpayer_home/);

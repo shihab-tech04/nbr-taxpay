@@ -1,3 +1,10 @@
+import {sampleTinForUserNumber} from '../../src/data/sampleTinSuggestions';
+function testLoginTin(id:string):string {
+  const n=/^user(\d+)$/.exec(id);
+  const tin=n?sampleTinForUserNumber(Number(n[1])):null;
+  if(!tin)throw new Error('Unknown synthetic login fixture: '+id);
+  return tin;
+}
 import { enterTaxPayService, openLegacyTaxServiceChoice } from './pay-tax-entry-helper';
 import { expect, test, type BrowserContext, type Page } from '@playwright/test';
 import { demoLoginOtpCompletedState } from './demo-login-test-state';
@@ -38,7 +45,7 @@ test('payment form drafts survive another browser, protect owner isolation and r
     page.setDefaultTimeout(9_000);
     page.setDefaultNavigationTimeout(20_000);
     await page.goto('/?action=taxpayer_login');
-    await page.getByRole('textbox', { name: 'User ID' }).fill(id);
+    await page.getByRole('textbox', { name: 'TIN' }).fill(testLoginTin(id));
     await page.getByLabel('Password', { exact: true }).fill(id);
     await page.getByTestId('taxpayer-login-submit').click();
     await expect(page).toHaveURL(/action=taxpayer_home/);
@@ -265,7 +272,7 @@ test('payment form drafts survive another browser and retain multiline challan r
     const page = await context.newPage();
     page.setDefaultTimeout(10_000);
     await page.goto('/?action=taxpayer_login');
-    await page.getByRole('textbox', { name: 'User ID' }).fill(owner);
+    await page.getByRole('textbox', { name: 'TIN' }).fill(testLoginTin(owner));
     await page.getByLabel('Password', { exact: true }).fill(owner);
     await page.getByTestId('taxpayer-login-submit').click();
     await expect(page).toHaveURL(/action=taxpayer_home/);
@@ -334,7 +341,7 @@ test('user1 Overview shows account-scoped saved drafts with Continue and confirm
     const page = await context.newPage();
     page.setDefaultTimeout(10_000);
     await page.goto('/?action=taxpayer_login');
-    await page.getByRole('textbox', { name: 'User ID' }).fill('user1');
+    await page.getByRole('textbox', { name: 'TIN' }).fill(testLoginTin('user1'));
     await page.getByLabel('Password', { exact: true }).fill('user1');
     await page.getByTestId('taxpayer-login-submit').click();
     await expect(page).toHaveURL(/action=taxpayer_home/);

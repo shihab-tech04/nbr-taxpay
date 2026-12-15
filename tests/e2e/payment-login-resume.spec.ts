@@ -1,3 +1,10 @@
+import {sampleTinForUserNumber} from '../../src/data/sampleTinSuggestions';
+function testLoginTin(id:string):string {
+  const n=/^user(\d+)$/.exec(id);
+  const tin=n?sampleTinForUserNumber(Number(n[1])):null;
+  if(!tin)throw new Error('Unknown synthetic login fixture: '+id);
+  return tin;
+}
 import { expect, test } from '@playwright/test';
 import { enterTaxPayService, openLegacyTaxServiceChoice } from './pay-tax-entry-helper';
 
@@ -15,9 +22,9 @@ test('account sign-in preserves tax and payer selections and resumes payment Ste
   await expect(page.locator('.taxpay-modal__overlay')).toHaveCount(1);
   await expect(page.locator('.taxpayer-login-backdrop')).toHaveCount(0);
   await expect(login.locator('.taxpayer-login-dialog--embedded')).toBeVisible();
-  await expect(login.getByRole('textbox', { name: 'User ID' })).toBeFocused();
+  await expect(login.getByRole('textbox', { name: 'TIN' })).toBeFocused();
   await expect(login.getByRole('button', { name: 'Login' })).toBeDisabled();
-  await login.getByRole('textbox', { name: 'User ID' }).fill('user2');
+  await login.getByRole('textbox', { name: 'TIN' }).fill(testLoginTin('user2'));
   await expect(login.getByRole('button', { name: 'Login' })).toBeDisabled();
   await login.getByLabel('Password', { exact: true }).fill('user2');
   await expect(login.getByRole('button', { name: 'Login' })).toBeEnabled();
@@ -64,10 +71,10 @@ test('payment account login preserves payer and access on Back, errors and close
   const login = page.getByRole('dialog', { name: 'Login to your sohojkor account' });
   await expect(page.getByRole('dialog')).toHaveCount(1);
   await expect(login.locator('.taxpayer-login-dialog--embedded')).toBeVisible();
-  await login.getByRole('textbox', { name: 'User ID' }).fill('invalid-user');
+  await login.getByRole('textbox', { name: 'TIN' }).fill('012345678901');
   await login.getByLabel('Password', { exact: true }).fill('incorrect');
   await login.getByRole('button', { name: 'Login' }).click();
-  await expect(login.getByRole('alert')).toContainText('Incorrect User ID or password');
+  await expect(login.getByRole('alert')).toContainText('Incorrect TIN or password');
 
   await login.getByRole('button', { name: 'Back' }).click();
   await expect(payment.locator('[data-payment-access="ACCOUNT"]')).toHaveAttribute('aria-pressed', 'true');
@@ -75,11 +82,11 @@ test('payment account login preserves payer and access on Back, errors and close
   await expect(payment.locator('[data-payer-relationship="OTHER"]')).toHaveAttribute('aria-pressed', 'true');
   await payment.getByRole('button', { name: 'Continue', exact: true }).click();
   const retry = page.getByRole('dialog', { name: 'Login to your sohojkor account' });
-  await expect(retry.getByRole('textbox', { name: 'User ID' })).toHaveValue('');
+  await expect(retry.getByRole('textbox', { name: 'TIN' })).toHaveValue('');
   await expect(retry.getByRole('button', { name: 'Login' })).toBeDisabled();
   // The first Escape dismisses the 55-account suggestions; the second closes
   // the parent Pay Tax modal. Keep the approved selections on Back and retry.
-  const userId=retry.getByRole('textbox', { name: 'User ID' });
+  const userId=retry.getByRole('textbox', { name: 'TIN' });
   await expect(userId).toHaveAttribute('aria-expanded','true');
   await page.keyboard.press('Escape');
   await expect(userId).toHaveAttribute('aria-expanded','false');

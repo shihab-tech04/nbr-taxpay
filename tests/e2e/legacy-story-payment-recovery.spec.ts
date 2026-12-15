@@ -1,3 +1,10 @@
+import {sampleTinForUserNumber} from '../../src/data/sampleTinSuggestions';
+function testLoginTin(id:string):string {
+  const n=/^user(\d+)$/.exec(id);
+  const tin=n?sampleTinForUserNumber(Number(n[1])):null;
+  if(!tin)throw new Error('Unknown synthetic login fixture: '+id);
+  return tin;
+}
 import {test,expect} from '@playwright/test';
 import {readFile} from 'node:fs/promises';
 import {fillTravelDetails,futureTravelDate} from './travel-tax-test-helper';
@@ -208,7 +215,7 @@ test('prior-browser Story1 recovery preserves original data without duplicating 
   });
   await page.goto('http://127.0.0.1:4173/?action=taxpayer_login');
   await page.evaluate(key=>sessionStorage.setItem('taxpay-guest-simulation-session',key),legacy);
-  await page.getByRole('textbox',{name:'User ID'}).fill('user1');
+  await page.getByRole('textbox',{name:'TIN'}).fill(testLoginTin('user1'));
   await page.getByLabel('Password',{exact:true}).fill('user1');
   await page.getByTestId('taxpayer-login-submit').click();
   await expect(page).toHaveURL(/action=taxpayer_home/);
