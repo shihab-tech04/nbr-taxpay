@@ -30,10 +30,13 @@ interface SavedBeneficiaryPickerProps {
   fallbackSelection?:SelectedBeneficiary|null;
   onFallbackSelect?:(person:SelectedBeneficiary)=>void;
   onFallbackClear?:()=>void;
+  hideManageButton?:boolean;
+  hideSearchInput?:boolean;
+  hideSelectionCount?:boolean;
 }
 
 /** Saved contacts remain first; an explicit one-time sample lookup is available only when enabled by the payment flow. */
-export function SavedBeneficiaryPicker({language,allowMultiple,selectedTins,onChoose,onAvailableTins,onAvailablePeople,onManage,allowOneTimeFallback=false,fallbackSelection=null,onFallbackSelect,onFallbackClear}:SavedBeneficiaryPickerProps){
+export function SavedBeneficiaryPicker({language,allowMultiple,selectedTins,onChoose,onAvailableTins,onAvailablePeople,onManage,allowOneTimeFallback=false,fallbackSelection=null,onFallbackSelect,onFallbackClear,hideManageButton=false,hideSearchInput=false,hideSelectionCount=false}:SavedBeneficiaryPickerProps){
   const {user,loading:checkingIdentity}=useAccountIdentity();
   const {navigate,previewAccount,setPaymentServiceChoiceOpen}=useTaxState();
   const bn=language==='bn';
@@ -212,12 +215,12 @@ export function SavedBeneficiaryPicker({language,allowMultiple,selectedTins,onCh
 
   return <section className="col-span-full space-y-3" data-testid="saved-beneficiary-picker"
       aria-label={tr('Choose beneficiaries','উপকারভোগী নির্বাচন')}>
-    {/* The parent PaymentFormSection owns the one heading and description. */}
-    <div className="flex justify-end">
+    {/* The parent section owns the heading and optional Manage action when embedded. */}
+    {!hideManageButton && <div className="flex justify-end">
       <UiButton type="button" variant="outline" className="min-h-10 text-sm font-semibold" onClick={manage}>
         {tr('Manage beneficiaries','উপকারভোগী পরিচালনা')}
       </UiButton>
-    </div>
+    </div>}
     {(checkingIdentity||loading)&&<p role="status" className="text-sm text-taxpay-muted">{tr('Loading beneficiary lists…','উপকারভোগীর তালিকা লোড হচ্ছে…')}</p>}
     {refreshError&&!error&&<p role="status" className="text-sm text-taxpay-warning" aria-live="polite">
       {tr('Could not check for newer beneficiary details. The last saved list remains visible; updates will retry automatically.',
@@ -291,11 +294,11 @@ export function SavedBeneficiaryPicker({language,allowMultiple,selectedTins,onCh
       </UiButton>}
       <UiButton type="button" variant="outline" className="min-h-10 text-sm font-semibold" onClick={()=>setFallbackOpen(false)}>{tr('Cancel','বাতিল')}</UiButton>
     </div>}
-    {!checkingIdentity&&!loading&&!error&&<p className="text-sm font-semibold text-taxpay-dark" role="status" aria-live="polite">
+    {!hideSelectionCount&&!checkingIdentity&&!loading&&!error&&<p className="text-sm font-semibold text-taxpay-dark" role="status" aria-live="polite">
       {tr(String(selectionCount)+' selected for this payment',String(selectionCount)+' জন এই পেমেন্টের জন্য নির্বাচিত')}
     </p>}
     {!loading&&!checkingIdentity&&!error&&lists.length>0&&<>
-      {people.length>0&&<div>
+      {!hideSearchInput&&people.length>0&&<div>
         <label htmlFor="payment-beneficiary-search" className="sr-only">{tr('Search beneficiaries','উপকারভোগী খুঁজুন')}</label>
         <UiInput id="payment-beneficiary-search" type="search" value={search} onChange={e=>setSearch(e.target.value)}
           placeholder={tr('Search list, name or TIN','তালিকা, নাম বা টিআইএন দিয়ে খুঁজুন')}

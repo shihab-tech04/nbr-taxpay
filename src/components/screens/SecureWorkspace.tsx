@@ -398,7 +398,7 @@ export const SecureWorkspace: React.FC = () => {
             <UiButton type="submit" disabled={busy}>{copy.sendSignInLink}</UiButton>
             <a className="inline-flex min-h-11 items-center rounded-lg px-2 text-sm font-semibold text-taxpay-primary underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-taxpay-primary"
               href={bn ? '?action=taxpayer_login&lang=bn' : '?action=taxpayer_login'}>
-              {bn ? 'ইউজার আইডি দিয়ে লগইন' : 'Login with User ID'}
+              {bn ? 'টিআইএন দিয়ে লগইন' : 'Login with TIN'}
             </a>
             {sampleJourneysEnabled && <a className="inline-flex min-h-11 items-center rounded-lg px-2 text-sm font-semibold text-taxpay-primary underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-taxpay-primary"
               href={bn ? '?action=taxpayer_home&demoUser=user1&lang=bn' : '?action=taxpayer_home&demoUser=user1'}>

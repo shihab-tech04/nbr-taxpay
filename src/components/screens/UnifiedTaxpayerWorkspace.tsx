@@ -5,7 +5,7 @@ import { Trash2 } from 'lucide-react';
 import { UiButton } from '../ui/Controls';
 import { SelectedIdentityRail } from '../ui/SelectedIdentityRail';
 import { TaxpayerIdentityCard } from '../ui/TaxpayerIdentityCard';
-import { TaxpayerTinLookup, TaxpayerTinSearchResultCard } from '../ui/TaxpayerTinLookup';
+import { AddOtherTaxpayersSection } from '../ui/AddOtherTaxpayersSection';
 import { lookupSampleTaxpayer } from '../../services/sampleTaxpayerLookup';
 import { demoIncomeTaxTypeForTin, taxpayerCardClassificationLabel } from '../../services/demoIncomeTaxType';
 import { resolveUnifiedTaxpayerSearch, type SavedBeneficiarySearchEntry } from '../../utils/tinLookupState';
@@ -34,6 +34,7 @@ interface Props {
     onToggleOwn: () => void;
     savedBeneficiaries: React.ReactNode;
     savedBeneficiaryPeople?: readonly SavedBeneficiarySearchEntry[];
+    onManageBeneficiaries?: () => void;
     canAdd: (tin: string) => boolean;
     onAdd: (tin: string, name: string) => void;
     classification: (tin: string) => 'COMPANY' | 'NON_COMPANY' | null;
@@ -94,7 +95,7 @@ export function UnifiedTaxpayerWorkspace({
   return <div className="payment-form-layout payment-flow-embedded__identity unified-taxpayer-workspace" data-testid="unified-taxpayer-workspace">
     <section className="payment-form-layout__sections unified-taxpayer-workspace__editor">
       {account && <section className="unified-account-identity" data-testid="unified-account-own">
-        <h2 className="unified-taxpayer-workspace__heading">{tx('My taxpayer information', 'আমার করদাতার তথ্য')}</h2>
+        <h3 className="unified-taxpayer-workspace__heading">{tx('My taxpayer information', 'আমার করদাতার তথ্য')}</h3>
         {account.own ? <label className="unified-account-identity__card">
           <input type="checkbox" checked={selected.some(p=>p.tin===account.own?.tin)}
             onChange={()=>{
@@ -105,49 +106,34 @@ export function UnifiedTaxpayerWorkspace({
           <span><strong>{account.own.name}{ownClassificationLabel && <span> · {ownClassificationLabel}</span>}</strong><small>{mask(account.own.tin)}</small></span>
         </label> : <p role="status">{tx('Linked taxpayer profile is unavailable.', 'সংযুক্ত করদাতার তথ্য পাওয়া যায়নি।')}</p>}
       </section>}
-      <h2 className="unified-taxpayer-workspace__heading">{account ? tx('Add other taxpayers', 'অন্যান্য করদাতা যোগ করুন') : tx('Add taxpayer', 'করদাতা যোগ করুন')}</h2>
-      <p className="unified-taxpayer-workspace__subheading">
-        {account
-          ? tx('Search a TIN from your beneficiaries or the taxpayer database.', 'আপনার উপকারভোগী বা করদাতা ডাটাবেজ থেকে টিআইএন অনুসন্ধান করুন।')
-          : tx('Enter a TIN and search.', 'টিআইএন লিখে অনুসন্ধান করুন।')}
-      </p>
-      <TaxpayerTinLookup
-        language={language} tinId="guest-tin" nameId="unified-taxpayer-name"
-        tin={draftTin} name={searched ? (bn ? searched.nameBn : searched.nameEn) : ''}
-        onTinChange={value => {setDraftTin(value);setSearchedTin(null);}}
-        onClear={() => {setDraftTin('');setSearchedTin(null);}}
-        onSearch={() => setSearchedTin(draftTin)} canSearch={validTin}
-        resultShown={Boolean(searchedTin && searchedTin === draftTin)}
-        maxTinLength={12} suggestedTins={[]} omitNameField submitOnEnter showClearButton={false} directDigitEdit
-        searchLabel={tx('Search taxpayer TIN','করদাতার টিআইএন অনুসন্ধান')}
-        inputTestId="unified-tin-input" segmentsTestId="unified-v5-tin-blocks"
-        className="unified-taxpayer-workspace__shared-lookup"
+      <AddOtherTaxpayersSection
+        language={language}
+        heading={account ? tx('Add other taxpayers', 'অন্যান্য করদাতা যোগ করুন') : tx('Add taxpayer', 'করদাতা যোগ করুন')}
+        tin={draftTin}
+        searchedTin={searchedTin}
+        searched={searched}
+        classificationLabel={searchedClassificationLabel}
+        duplicateMessage={duplicate ? tx('Taxpayer already added.', 'করদাতা ইতিমধ্যে যোগ করা হয়েছে।') : undefined}
+        classificationError={searched && !classification
+          ? tx('Income tax type is not confirmed for this sample profile.', 'এই নমুনা প্রোফাইলে আয়করের ধরন নিশ্চিত নয়।')
+          : undefined}
+        canAdd={canAdd}
+        onTinChange={value => { setDraftTin(value); setSearchedTin(null); }}
+        onSearch={() => setSearchedTin(draftTin)}
+        onClear={() => { setDraftTin(''); setSearchedTin(null); }}
+        onAdd={add}
+        savedBeneficiaries={account?.savedBeneficiaries}
+        savedBeneficiariesHeading={tx('Saved beneficiaries', 'সংরক্ষিত উপকারভোগী')}
+        onManageBeneficiaries={account?.onManageBeneficiaries}
+        manageBeneficiariesLabel={tx('Manage beneficiaries', 'উপকারভোগী পরিচালনা')}
+        error={error}
       />
-      {searchedTin && (
-        <div className="unified-taxpayer-workspace__result" aria-live="polite">
-          {!searched && <p role="alert" className="unified-taxpayer-workspace__error">{tx('TIN information not found.', 'টিআইএন তথ্য পাওয়া যায়নি।')}</p>}
-          {searched && <TaxpayerTinSearchResultCard
-            key={searched.tin} language={language} tin={searched.tin}
-            name={bn ? searched.nameBn : searched.nameEn}
-            classification={searchedClassificationLabel}
-            duplicateMessage={duplicate ? tx('Taxpayer already added.', 'করদাতা ইতিমধ্যে যোগ করা হয়েছে।') : undefined}
-            classificationError={!classification
-              ? tx('Income tax type is not confirmed for this sample profile.', 'এই নমুনা প্রোফাইলে আয়করের ধরন নিশ্চিত নয়।')
-              : undefined}
-            onAdd={add} canAdd={canAdd} testId="unified-taxpayer-search-result"
-          />}
-        </div>
-      )}
-      {account && <section className="unified-account-beneficiaries">
-        <h2 className="unified-taxpayer-workspace__heading">{tx('Saved beneficiaries', 'সংরক্ষিত উপকারভোগী')}</h2>
-        {account.savedBeneficiaries}
-      </section>}
-      {error && <p role="alert" className="unified-taxpayer-workspace__error">{error}</p>}
     </section>
     <SelectedIdentityRail prefix="unified-taxpayer-workspace"
       label={tx('Taxpayers in this payment', 'এই পেমেন্টের করদাতারা')}
       count={selected.length}
       countTestId="unified-taxpayer-count" announceCount
+      hideEmptyState={Boolean(account)}
       emptyLabel={tx('No taxpayers added', 'কোনো করদাতা যোগ করা হয়নি')}>
         {selected.map((person,index) => {
           const count = allocations.filter(line=>line.taxpayerId===person.id).length;

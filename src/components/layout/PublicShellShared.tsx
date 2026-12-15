@@ -5,7 +5,7 @@ import {
   Bell,
   ChevronRight,
   CircleHelp,
-  House,
+  Home,
   LayoutDashboard,
   LogIn,
   Menu,
@@ -449,7 +449,7 @@ export function PublicMobileBottomNav({
   const bn = c.langSwitch === 'English';
   const payLabel = bn ? 'কর পরিশোধ' : 'Pay tax';
   const tabs: readonly { key: Exclude<PublicBottomNavKey, null>; icon: LucideIcon; label: string; action: Home2Action }[] = [
-    { key: 'home', icon: House, label: c.nav.home, action: 'home' },
+    { key: 'home', icon: Home, label: c.nav.home, action: 'home' },
     { key: 'guide', icon: CircleHelp, label: c.nav.guideShort, action: 'guide' },
     { key: 'report', icon: ShieldAlert, label: c.nav.report, action: 'report' },
   ];
@@ -569,7 +569,7 @@ export function PublicMobileCompactNav({
         aria-current={activeKey === 'home' ? 'page' : undefined}
         className="public-mobile-corner public-mobile-corner--bottom-left public-mobile-corner--accent"
       >
-        <House size={PUBLIC_MOBILE_ICON_SIZE} strokeWidth={PUBLIC_MOBILE_ICON_STROKE} aria-hidden="true" />
+        <Home size={PUBLIC_MOBILE_ICON_SIZE} strokeWidth={PUBLIC_MOBILE_ICON_STROKE} aria-hidden="true" />
       </button>
       <button
         type="button"

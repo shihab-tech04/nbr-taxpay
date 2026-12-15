@@ -1,6 +1,6 @@
 import {useCorrectionNotices} from '../../services/previewCorrections';
 import React from 'react';
-import { Activity, Bell, BookOpen, ChevronDown, CirclePlus, CircleUserRound, FileCheck2, Gift, Home, LogOut, Plane, UsersRound } from 'lucide-react';
+import { Activity, Bell, BookOpen, ChevronDown, CirclePlus, FileCheck2, Gift, Home, LogOut, Plane, UserRound, UsersRound } from 'lucide-react';
 import { useTaxState } from '../../services/taxState';
 import { useAccountIdentity, signOutApplicationAccount } from '../../services/accountIdentity';
 import { canonicalHomeUrl } from '../../services/routeContract';
@@ -25,7 +25,7 @@ const primaryIconByRoute: Record<string, React.ComponentType<{size?: number; 'ar
 };
 
 const accountIconByRoute: Record<string, React.ComponentType<{size?: number; 'aria-hidden'?: boolean}>> = {
-  account_profile: CircleUserRound,
+  account_profile: UserRound,
 };
 
 /** Taxpayer-only desktop layout. Demo navigation is not a verified-taxpayer entitlement. */
@@ -132,7 +132,7 @@ export function TaxpayerReferenceRail() {
       </div>
       <div className="taxpayer-reference-rail__block taxpayer-reference-rail__block--footer taxpayer-reference-rail-bottom" data-rail-block="account-footer">
         {DESKTOP_ACCOUNT_LINKS.map(({route, en, bn: bnLabel}) => {
-          const Icon = accountIconByRoute[route] ?? CircleUserRound;
+          const Icon = accountIconByRoute[route] ?? UserRound;
           return (
             <button key={route} type="button" onClick={() => navigate(route)}
               aria-current={isDesktopAccountRouteActive(route, currentRoute) ? 'page' : undefined}>

@@ -1,4 +1,4 @@
-import {TaxPayTransactionGrid,TransactionSummaryCell,TransactionPartyCell} from '../ui/TaxPayTransactionGrid';
+import {TaxPayTransactionGrid,TransactionSummaryCell,TransactionPartyCell,TransactionDateAyCell} from '../ui/TaxPayTransactionGrid';
 import {PaymentStatusBadge} from '../ui/PaymentStatusBadge';
 import {CorrectionRequestDetailsModal} from '../ui/CorrectionRequestDetailsModal';
 import React, {useEffect,useState} from 'react';
@@ -401,8 +401,8 @@ export const CorrectionInquiries:React.FC<Props>=({authenticatedUserId,language,
         ariaLabel={labels.history} testId="authenticated-correction-inquiry-table" mobileTestId="authenticated-correction-inquiry-cards"
         onViewRow={r=>setViewedInquiry({owner:authenticatedUserId,id:r.inquiry_id})}
         cells={{
-          head:r=><TransactionSummaryCell language={language} values={[r.case_kind==='UNSOLICITED_PAYMENT_REPORT'?labels.caseUnsolicited:labels.caseCorrection]}/>,
-          date:r=><time className="text-sm" dateTime={r.created_at}>{formatUiDateTime(r.created_at,language,{timeZone:'Asia/Dhaka',fallback:labels.statusUnavailable})}</time>,
+          head:r=><TransactionSummaryCell language={language} values={[r.case_kind==='UNSOLICITED_PAYMENT_REPORT'?labels.caseUnsolicited:labels.caseCorrection]} reference={r.original_reference}/>,
+          date:r=><TransactionDateAyCell assessmentYear={r.change_kind==='ASSESSMENT_YEAR'&&r.old_value?formatReadableAssessmentYear(r.old_value):'—'} dateTime={<time dateTime={r.created_at}>{formatUiDateTime(r.created_at,language,{timeZone:'Asia/Dhaka',fallback:labels.statusUnavailable})}</time>}/>,
           by:()=> <TransactionPartyCell language={language} parties={[]}/>,
           for:()=> <TransactionPartyCell language={language} parties={[]}/>,
           status:r=><PaymentStatusBadge status={resolveRowStatus(r)} language={language}/>,

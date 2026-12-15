@@ -231,7 +231,7 @@ const MainRouter: React.FC = () => {
               </a>
               <button type="button" className="min-h-11 rounded-lg border border-taxpay-border px-4 py-2 text-sm text-taxpay-primary"
                 onClick={() => navigate('taxpayer_login')}>
-                {language === 'bn' ? 'ইউজার আইডি দিয়ে নমুনা অ্যাকাউন্ট দেখুন' : 'Use User ID (sample account)'}
+                {language === 'bn' ? 'টিআইএন দিয়ে নমুনা অ্যাকাউন্ট দেখুন' : 'Use TIN (sample account)'}
               </button>
             </nav>
           )}

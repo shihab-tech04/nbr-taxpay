@@ -29,41 +29,44 @@
   color:#17243c;
 }
 .payment-flow-embedded--unified .unified-taxpayer-workspace__heading {
-  margin:0 0 5px;
-  font-size:15px;
+  margin:0 0 8px;
+  font-size:var(--taxpay-type-h3, 20px);
   line-height:1.35;
   font-weight:700;
   color:#17243c;
-}
-.payment-flow-embedded--unified .unified-taxpayer-workspace__subheading {
-  margin:0 0 13px;
-  color:#68788e;
-  font-size:14px;
 }
 .payment-flow-embedded--unified .unified-taxpayer-workspace__label {
   display:block;
   margin-bottom:6px;
   color:#364c69;
-  font-weight:650;
-  font-size:14px;
+  font-weight:600;
+  font-size:var(--taxpay-type-body, 16px);
 }
-.payment-flow-embedded--unified .unified-taxpayer-workspace__empty {
-  min-height:104px;
-  margin-top:14px;
-  padding:16px;
-  border:1px dashed #d7dfe8;
-  border-radius:10px;
-  background:#fafbfc;
+.payment-flow-embedded--unified .add-other-taxpayers-section {
   display:flex;
   flex-direction:column;
-  gap:9px;
-  justify-content:center;
-  align-items:center;
-  color:#61728c;
-  font-size:14px;
-  text-align:center;
+  gap:10px;
+  min-width:0;
 }
-.payment-flow-embedded--unified .unified-taxpayer-workspace__empty svg {color:#6d90bd}
+.payment-flow-embedded--unified .add-other-taxpayers-section__saved-header {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  flex-wrap:nowrap;
+  margin:0 0 10px;
+}
+.payment-flow-embedded--unified .add-other-taxpayers-section__saved-header .unified-taxpayer-workspace__heading {
+  margin:0;
+  min-width:0;
+  font-size:16px;
+  line-height:1.35;
+}
+@media (max-width: 390px) {
+  .payment-flow-embedded--unified .add-other-taxpayers-section__saved-header {
+    flex-wrap:wrap;
+  }
+}
 .payment-flow-embedded--unified .unified-taxpayer-workspace__profile {
   border:1px solid #c8d9ec;
   border-radius:12px;
@@ -107,9 +110,10 @@
   border-radius:9px;
   background:#fff;
   color:var(--color-taxpay-dark,#1e4484);
-  font-size:14px;
+  font-size:var(--taxpay-type-body, 16px);
   font-weight:600;
   cursor:pointer;
+  transition:background-color var(--taxpay-duration-fast, 160ms) var(--taxpay-ease, ease-in-out), border-color var(--taxpay-duration-fast, 160ms) var(--taxpay-ease, ease-in-out);
 }
 .payment-flow-embedded--unified .unified-taxpayer-workspace__add:hover:not(:disabled) {
   background:var(--color-taxpay-light,#eaf2ff);border-color:var(--color-taxpay-primary,#2c5ead);
@@ -429,7 +433,7 @@
   align-items:baseline; gap:9px; font-size:14px;
 }
 .payment-flow-embedded--unified .unified-v5-review-total__row output {
-  font-size:23px; font-weight:750; font-variant-numeric:tabular-nums; color:#1b3550;
+  font-size:var(--taxpay-type-financial, 24px); font-weight:700; font-variant-numeric:tabular-nums; color:#1b3550;
   margin-left:auto; text-align:right;
 }
 .payment-flow-embedded--unified .unified-v5-review-total > p {
@@ -708,13 +712,13 @@
   border-bottom:1px solid #dfe7f1;
 }
 .payment-flow-embedded--unified .payment-form-summary--v5-compact .payment-form-summary__heading h2 {
-  font-size:15px; font-weight:750;
+  font-size:var(--taxpay-type-h3, 20px); font-weight:700;
 }
 .payment-flow-embedded--unified .payment-form-summary--v5-compact .payment-form-summary__eyebrow {
-  padding:17px 17px 0; font-size:14px; color:#586b84;
+  padding:17px 17px 0; font-size:var(--taxpay-type-micro, 12px); color:#586b84;
 }
 .payment-flow-embedded--unified .payment-form-summary--v5-compact .payment-form-summary__total {
-  padding:4px 17px 0; font-size:26px; color:#2358a5; font-weight:750;
+  padding:4px 17px 0; font-size:var(--taxpay-type-financial, 24px); color:#2358a5; font-weight:700;
 }
 .payment-flow-embedded--unified .payment-form-summary--v5-compact .payment-form-summary__amount-words {
   padding:5px 17px 0; font-size:14px; color:#466487; line-height:1.5;
@@ -1241,10 +1245,11 @@
 }
 
 /* Account-only additions to the approved taxpayer workspace. */
-.payment-flow-embedded--unified .unified-account-identity {padding-bottom:16px;margin-bottom:16px;border-bottom:1px solid #e2e6eb;min-width:0;}
-.payment-flow-embedded--unified .unified-account-identity__card {display:flex;align-items:center;gap:12px;padding:12px;border:1px solid #c8d9ec;border-radius:10px;cursor:pointer;min-width:0;}
+.payment-flow-embedded--unified .unified-account-identity {padding-bottom:14px;margin-bottom:14px;border-bottom:1px solid #e2e6eb;min-width:0;}
+.payment-flow-embedded--unified .unified-account-identity__card {display:flex;align-items:center;gap:12px;padding:11px 12px;border:1px solid #c8d9ec;border-radius:10px;cursor:pointer;min-width:0;transition:border-color 180ms ease-in-out,background-color 180ms ease-in-out;}
+.payment-flow-embedded--unified .unified-account-identity__card:hover {border-color:var(--color-taxpay-primary,#2c5ead);background:#f8fbff;}
 .payment-flow-embedded--unified .unified-account-identity__card input {width:18px;height:18px;flex:none;accent-color:var(--taxpay-primary,#2c5ead);}
 .payment-flow-embedded--unified .unified-account-identity__card span {min-width:0;overflow-wrap:anywhere;}
 .payment-flow-embedded--unified .unified-account-identity__card strong,.payment-flow-embedded--unified .unified-account-identity__card small {display:block;}
-.payment-flow-embedded--unified .unified-account-identity__card small {margin-top:4px;color:#68788e;}
-.payment-flow-embedded--unified .unified-account-beneficiaries {margin-top:16px;padding-top:16px;border-top:1px solid #e2e6eb;min-width:0;}
+.payment-flow-embedded--unified .unified-account-identity__card small {margin-top:3px;color:#68788e;}
+.payment-flow-embedded--unified .unified-account-beneficiaries {margin-top:6px;padding-top:14px;border-top:1px solid #e2e6eb;min-width:0;}

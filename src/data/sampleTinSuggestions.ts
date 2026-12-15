@@ -17,3 +17,13 @@ export function sampleTinForUserNumber(userNumber:number):string|null {
   if(!Number.isInteger(userNumber)||userNumber<1||userNumber>30)return null;
   return SAMPLE_TIN_SUGGESTIONS[userNumber===10?0:userNumber<=9?userNumber:userNumber-1];
 }
+
+export function resolveDemoUserIdFromTin(input: string): string | null {
+  const normalized = input.trim().toLowerCase();
+  if (/^user(?:[1-9]|[12][0-9]|30)$/.test(normalized)) return normalized;
+  const digits = normalized.replace(/\D/g, '');
+  if (digits.length !== 12) return null;
+  const userNumber = sampleUserNumberForTin(digits);
+  return userNumber ? `user${userNumber}` : null;
+}
+

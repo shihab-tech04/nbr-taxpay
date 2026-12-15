@@ -622,7 +622,7 @@
 .taxpay-taxpayer-reference .taxpayer-coverage-row {
   border-radius: 7px;
   padding-inline: 5px;
-  transition: background-color 120ms ease;
+  transition: background-color var(--taxpay-duration-fast, 160ms) var(--taxpay-ease, ease-in-out);
 }
 .taxpay-taxpayer-reference .taxpayer-coverage-row:hover,
 .taxpay-taxpayer-reference .taxpayer-coverage-row--active,
@@ -636,7 +636,7 @@
   outline-offset: 2px;
 }
 .taxpay-taxpayer-reference .taxpayer-review-tile {
-  transition: background-color 120ms ease, border-color 120ms ease;
+  transition: background-color var(--taxpay-duration-fast, 160ms) var(--taxpay-ease, ease-in-out), border-color var(--taxpay-duration-fast, 160ms) var(--taxpay-ease, ease-in-out);
 }
 .taxpay-taxpayer-reference .taxpayer-review-tile:hover,
 .taxpay-taxpayer-reference .taxpayer-review-tile:focus-visible {

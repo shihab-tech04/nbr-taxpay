@@ -3,7 +3,6 @@ import { Bell, CheckCheck, CircleUserRound, LogOut, RefreshCcw, ShieldAlert } fr
 import { supabase, backendConfigured } from '../../services/supabaseClient';
 import {claimPendingOfficeCorrections} from '../../services/officeCorrectionClaim';
 import { useAccountIdentity, signOutApplicationAccount } from '../../services/accountIdentity';
-import {recordAccountActivity} from '../../services/accountActivity';
 import { useTaxState } from '../../services/taxState';
 import { useDemoSqlProfileAndServiceRecords } from '../../services/demoSqlProfiles';
 import { TaxpayerPageHeading, TaxpayerPageShell } from '../layout/TaxpayerPageStructure';
@@ -14,9 +13,10 @@ import {loadAuthenticatedRegistrationProfile} from '../../services/authenticated
 import type {TaxpayerTinProfile} from '../../contracts/taxpayerTinProfile';
 import { SessionPaymentNotifications } from './SessionPaymentNotifications';
 import {TaxPayActiveFilterChips,TaxPayDataGrid,TaxPayOfficeRegisterFilters,TaxPayOfficeRegisterFooter,TaxPayOfficeRegisterToolbar,TaxPayTableState} from '../ui/TaxPayDataTable';
+import {TransactionDateAyCell} from '../ui/TaxPayTransactionGrid';
 import {tableStatusBadgeClass} from '../../services/tableStatusGroup';
 import {MaskedProfileValue,sensitiveProfileKind} from '../ui/MaskedProfileValue';
-import {UiButton,UiInput,UiSelect} from '../ui/Controls';
+import {UiButton,UiSelect} from '../ui/Controls';
 import {formatUiDateOnly} from '../../utils/timeFormat';
 import {countActiveTableFilters,downloadTableCsv} from '../../utils/unifiedTableHelpers';
 
@@ -128,16 +128,11 @@ const I18N = {
 } as const;
 
 export function AccountCenter({ page }: { page: AccountPage }) {
-  const { language, setLanguage, navigate, userRole, setUserRole, taxpayerProfile, previewAccount, logoutPreviewAccount } = useTaxState();
+  const { language, navigate, userRole, setUserRole, taxpayerProfile, previewAccount, logoutPreviewAccount } = useTaxState();
   const { user, loading } = useAccountIdentity();
   const demoSql = useDemoSqlProfileAndServiceRecords(previewAccount?.id ?? null);
   const t = I18N[language];
   const sample = ['TAXPAYER_INDIVIDUAL', 'TAXPAYER_CORPORATE', 'WITHHOLDING_AGENT'].includes(userRole);
-  const [name, setName] = useState('');
-  const [showNotifications, setShowNotifications] = useState(true);
-  const [preferredLanguage, setPreferredLanguage] = useState<'en'|'bn'>(language);
-  const [settingsOwnerUid,setSettingsOwnerUid] = useState<string | null>(null);
-  const settingsReady = Boolean(user && settingsOwnerUid === user.id);
   // Private records are coupled to the Auth owner at render time, before
   // effects reset state on account change.
   const [noticeSnapshot, setNoticeSnapshot] = useState<{
@@ -187,12 +182,6 @@ export function AccountCenter({ page }: { page: AccountPage }) {
   },[page,registrationOwnerKey,registrationRetry]);
 
   useEffect(() => {
-    setName(typeof user?.user_metadata?.taxpay_display_name === 'string'
-      ? user.user_metadata.taxpay_display_name : '');
-    setShowNotifications(user?.user_metadata?.taxpay_in_app_notifications !== false);
-    const storedLanguage = user?.user_metadata?.taxpay_language;
-    setPreferredLanguage(storedLanguage === 'bn' || storedLanguage === 'en' ? storedLanguage : language);
-    setSettingsOwnerUid(user?.id ?? null);
     setBusy(false);
     setFeedback(null);
   }, [user?.id]);
@@ -234,35 +223,6 @@ export function AccountCenter({ page }: { page: AccountPage }) {
     const poll = window.setInterval(() => { void refreshNotices(); }, 12000);
     return () => { active = false; window.clearInterval(poll); };
   }, [page, user?.id, allowed, revision]);
-
-  const savePreferences = async (event: React.FormEvent) => {
-    event.preventDefault();
-    if (!user || !supabase || !settingsReady) return;
-    const requestUid = user.id;
-    if (name.trim().length > 80) { setFeedback({error:true,content:t.saveFailed}); return; }
-    setBusy(true); setFeedback(null);
-    try {
-      const { data: current, error: identityError } = await supabase.auth.getUser();
-      if (identityError || current.user?.id !== user.id) throw new Error('Session changed');
-      const { data: updated, error } = await supabase.auth.updateUser({ data: {
-        taxpay_display_name: name.trim(),
-        taxpay_in_app_notifications: showNotifications,
-        taxpay_language: preferredLanguage
-      }});
-      if (error) throw error;
-      if (!isCurrentUid(requestUid)) return;
-      if (updated.user?.id !== requestUid ||
-          updated.user.user_metadata?.taxpay_display_name !== name.trim() ||
-          updated.user.user_metadata?.taxpay_in_app_notifications !== showNotifications ||
-          updated.user.user_metadata?.taxpay_language !== preferredLanguage)
-        throw new Error('Account settings were not confirmed.');
-      void recordAccountActivity(requestUid,'PROFILE_SAVED','account_profile').catch(()=>undefined);
-      if (!isCurrentUid(requestUid)) return;
-      setLanguage(preferredLanguage);
-      setFeedback({error:false,content:I18N[preferredLanguage].settingsSaved});
-    } catch { if (isCurrentUid(requestUid)) setFeedback({error:true,content:t.saveFailed}); }
-    finally { if (isCurrentUid(requestUid)) setBusy(false); }
-  };
 
   const markViewed = async () => {
     if (!user || !supabase || loadState !== 'ready' || noticeSnapshot?.ownerUid !== user.id) return;
@@ -405,28 +365,6 @@ export function AccountCenter({ page }: { page: AccountPage }) {
             {page === 'profile' && registrationStatus==='loading' && <p role="status" className="taxpayer-account-panel">{language==='bn'?'করদাতার নিবন্ধন তথ্য যাচাই হচ্ছে…':'Checking taxpayer registration information…'}</p>}
             {page === 'profile' && registrationStatus==='error' && <div className="taxpayer-account-panel"><p role="alert">{language==='bn'?'নিবন্ধন তথ্য পাওয়া যায়নি। আবার চেষ্টা করুন।':'Registration information could not be loaded. Retry.'}</p><UiButton variant="outline" onClick={()=>setRegistrationRetry(value=>value+1)}>{t.retry}</UiButton></div>}
             {page === 'profile' && <TaxpayerTinInformation key={user.id} language={language} record={registrationRecord} accountDetails={accountDetails} />}
-            {page === 'profile' && (
-              <form className="taxpayer-account-panel taxpayer-account-fields" onSubmit={savePreferences}>
-                <h2>{t.preferences}</h2>
-                <label htmlFor="taxpay-profile-display-name">{t.name}</label>
-                <UiInput id="taxpay-profile-display-name" maxLength={80} autoComplete="nickname"
-                  value={settingsReady ? name : (typeof user.user_metadata?.taxpay_display_name === 'string' ? user.user_metadata.taxpay_display_name : '')}
-                  onChange={e => setName(e.target.value)} />
-                <label htmlFor="taxpay-profile-language">{t.language}</label>
-                <UiSelect id="taxpay-profile-language" value={settingsReady ? preferredLanguage : (user.user_metadata?.taxpay_language === 'bn' ? 'bn' : user.user_metadata?.taxpay_language === 'en' ? 'en' : language)}
-                  onChange={e => setPreferredLanguage(e.target.value as 'en'|'bn')}>
-                  <option value="en">{t.english}</option><option value="bn">{t.bangla}</option>
-                </UiSelect>
-                <label className="taxpayer-account-toggle">
-                  <input type="checkbox" checked={settingsReady ? showNotifications : user.user_metadata?.taxpay_in_app_notifications !== false}
-                    onChange={e=>setShowNotifications(e.target.checked)}/>
-                  <span>{t.alertsEnabled}</span>
-                </label>
-                <p>{t.alertsHelp}</p>
-                <p>{t.consent}</p>
-                <UiButton type="submit" variant="primary" disabled={busy || !settingsReady}>{busy ? t.saving : t.save}</UiButton>
-              </form>
-            )}
             {page === 'notifications' && (
               <section className="taxpayer-account-panel taxpay-office-register-frame">
                 <TaxPayOfficeRegisterToolbar
@@ -485,6 +423,7 @@ export function AccountCenter({ page }: { page: AccountPage }) {
                         <TaxPayTableState>{language==='bn'?'এই অনুসন্ধানে কোনো পর্যালোচনার বিজ্ঞপ্তি নেই।':'No review updates match your search.'}</TaxPayTableState>:
                         <TaxPayDataGrid variant="tabular" language={language} rows={filteredReviewNotices} getRowKey={item=>item.id}
                           ariaLabel={t.reviewTitle} testId="authenticated-review-notification-register" mobileTestId="authenticated-review-notification-cards"
+                          onViewRow={item=>{if(item.correction_inquiry_id)navigate('corrections',{inquiryId:item.correction_inquiry_id});}}
                           columns={[
                             {key:'update',header:language==='bn'?'হালনাগাদ':'Update',renderCell:item=><p className="font-semibold">{({
                               REQUEST_SUBMITTED:t.reviewReceived,
@@ -498,15 +437,16 @@ export function AccountCenter({ page }: { page: AccountPage }) {
                               CORRECTION_APPROVED:t.correctionApproved,
                               CORRECTION_REJECTED:t.correctionRejected
                             } as Record<string,string>)[item.message_code]??t.reviewLabel}</p>},
-                            {key:'reference',header:language==='bn'?'রেফারেন্স':'Reference',renderCell:item=>{
+                            {key:'reference',header:language==='bn'?'রেফারেন্স':'Reference',cellClassName:'min-w-0 max-w-[240px]',renderCell:item=>{
                               const reference=item.correction_inquiry_id ? item.correction_reference : item.request_id;
                               return item.correction_inquiry_id && reference
-                                ? <button type="button" className="break-all text-left font-mono-plex text-sm text-taxpay-primary underline underline-offset-2"
+                                ? <button type="button" className="block max-w-full truncate text-left font-mono-plex text-sm text-taxpay-primary underline underline-offset-2"
+                                    title={reference}
                                     aria-label={language==='bn'?'সংশোধন মামলা খুলুন: '+reference:'Open correction case: '+reference}
                                     onClick={()=>navigate('corrections',{inquiryId:item.correction_inquiry_id})}>{reference}</button>
-                                : <p className="break-all font-mono-plex text-sm text-taxpay-muted">{reference ?? '—'}</p>;
+                                : <p className="block max-w-full truncate font-mono-plex text-sm text-taxpay-muted" title={reference ?? undefined}>{reference ?? '—'}</p>;
                             }},
-                            {key:'recorded',header:language==='bn'?'রেকর্ডের তারিখ':'Recorded',renderCell:item=><time dateTime={item.created_at} className="text-sm text-taxpay-muted">{date(item.created_at)}</time>},
+                            {key:'recorded',header:language==='bn'?'রেকর্ডের তারিখ':'Recorded',renderCell:item=><time dateTime={item.created_at} className="text-sm text-taxpay-muted whitespace-nowrap">{date(item.created_at)}</time>},
                             {key:'status',header:language==='bn'?'অবস্থা':'Status',renderCell:item=><span className={tableStatusBadgeClass(item.is_read?'VIEWED':'NEW')}>{item.is_read?t.viewed:t.new}</span>}
                           ]}/>
                       }
@@ -524,10 +464,10 @@ export function AccountCenter({ page }: { page: AccountPage }) {
                               <p className="text-sm text-taxpay-muted">{t.draftCaption}</p>
                             </div>},
                             {key:'reference',header:language==='bn'?'কর খাত':'Payment category',renderCell:item=><p className="break-words" data-payment-service={item.category}>{item.category}</p>},
-                            {key:'assessment',header:language==='bn'?'করবর্ষ ও তারিখ':'Assessment year and date',renderCell:item=><div>
-                              <p>{item.assessment_year}</p>
-                              <time dateTime={item.created_at} className="text-sm text-taxpay-muted">{date(item.created_at)}</time>
-                            </div>},
+                            {key:'assessment',header:language==='bn'?'করবর্ষ / তারিখ ও সময়':'AY / Date & time',renderCell:item=><TransactionDateAyCell
+                              assessmentYear={item.assessment_year}
+                              dateTime={<time dateTime={item.created_at}>{date(item.created_at)}</time>}
+                            />},
                             {key:'status',header:language==='bn'?'অবস্থা':'Status',renderCell:item=>{const isNew=!Number.isFinite(readAt)||Date.parse(item.created_at)>readAt;return <span className={tableStatusBadgeClass(isNew?'NEW':'VIEWED')}>{isNew?t.new:t.viewed}</span>;}}
                           ]}/>
                       }

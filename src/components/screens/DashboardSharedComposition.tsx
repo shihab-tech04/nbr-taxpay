@@ -1,5 +1,5 @@
 import React from 'react';
-import { Activity, CircleHelp, FileCheck2, FilePenLine, ReceiptText, Users } from 'lucide-react';
+import { Activity, CircleHelp, FileCheck2, FilePenLine, ReceiptText, UsersRound } from 'lucide-react';
 import { UiButton } from '../ui/Controls';
 
 export interface DashboardSummaryMetricItem {
@@ -308,7 +308,7 @@ export const DashboardEmptyState: React.FC<DashboardEmptyStateProps> = ({
   >
     <span className="taxpay-unified-empty__icon" aria-hidden="true">
       {icon === 'people' ? (
-        <Users size={24} />
+        <UsersRound size={24} />
       ) : icon === 'journey' ? (
         <FileCheck2 size={24} />
       ) : icon === 'draft' ? (
