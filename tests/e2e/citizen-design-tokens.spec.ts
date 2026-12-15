@@ -7,7 +7,7 @@ test('citizen design locks the primary blue and unified public payment entry', a
   await expect(page.locator('.public-info-topic[data-taxpay-service]')).toHaveCount(0);
   await page.locator('[data-benefit="payments"]').click();
   const dialog = page.getByRole('dialog', { name: 'Pay Tax' });
-  await expect(dialog.getByText('User ID')).toBeVisible();
+  await expect(dialog.getByLabel('TIN',{exact:true})).toBeVisible();
   await expect(dialog.getByText('Password', { exact: true })).toBeVisible();
   await expect(dialog.getByRole('button', { name: 'Login' })).toBeDisabled();
   await expect(dialog.getByRole('button', { name: 'Walk-in Payment' })).toBeVisible();

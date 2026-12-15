@@ -135,7 +135,7 @@ for(const language of ['en','bn'] as const){
   await register.getByRole('searchbox').fill(reference);
   const savedRow=register.locator('tbody tr[data-clickable-row="true"]:visible,li.taxpay-mobile-table-card[role="button"]:visible');
   await expect(savedRow).toHaveCount(1);
-  await expect(savedRow).toContainText(bn?'সংশোধনের আবেদন':'Correction requested');
+  await expect(savedRow).toContainText(bn?'সংশোধনের আবেদন':'Requested for correction');
   await register.getByRole('searchbox').fill(reference+'-not-matching');
   await expect(savedRow).toHaveCount(0);
   await register.getByRole('searchbox').fill(reference);

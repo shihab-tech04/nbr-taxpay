@@ -16,7 +16,7 @@ test('All Tax Payments benefit opens the approved parallel chooser', async ({ pa
   await root.locator('[data-benefit="payments"]').click();
   const dialog = page.getByRole('dialog', { name: 'Pay Tax' });
   await expect(dialog).toBeVisible();
-  await expect(dialog.getByText('User ID')).toBeVisible();
+  await expect(dialog.getByLabel('TIN',{exact:true})).toBeVisible();
   await expect(dialog.getByText('Password', { exact: true })).toBeVisible();
   await expect(dialog.getByRole('button', { name: 'Walk-in Payment' })).toBeVisible();
   await expect(dialog.getByRole('button', { name: 'Login' })).toBeDisabled();

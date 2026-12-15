@@ -89,7 +89,8 @@ test('Bangla account search matches a numeric TIN and only fills synthetic QA cr
   await userId.fill(tinFor(30).slice(-6));
   const options=page.getByRole('listbox',{name:'পরীক্ষামূলক অ্যাকাউন্ট'});
   await expect(options.getByRole('option')).toHaveCount(1);
-  await expect(options.getByRole('option')).toContainText('user30');
+  await expect(options.getByRole('option')).toContainText(tinFor(30));
+  await expect(options.getByRole('option')).toContainText('করদাতা অ্যাকাউন্ট 30');
   await userId.press('ArrowDown');
   await userId.press('Enter');
   await expect(userId).toHaveValue(tinFor(30));

@@ -77,7 +77,7 @@ for(const language of ['en','bn'] as const){
     expect(geometry.label.height).toBeLessThanOrEqual(1);
     expect(geometry.field.height).toBeCloseTo(44,0);
     expect(geometry.filter.height).toBeCloseTo(44,0);
-    if(page.viewportSize()!.width>=768){
+    if(page.viewportSize()!.width>=375){
       expect(Math.abs(geometry.field.y-geometry.filter.y)).toBeLessThanOrEqual(2);
       expect(geometry.field.right).toBeLessThanOrEqual(geometry.filter.x-6);
     }else{
@@ -211,7 +211,7 @@ for(const language of ['en','bn'] as const){
       await expect(rows.first()).not.toContainText(t('TIN','টিআইএন')+': ');
       await expect(rows.first()).not.toContainText(t('Tag / relationship','ট্যাগ / সম্পর্ক')+': ');
     }
-    expect(layout.filterColumns).toBe(layout.width<=1050?2:3);
+    expect(layout.filterColumns).toBe(layout.width<=767?1:4);
     await search.fill('Neighbour');
     await expect(rows).toHaveCount(1);
     await expect(rows.first()).toContainText('Shihab');
@@ -355,7 +355,7 @@ test('User1 loads beneficiary tags for overview and Activity, not Profile or Set
   const historyReads=addressBookReads;
 
   await page.goto('/?action=account_notifications&demoUser=user1');
-  await expect(page.getByTestId('user1-synthetic-workspace')).toBeVisible();
+  await expect(page.getByRole('region',{name:'Payment updates',exact:true})).toBeVisible();
   expect(addressBookReads,'Notifications should not fetch beneficiary records').toBe(historyReads);
 
   await page.goto('/?action=taxpayer_home&demoUser=user1');
@@ -395,35 +395,53 @@ test('signed-in Activity shows new payments across assessment years immediately 
   await page.getByTestId('taxpayer-login-submit').click();
   await expect(page).toHaveURL(/action=taxpayer_home/);
   await page.goto('/?action=history');
+  // The six-column register exposes the full payment reference in Details.
+  const verifyFirstPayment=async(payment:typeof recent)=>{
+    const row=page.locator('[data-testid="taxpayer-transaction-table"] tbody tr:visible, [data-testid="taxpayer-transaction-mobile-cards"] > li:visible').first();
+    await expect(row).toContainText((payment.amountMinor/100).toLocaleString('en-US',{minimumFractionDigits:2}));
+    await row.click();
+    const details=page.getByRole('dialog');
+    await expect(details).toContainText(payment.id);
+    await page.keyboard.press('Escape');
+    await expect(details).toBeHidden();
+  };
+  const showFilters=async()=>{
+    const toggle=page.locator('.taxpayer-transaction-panel').getByRole('button',{name:'Filter',exact:true});
+    if(await toggle.getAttribute('aria-expanded')==='false') await toggle.click();
+    await expect(toggle).toHaveAttribute('aria-expanded','true');
+  };
   const year=page.getByRole('combobox',{name:'Assessment year'});
   const table=page.getByTestId('taxpayer-transaction-table');
   const first=table.locator('tbody tr').first();
+  await showFilters();
   await expect(year).toHaveValue('all');
-  await expect(first.getByTestId('transaction-reference')).toContainText(recent.id);
+  await verifyFirstPayment(recent);
   await expect(table.locator('tbody tr')).toHaveCount(2);
   await expect(table.getByText(/DEMO-/)).toHaveCount(0);
   // Deliver the exact invalidation event produced after an acknowledged source
   // write. Use mocked read responses only: no hosted payment mutation.
   payments=[newest,recent,old];
   await page.evaluate(()=>window.dispatchEvent(new Event('taxpay:story-payments-recovered')));
-  await expect(first.getByTestId('transaction-reference')).toContainText(newest.id);
+  await verifyFirstPayment(newest);
   await expect(first).toContainText('65.00');
   await expect(table.locator('tbody tr')).toHaveCount(3);
   // Read failure must not silently reveal fixtures or claim a legitimate empty account.
   await year.selectOption('2025-2026');
-  await expect(first.getByTestId('transaction-reference')).toContainText(old.id);
+  await verifyFirstPayment(old);
   await expect(table.getByText(newest.id,{exact:true})).toHaveCount(0);
   await expect(table.locator('tbody tr')).toHaveCount(1);
   await page.reload();
+  await showFilters();
   await expect(year).toHaveValue('2025-2026');
   await year.selectOption('all');
-  await expect(first.getByTestId('transaction-reference')).toContainText(newest.id);
+  await verifyFirstPayment(newest);
   await page.reload();
+  await showFilters();
   await expect(year).toHaveValue('all');
-  await expect(first.getByTestId('transaction-reference')).toContainText(newest.id);
+  await verifyFirstPayment(newest);
   await page.setViewportSize({width:375,height:812});
   const cards=page.getByTestId('taxpayer-transaction-mobile-cards');
-  await expect(cards.locator(':scope > li').first()).toContainText(newest.id);
+  await verifyFirstPayment(newest);
   await expect(cards.locator(':scope > li')).toHaveCount(3);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
   await page.goto('/?action=journey');
@@ -439,7 +457,7 @@ test('signed-in Activity shows new payments across assessment years immediately 
   await expect(page.getByTestId('taxpayer-transaction-table')).toHaveCount(0);
   readFailure=false;
   await page.getByRole('button',{name:'Retry',exact:true}).click();
-  await expect(page.getByTestId('taxpayer-transaction-mobile-cards').locator(':scope > li').first()).toContainText(newest.id);
+  await verifyFirstPayment(newest);
   payments=[];
   await page.goto('/?action=history');
   await expect(page.getByText('No transactions yet.',{exact:true})).toBeVisible();

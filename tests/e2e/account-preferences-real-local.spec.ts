@@ -97,8 +97,11 @@ test('real account restores its own language and selected beneficiary list in a 
   });
   expect(savedPerson.status).toBe(201);
 
-  await page.goto('/?action=account_profile');
+  await page.goto('/?action=account_notifications');
   const accountPages=page.getByRole('navigation',{name:'Account pages'});
+  // Loading a URL directly does not emit PAGE_OPENED. Exercise the real account tab.
+  await accountPages.getByRole('button',{name:'Profile',exact:true}).click();
+  await expect(page).toHaveURL(/action=account_profile/);
   await expect(accountPages.getByRole('button',{name:'Profile',exact:true})).toHaveAttribute('aria-current','page');
   // M02 F-166: actual disposable Auth email stays private until the explicit
   // owner's eye action; signing in must not print it in the account summary.
