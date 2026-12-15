@@ -45,14 +45,14 @@ test('Home search, benefit padding and footer remain aligned at real viewport si
         const buttonEl = fieldEl.querySelector<HTMLButtonElement>('button[type="submit"]')!;
         const firstBenefit = root.querySelector<HTMLElement>('[data-benefit="payments"]')!;
         const footerEl = root.querySelector<HTMLElement>('footer[role="contentinfo"]')!;
-        const helpEl = root.querySelector<HTMLElement>('[data-testid="home2-help-trigger"]');
+        const helpEl = root.querySelector<HTMLElement>('[data-testid="home2-help-trigger"]')!;
         const nav = Array.from(footerEl.querySelectorAll('nav button'))
           .filter(el => getComputedStyle(el).display !== 'none')
           .map(el => {
             const b = el.getBoundingClientRect();
             return { left:b.left, right:b.right, top:b.top, bottom:b.bottom };
           });
-        const help = helpEl ? rectOf(helpEl, 'help-trigger') : null;
+        const help = rectOf(helpEl, 'help-trigger');
         const footerCollision = nav.some((a, i) => nav.some((b, j) => i < j && overlap(a, b)));
         return {
           record: rectOf(searchCard, 'search-card'),
@@ -61,7 +61,7 @@ test('Home search, benefit padding and footer remain aligned at real viewport si
           nav,
           help,
           footerCollision,
-          footerHelpCollision: help ? nav.some(part => overlap(part, help)) : false,
+          footerHelpCollision: nav.some(part => overlap(part, help)),
           field: rectOf(fieldEl, 'search-field'),
           input: rectOf(inputEl, 'search-input'),
           button: rectOf(buttonEl, 'search-submit'),
@@ -83,7 +83,7 @@ test('Home search, benefit padding and footer remain aligned at real viewport si
         expect(geometry.footerHelpCollision, JSON.stringify({viewport,lang,geometry})).toBe(false);
       }
       if (viewport.width <= 375) {
-        await expect(page.getByTestId('public-unified-bottom-nav')).toBeVisible();
+        await expect(page.getByTestId('home2-root').getByRole('navigation')).toBeVisible();
       }
       if ((viewport.width === 1769 || viewport.width === 375) && lang === 'en') {
         await mkdir('test-results', {recursive:true});

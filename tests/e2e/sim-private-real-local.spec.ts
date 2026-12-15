@@ -2,13 +2,13 @@ import {test,expect,type Page} from '@playwright/test';
 import {randomBytes,randomUUID} from 'node:crypto';
 import {spawnSync} from 'node:child_process';
 
-// Exact source identity remains mandatory even though the compact register
-// does not display the full reference on its mobile cards. Use the actual
-// reference-search control and verify the authoritative details after opening.
+// Verify visible card reference, exact reference-search identity and authoritative
+// transaction details. Main now renders the full reference on mobile cards.
 async function openExactActivityPayment(page:Page,payment:{id:string;transactionId:string}){
  await page.getByLabel('Search transactions',{exact:true}).fill(payment.id);
  const card=page.getByTestId('signed-in-payment-activity-cards').locator(':scope > li');
  await expect(card).toHaveCount(1,{timeout:15000});
+ await expect(card.getByTestId('transaction-reference')).toHaveText(payment.id);
  await expect(card).toHaveAttribute('role','button');
  await expect(card.getByRole('button')).toHaveCount(0);
  await card.click();

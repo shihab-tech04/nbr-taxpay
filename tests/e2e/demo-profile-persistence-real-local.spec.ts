@@ -61,7 +61,7 @@ test('demo User ID retains nonempty lists, tagged beneficiary and language acros
   };
   const login=async(page:Page,id:DemoUserId)=>{
     await page.goto('/?action=taxpayer_login');
-    await page.getByLabel('TIN',{exact:true}).fill(testLoginTin(id));
+    await page.locator('#taxpayer-login-user-id').fill(testLoginTin(id));
     await page.getByLabel('Password',{exact:true}).fill(id);
     await page.getByTestId('taxpayer-login-submit').click();
     await expect(page).toHaveURL(/action=taxpayer_home/);
@@ -391,7 +391,7 @@ test('User1 fixture has ten beneficiary recipients in three owned lists with cro
   };
   const signIn=async(page:Page,id:'user1'|'user2')=>{
     await page.goto('/?action=taxpayer_login');
-    await page.getByLabel('TIN',{exact:true}).fill(testLoginTin(id));
+    await page.locator('#taxpayer-login-user-id').fill(testLoginTin(id));
     await page.getByLabel('Password',{exact:true}).fill(id);
     await page.getByTestId('taxpayer-login-submit').click();
     await expect(page).toHaveURL(/action=taxpayer_home/);
@@ -566,7 +566,7 @@ test('User1 historical Activity exposes all three correction entries and persist
   try{
     const page=await context.newPage();
     await page.goto('/?action=taxpayer_login');
-    await page.getByLabel('TIN',{exact:true}).fill(testLoginTin('user1'));
+    await page.locator('#taxpayer-login-user-id').fill(testLoginTin('user1'));
     await page.getByLabel('Password',{exact:true}).fill('user1');
     await page.getByTestId('taxpayer-login-submit').click();
     await expect(page).toHaveURL(/action=taxpayer_home/);

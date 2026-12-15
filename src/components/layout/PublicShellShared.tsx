@@ -3,7 +3,6 @@ import {
   ArrowRight,
   ArrowUpRight,
   Bell,
-  Calendar,
   ChevronRight,
   CircleHelp,
   FileText,
@@ -11,7 +10,9 @@ import {
   LayoutDashboard,
   LogIn,
   Menu,
+  MessageCircle,
   Plus,
+  SearchCheck,
   ShieldAlert,
   ShieldCheck,
   UserRound,
@@ -20,7 +21,7 @@ import {
 import nbrArtwork from '../../assets/nbr-original-ws01.png';
 import { PublicBrandLockup, type PublicBrandLockupProps } from './PublicBrandLockup';
 import type { Copy } from '../screens/home2/i18n';
-import { Logo, type Home2Action } from '../screens/home2/shared';
+import { Home2HelpMenu, Logo, type Home2Action } from '../screens/home2/shared';
 import {
   createInitialMobileNavScrollState,
   resolvePublicCompactHomeAction,
@@ -45,7 +46,7 @@ export interface PublicFooterLinkItem {
 }
 
 /**
- * Single authoritative 5-link metadata shared across Home2 Desktop/Mobile footers
+ * Single authoritative link metadata shared across Home2 Desktop/Mobile footers
  * and public supporting routes (User guide, Report, Glossary, Verify).
  */
 export const PUBLIC_FOOTER_LINKS: readonly PublicFooterLinkItem[] = [
@@ -278,7 +279,7 @@ export interface Home2DesktopFooterBarProps {
 }
 
 const FOOTER_LINK_ICONS: Record<PublicFooterLinkAction, LucideIcon> = {
-  status: Calendar,
+  status: SearchCheck,
   receipts: FileText,
   security: ShieldCheck,
   report: ShieldAlert,
@@ -308,7 +309,7 @@ export function Home2DesktopFooterBar({ logo, c, onAction }: Home2DesktopFooterB
             <span className="h-6 w-px shrink-0 bg-[#dfe5ee]" aria-hidden="true" />
             {logo}
           </div>
-          <nav aria-label={bn ? 'ফুটার' : 'Footer'} className="flex flex-wrap items-center gap-x-0.5 gap-y-1">
+          <nav aria-label="Footer" className="flex flex-wrap items-center gap-x-0.5 gap-y-1">
             {PUBLIC_FOOTER_LINKS.map((item) =>
               item.externalHref ? (
                 <a
@@ -453,69 +454,74 @@ export function PublicMobileMenuButton({
 }
 
 /**
- * Unified floating pill bottom navigation (Home | Guide | Report) + separate
- * blue '+ Pay tax' CTA button shared across Home2 and public supporting mobile views.
+ * Unified 5-slot public mobile bottom navigation shared by Home2 mobile views
+ * and public supporting routes: prominent Pay income tax primary CTA plus
+ * Home, Guide, Report, and Help disclosure menu.
  */
 export function PublicMobileBottomNav({
   c,
   activeKey,
+  ariaLabel,
   onAction,
 }: {
   c: Copy;
   activeKey: PublicBottomNavKey;
+  ariaLabel?: string;
   onAction: (action: Home2Action) => void;
 }) {
-  const bn = c.langSwitch === 'English';
-
-  const tabs: Array<{
-    key: Exclude<PublicBottomNavKey, null>;
-    action: Home2Action;
-    label: string;
-    Icon: LucideIcon;
-  }> = [
-    { key: 'home', action: 'home', label: c.nav.home, Icon: Home },
-    { key: 'guide', action: 'guide', label: c.nav.guideShort, Icon: CircleHelp },
-    { key: 'report', action: 'report', label: c.nav.report, Icon: ShieldAlert },
+  const tabs: readonly { key: Exclude<PublicBottomNavKey, null>; icon: LucideIcon; label: string; action: Home2Action }[] = [
+    { key: 'home', icon: Home, label: c.nav.home, action: 'home' },
+    { key: 'guide', icon: CircleHelp, label: c.nav.guideShort, action: 'guide' },
+    { key: 'report', icon: ShieldAlert, label: c.nav.report, action: 'report' },
   ];
 
   return (
     <nav
-      aria-label={bn ? 'মোবাইল প্রধান নেভিগেশন' : 'Mobile primary navigation'}
+      aria-label={ariaLabel ?? c.nav.home}
       data-home2-view="chrome"
       data-testid="public-unified-bottom-nav"
       className="home2-v2-type public-mobile-dock"
     >
+      <button
+        type="button"
+        onClick={() => onAction('pay')}
+        className="public-mobile-dock__pay"
+        data-mobile-dock-pay="true"
+      >
+        <Plus size={PUBLIC_MOBILE_ICON_SIZE} strokeWidth={2.15} aria-hidden="true" />
+        <span>{c.payTax}</span>
+      </button>
       <div className="public-mobile-dock__pill">
         {tabs.map((tab, index) => {
           const active = activeKey === tab.key;
-          const Icon = tab.Icon;
+          const Icon = tab.icon;
           return (
             <React.Fragment key={tab.key}>
-              {index > 0 && <span className="public-mobile-dock__divider" aria-hidden="true" />}
+              {index > 0 && <span aria-hidden="true" className="public-mobile-dock__divider" />}
               <button
                 type="button"
                 onClick={() => onAction(tab.action)}
                 aria-current={active ? 'page' : undefined}
                 className={`public-mobile-dock__tab${active ? ' public-mobile-dock__tab--active' : ''}`}
               >
-                <Icon size={PUBLIC_MOBILE_ICON_SIZE} strokeWidth={PUBLIC_MOBILE_ICON_STROKE} aria-hidden="true" />
+                <Icon size={18} strokeWidth={PUBLIC_MOBILE_ICON_STROKE} aria-hidden="true" />
                 <span className="public-mobile-dock__label">{tab.label}</span>
               </button>
             </React.Fragment>
           );
         })}
+        <span aria-hidden="true" className="public-mobile-dock__divider" />
+        <div className="public-mobile-dock__help-slot">
+          <Home2HelpMenu
+            c={c}
+            onAction={onAction}
+            triggerClass="public-mobile-dock__tab public-mobile-dock__tab--help"
+          >
+            <MessageCircle size={18} strokeWidth={PUBLIC_MOBILE_ICON_STROKE} aria-hidden="true" />
+            <span className="public-mobile-dock__label">{c.nav.help}</span>
+          </Home2HelpMenu>
+        </div>
       </div>
-
-      <button
-        type="button"
-        onClick={() => onAction('pay')}
-        aria-label={bn ? 'কর পরিশোধ করুন' : 'Pay tax'}
-        data-mobile-dock-pay="true"
-        className="public-mobile-dock__pay"
-      >
-        <Plus size={PUBLIC_MOBILE_ICON_SIZE} strokeWidth={2.15} aria-hidden="true" />
-        <span>{bn ? 'কর পরিশোধ' : 'Pay tax'}</span>
-      </button>
     </nav>
   );
 }
@@ -637,7 +643,7 @@ export function PublicMobileFooter({
     >
       <div className="overflow-hidden rounded-[20px] bg-white ring-1 ring-[#dfe5ee]">
         <nav
-          aria-label={bn ? 'ফুটার' : 'Footer'}
+          aria-label="Footer"
           className="grid grid-cols-1 divide-y divide-[#edf1f7]"
         >
           {links.map((item) => {

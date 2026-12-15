@@ -10,10 +10,8 @@ import {
   Home2DesktopFooterBar,
   Home2HeaderBar,
   PublicMobileBottomNav,
-  PublicMobileCompactNav,
   PublicMobileFooter,
   PublicMobileMenuButton,
-  usePublicMobileNavCompact,
   type PublicBottomNavKey,
 } from './PublicShellShared';
 import { PublicSignedInMenuDrawer } from './PublicSignedInMenuDrawer';
@@ -33,7 +31,7 @@ function activeBottomNavKey(route: string): PublicBottomNavKey {
  * Unified public shell chrome shared across all public supporting pages
  * (User guide, Report a problem, Payment terms, Payment-head reference).
  * Uses the exact same header, desktop/mobile footers, floating mobile bottom
- * nav + scroll-down compact corners, and desktop help menu as Home2.
+ * nav, scroll-down corner buttons, and help chat trigger as the Home2 landing page.
  */
 export function PublicUnifiedChrome({ children }: { children: React.ReactNode }) {
   const { currentRoute, language, navigate, openAllTaxPayments, openPaymentServiceChoice, previewAccount } = useTaxState();
@@ -43,7 +41,6 @@ export function PublicUnifiedChrome({ children }: { children: React.ReactNode })
   const desktop = useMediaQuery('(min-width: 960px)');
   const [helpRequest, setHelpRequest] = useState(0);
   const [menuOpen, setMenuOpen] = useState(false);
-  const { compact, resetCompact } = usePublicMobileNavCompact({ disabled: desktop || menuOpen });
   const helpTrigger = useRef<HTMLElement | null>(null);
   const c = copy[language];
   const bn = language === 'bn';
@@ -144,8 +141,6 @@ export function PublicUnifiedChrome({ children }: { children: React.ReactNode })
         onLogin={() => onAction('login')}
         onNotifications={() => onAction('notifications')}
         onProfile={() => onAction('profile')}
-        inert={!desktop && compact}
-        className={!desktop && compact ? 'public-mobile-header--hidden' : ''}
       />
       {children}
       {desktop ? (
@@ -163,19 +158,8 @@ export function PublicUnifiedChrome({ children }: { children: React.ReactNode })
       ) : (
         <>
           <PublicMobileFooter c={c} onAction={onAction} />
-          {!compact && !menuOpen && (
+          {!menuOpen && (
             <PublicMobileBottomNav c={c} activeKey={activeKey} onAction={onAction} />
-          )}
-          {compact && !menuOpen && (
-            <PublicMobileCompactNav
-              c={c}
-              signedIn={signedIn}
-              activeKey={activeKey}
-              menuOpen={menuOpen}
-              onOpenMenu={signedIn ? () => setMenuOpen(true) : undefined}
-              onAction={onAction}
-              onResetCompact={resetCompact}
-            />
           )}
           {signedIn && (
             <PublicSignedInMenuDrawer open={menuOpen} onClose={() => setMenuOpen(false)} />

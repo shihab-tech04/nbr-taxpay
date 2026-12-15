@@ -459,7 +459,7 @@ test('benefit cards adapt to mobile and keep Bengali mobile bottom navigation in
   await expect(root.locator('[data-benefit]')).toHaveCount(7);
   await expect(root.locator('[data-benefit="certificates"] h3')).toHaveText('কর সনদ');
   await expect(root.locator('[data-benefit="saved-drafts"] h3')).toHaveText('সংরক্ষিত খসড়া');
-  await expect(root.getByRole('navigation', { name: 'মোবাইল প্রধান নেভিগেশন' })).toBeVisible();
+  await expect(root.getByRole('navigation', { name: 'হোম' })).toBeVisible();
   await expect(root.getByTestId('home2-record-heading').getByRole('heading', { name: 'পেমেন্ট রেকর্ড খুঁজুন' })).toBeVisible();
   const sizes = await page.evaluate(() => ({
     document: document.documentElement.scrollWidth,

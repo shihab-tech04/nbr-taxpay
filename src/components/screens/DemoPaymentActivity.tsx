@@ -14,6 +14,7 @@ import {
   type CanonicalPaymentStatus,
 } from '../../services/paymentStatusLifecycle';
 import {PaymentStatusBadge} from '../ui/PaymentStatusBadge';
+import {paymentReviewStatusLabel} from '../../services/paymentStatusDisplay';
 import {copyPreviousPayment,CURRENT_PAY_AGAIN_YEAR,PAY_AGAIN_YEAR_OPTIONS} from '../../services/payAgain';
 import {DEMO_USERS,type DemoUserId} from '../../data/demoUsers';
 import {sampleTinForUserNumber} from '../../data/sampleTinSuggestions';
@@ -570,11 +571,14 @@ export const DemoPaymentActivity:React.FC<{activityTabs?:boolean}>=({activityTab
          ariaLabel={txt('Transactions','লেনদেন')} testId="signed-in-payment-activity-table"
          mobileTestId="signed-in-payment-activity-cards" onViewRow={setSelectedPayment}
           cells={{
-           head:tx=><TransactionSummaryCell language={language} values={[...new Set(tx.allocations.map(a=>recordedActivityCategoryLabel(a.category,language)))]}/>,
+           head:tx=><TransactionSummaryCell language={language} reference={tx.id} values={[...new Set(tx.allocations.map(a=>recordedActivityCategoryLabel(a.category,language)))]}/>,
            date:tx=><div className="space-y-0.5"><TransactionSummaryCell language={language} values={[...new Set(tx.allocations.map(a=>transactionYearLabel(a.assessmentYear,language)))]}/><time dateTime={tx.createdAt} className="block text-sm text-taxpay-muted">{formatUiDateTime(tx.createdAt,language,{fallback:txt('Not recorded','তথ্য নেই')})}</time></div>,
            by:tx=><TransactionPartyCell language={language} parties={tx.payer?[{name:tx.payer}]:[]}/>,
            for:tx=><TransactionPartyCell language={language} parties={[...new Set(tx.allocations.map(a=>a.beneficiary))].map(beneficiary=>({name:allocationDisplayName(beneficiary),tin:allocationTin(beneficiary)}))}/>,
-           status:tx=><PaymentStatusBadge status={resolveTxStatus(tx)} language={language}/>,
+           status:tx=><div className="space-y-1">
+             <PaymentStatusBadge status={resolveTxStatus(tx)} language={language}/>
+             {tx.reviewStatus&&<p className="text-sm text-taxpay-muted">{txt('Office review: ','অফিস পর্যালোচনা: ')+paymentReviewStatusLabel(tx.reviewStatus,language)}</p>}
+           </div>,
            amount:tx=><p className="whitespace-nowrap font-semibold tabular-nums">{formatSimulatedAmount(tx.allocations.reduce((sum,a)=>sum+a.amountMinor,0),language)}</p>
          }}/>}
 

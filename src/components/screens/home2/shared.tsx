@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore, type FormEvent, type ReactNode } from 'react'
-import { ArrowRight, FileText, ReceiptText, Search, Wallet, X } from 'lucide-react'
+import { ArrowRight, CreditCard, FileCheck2, FileText, History, Search, X } from 'lucide-react'
 import type { Copy } from './i18n'
 import { SiteLogo } from '../../layout/SiteLogo'
 import { Home2BrandLink } from './HeaderBrand'
@@ -160,35 +160,41 @@ export function SearchPanel({ c, size = 'md', onSearch }: { c: Copy; size?: 'md'
   )
 }
 
-/** Taxpayer chips and 3 numbered white step cards inside All tax payments. */
+/** Clean 3-step horizontal visual stepper with recipient chips inside All tax payments. */
 export function PaymentStepsTrack({ all, compact = false }: { all: Copy['features']['all']; compact?: boolean }) {
+  const stepIcons = [FileText, CreditCard, FileCheck2]
   return (
-    <div className={compact ? 'mt-3' : 'mt-4'}>
-      <div className="flex flex-wrap gap-2">
+    <div className={compact ? 'mt-4' : 'mt-6'}>
+      <div className="flex flex-wrap items-center gap-2">
         {all.chips.map((chip) => (
           <span
             key={chip}
-            className="inline-flex items-center rounded-lg bg-white/90 px-3 py-1 text-[14px] font-medium text-[#0f1d34] ring-1 ring-black/[0.04]"
+            className="inline-flex items-center rounded-full bg-white/85 px-3 py-1 text-[14px] font-medium text-[#162d53] ring-1 ring-black/[0.06]"
           >
             {chip}
           </span>
         ))}
       </div>
-      <ol className={`grid grid-cols-3 ${compact ? 'mt-3 gap-2' : 'mt-4 gap-3'}`}>
+      <ol className={`relative grid grid-cols-3 ${compact ? 'mt-4 gap-2' : 'mt-6 gap-3 pb-1'}`}>
+        <span
+          aria-hidden="true"
+          className={`pointer-events-none absolute right-[16.666%] left-[16.666%] border-t-2 border-dotted border-[#556f99]/75 ${compact ? 'top-[24px]' : 'top-[27px]'}`}
+        />
         {all.steps.map((step, i) => {
-          const num = all.stepNumbers[i] ?? `${i + 1}`
+          const Icon = stepIcons[i] ?? FileText
+          const num = all.stepNumbers[i] ?? `0${i + 1}`
           return (
-            <li
-              key={step}
-              className={`flex min-w-0 flex-col items-start rounded-[14px] bg-white/95 text-left ring-1 ring-black/[0.04] ${compact ? 'p-3 max-[374px]:p-2' : 'p-3.5'}`}
-            >
+            <li key={step} className="relative z-10 flex min-w-0 flex-col items-center text-center">
               <span
                 aria-hidden="true"
-                className="grid size-7 shrink-0 place-items-center rounded-full bg-[#162d53] text-[14px] font-bold text-white"
+                className={`grid shrink-0 place-items-center rounded-[14px] bg-white text-[#162d53] shadow-[0_6px_16px_-10px_rgba(15,29,52,0.22)] ring-1 ring-black/[0.04] transition-transform duration-200 ease-in-out group-hover:-translate-y-0.5 ${compact ? 'size-12' : 'size-[54px]'}`}
               >
-                {num}
+                <Icon className="size-5 stroke-[1.75]" />
               </span>
-              <span className="mt-2.5 block min-w-0 break-words text-[14px] leading-snug font-semibold text-[#0f1d34]">
+              <span className="mt-2.5 block text-[14px] leading-tight font-normal text-[#2b3f60]">
+                {all.stepPrefix} {num}
+              </span>
+              <span className="mt-0.5 block text-[14px] leading-snug font-bold text-[#0f1d34] sm:text-[15px]">
                 {step}
               </span>
             </li>
@@ -199,35 +205,30 @@ export function PaymentStepsTrack({ all, compact = false }: { all: Copy['feature
   )
 }
 
-/** Informational rows inside the Payment History card with labeled divider and white rounded container. */
+/** Informational rows inside the Payment History card; clean unboxed rows with white square icon tiles. */
 export function HistoryRecordInfo({ history, compact = false }: { history: Copy['features']['history']; compact?: boolean }) {
-  const icons = [Wallet, FileText, ReceiptText]
+  const icons = [History, FileText, FileCheck2]
   return (
     <div data-testid="home2-history-record-info" className={`relative min-w-0 ${compact ? 'mt-3.5' : 'mt-4'}`}>
-      <div className="mb-2.5 flex items-center gap-2.5">
-        <span className="text-[14px] font-bold tracking-[0.03em] text-[#534c42] uppercase">
-          {history.includes}
-        </span>
-        <span aria-hidden="true" className="h-px flex-1 bg-[#cfc6b7]" />
-      </div>
-      <div className="divide-y divide-[#ece6dc] overflow-hidden rounded-[16px] bg-white/95 ring-1 ring-black/[0.04]">
+      <p className="mb-2.5 text-[14px] leading-snug font-semibold text-[#4e473e]">{history.includes}</p>
+      <div className="divide-y divide-[#cec5b8]">
         {history.records.map((record, index) => {
           const Icon = icons[index] ?? FileText
           return (
             <div
               key={record.title}
               data-testid="home2-history-record-row"
-              className={`flex min-w-0 items-start ${compact ? 'gap-3 px-3.5 py-3' : 'gap-3 px-3.5 py-3'}`}
+              className={`flex min-w-0 items-center gap-3 ${index === 0 ? 'pb-2.5' : index === history.records.length - 1 ? 'pt-2.5' : 'py-2.5'}`}
             >
               <span
-                className="mt-0.5 grid size-9 shrink-0 place-items-center rounded-lg bg-[#f3efe7] text-[#5e5446]"
+                className="grid size-9 shrink-0 place-items-center rounded-xl bg-white/95 text-[#162d53] shadow-[0_2px_8px_-4px_rgba(15,29,52,0.14)] ring-1 ring-black/[0.04]"
                 aria-hidden="true"
               >
                 <Icon className="size-[18px] stroke-[1.8]" />
               </span>
               <span className="min-w-0 flex-1 break-words">
                 <span className="block text-[14px] leading-snug font-bold text-[#0f1d34]">{record.title}</span>
-                <span className="mt-0.5 block text-[14px] leading-snug text-[#4e5b73]">{record.body}</span>
+                <span className="mt-0.5 block text-[14px] leading-snug font-normal text-[#4e473e]">{record.body}</span>
               </span>
             </div>
           )
@@ -236,4 +237,5 @@ export function HistoryRecordInfo({ history, compact = false }: { history: Copy[
     </div>
   )
 }
+
 

@@ -12,7 +12,7 @@ async function enterUser1(page:Page,disconnected=false){
     status:200,contentType:'application/json',body:'{"success":true,"data":[]}'
   }));
   await page.goto('/?action=taxpayer_login');
-  await page.getByLabel('TIN',{exact:true}).fill(testLoginTin('user1'));
+  await page.locator('#taxpayer-login-user-id').fill(testLoginTin('user1'));
   await page.getByLabel('Password',{exact:true}).fill('user1');
   await page.getByTestId('taxpayer-login-submit').click();
   await expect(page).toHaveURL(/action=taxpayer_home/);
@@ -183,8 +183,7 @@ test('mobile public Help entry clears the footer identity area',async({page},inf
   await page.goto('/?action=landing');
   const home2=page.getByTestId('home2-root');
   await expect(home2).toBeVisible();
-  await expect(home2.getByTestId('public-unified-bottom-nav')).toBeVisible();
-  await expect(home2.getByTestId('home2-card-chat-action')).toBeVisible();
+  await expect(home2.getByTestId('home2-help-trigger')).toBeVisible();
   await home2.getByTestId('home2-card-guide-action').click();
   await expect(page.getByRole('heading',{name:'Sohojkor user guide'})).toBeVisible();
   await page.evaluate(async()=>{
@@ -194,12 +193,11 @@ test('mobile public Help entry clears the footer identity area',async({page},inf
   });
   const footerBrand=page.getByTestId('public-footer-brand-box');
   await expect(footerBrand).toBeVisible();
-  const activeBottomControl=page.locator('[data-testid="public-mobile-compact-nav"] [data-mobile-dock-pay="true"], [data-testid="public-unified-bottom-nav"]').first();
-  const bottomBox=await activeBottomControl.boundingBox();
+  const help=await page.getByTestId('home2-help-trigger').boundingBox();
   const identity=await footerBrand.boundingBox();
-  expect(bottomBox).not.toBeNull();expect(identity).not.toBeNull();
-  const overlap=bottomBox!.x < identity!.x+identity!.width && bottomBox!.x+bottomBox!.width > identity!.x &&
-    bottomBox!.y < identity!.y+identity!.height && bottomBox!.y+bottomBox!.height > identity!.y;
+  expect(help).not.toBeNull();expect(identity).not.toBeNull();
+  const overlap=help!.x < identity!.x+identity!.width && help!.x+help!.width > identity!.x &&
+    help!.y < identity!.y+identity!.height && help!.y+help!.height > identity!.y;
   expect(overlap).toBe(false);
 });
 

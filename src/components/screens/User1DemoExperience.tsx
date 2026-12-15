@@ -405,6 +405,7 @@ export const User1DemoExperience: React.FC<{
         language={language}
         values={transactionHeads(item).length ? transactionHeads(item) : [item.title]}
         secondary={item.typeLabel ?? tr(...STORY_KIND_LABELS[item.kind])}
+        reference={item.ref}
       />
     ),
     date: (item: StoryRecordItem) => {

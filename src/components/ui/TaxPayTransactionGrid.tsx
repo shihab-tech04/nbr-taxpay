@@ -44,7 +44,7 @@ export function TaxPayTransactionGrid<Row>({language,rows,getRowKey,onViewRow,ce
     onViewRow={onViewRow} getRowClassName={getRowClassName} className="taxpay-universal-transaction-table"
     columns={[
       {key:'payment',header:tr('Payment head','পেমেন্ট খাত'),renderCell:cells.head,cellClassName:'min-w-0'},
-      {key:'date',header:tr('AY / Date & time','করবর্ষ / তারিখ ও সময়'),renderCell:cells.date,cellClassName:'min-w-0'},
+      {key:'date',header:tr('Date & time / AY','তারিখ ও সময় / করবর্ষ'),renderCell:cells.date,cellClassName:'min-w-0'},
       {key:'paid-by',header:tr('Facilitated by','সহায়তাকারী'),renderCell:cells.by,cellClassName:'min-w-0'},
       {key:'paid-for',header:tr('Facilitated for','যার জন্য পরিশোধ'),renderCell:cells.for,cellClassName:'min-w-0'},
       {key:'status',header:tr('Status','অবস্থা'),renderCell:cells.status,cellClassName:'min-w-0'},

@@ -163,8 +163,8 @@ export const DashboardFollowupsShell: React.FC<DashboardFollowupsShellProps> = (
   }
 
   const heading = (
-    <div className={variant === 'unified' ? 'taxpay-unified-followups__heading' : 'taxpay-bento-tasks__heading'}>
-      <h3>{title}</h3>
+    <div className={variant === 'unified' ? 'taxpay-bento-tasks__heading taxpay-unified-followups__heading' : 'taxpay-bento-tasks__heading'}>
+      <h2>{title}</h2>
       {onSelectTab && draftsLabel && requestsLabel ? (
         <div className="taxpay-bento-tasks__tabs" role="group" aria-label={tabGroupAriaLabel}>
           <button
@@ -487,9 +487,9 @@ export const SharedTaxpayerOverview: React.FC<SharedTaxpayerOverviewProps> = ({
                       <circle
                         cx="70"
                         cy="70"
-                        r="62"
+                        r="63"
                         pathLength="100"
-                        strokeWidth="12"
+                        strokeWidth="11"
                         fill="none"
                         stroke="rgba(255,255,255,.23)"
                       />
@@ -506,10 +506,10 @@ export const SharedTaxpayerOverview: React.FC<SharedTaxpayerOverviewProps> = ({
                             key={item.key}
                             cx="70"
                             cy="70"
-                            r="62"
+                            r="63"
                             pathLength="100"
                             className={`taxpay-overview-feature__slice taxpay-overview-feature__slice--${index}`}
-                            strokeWidth="12"
+                            strokeWidth="11"
                             fill="none"
                             strokeDasharray={`${share} ${100 - share}`}
                             strokeDashoffset={-previous}
@@ -517,10 +517,10 @@ export const SharedTaxpayerOverview: React.FC<SharedTaxpayerOverviewProps> = ({
                           />
                         );
                       })}
-                      <text x="70" y="66" fill="var(--citizen-surface)" textAnchor="middle" fontSize="18" fontWeight="700">
+                      <text x="70" y="65" fill="var(--citizen-surface)" textAnchor="middle" fontSize="17" fontWeight="700">
                         {largestPercent}%
                       </text>
-                      <text x="70" y="85" fill="rgba(255,255,255,0.92)" textAnchor="middle" fontSize="14" fontWeight="500">
+                      <text x="70" y="84" fill="rgba(255,255,255,0.92)" textAnchor="middle" fontSize="14" fontWeight="500">
                         {heroLargestShareLabel}
                       </text>
                     </svg>
