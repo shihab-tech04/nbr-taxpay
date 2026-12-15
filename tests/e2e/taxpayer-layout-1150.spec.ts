@@ -155,7 +155,7 @@ test('Phase 8 keeps English and Bengali signed-in navigation without overflow', 
   // Authenticate through the existing browser-local sample-account journey;
   // an unsigned ?demoUser URL is intentionally not an authenticated account.
   await page.goto('/?action=taxpayer_login');
-  await page.locator('#taxpayer-login-user-id').fill('user1');
+  await page.locator('#taxpayer-login-user-id').fill(testLoginTin('user1'));
   await page.locator('#taxpayer-login-password').fill('user1');
   await page.getByRole('button',{name:'Login',exact:true}).click();
   await expect(page.locator('.taxpay-citizen-shell.taxpay-authenticated-content')).toBeVisible();

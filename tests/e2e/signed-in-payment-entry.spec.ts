@@ -86,7 +86,7 @@ for (const language of ['en','bn'] as const) {
     await expect(modal.locator('[data-view="entry"]')).toBeVisible();
     const user=modal.locator('#taxpayer-login-user-id');
     const password=modal.locator('#taxpayer-login-password');
-    await user.fill('user2');
+    await user.fill(testLoginTin('user2'));
     await password.fill('incorrect');
     await modal.getByTestId('taxpayer-login-submit').click();
     await expect(modal.getByRole('alert')).toBeVisible();
