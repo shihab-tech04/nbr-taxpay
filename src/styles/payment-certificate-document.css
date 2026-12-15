@@ -674,3 +674,23 @@
   text-align: right;
   overflow-wrap: anywhere;
 }
+
+/* A4 capture has a fixed print width independent of the screen viewport.
+   Compact only the export; preserve all content and the approved screen UI. */
+.universal-certificate-capture .payment-certificate-document {gap:8px;}
+.universal-certificate-capture .payment-certificate-document__header {gap:8px;}
+.universal-certificate-capture .payment-certificate-document__summary-card {padding:8px 12px;gap:8px;}
+.universal-certificate-capture .payment-certificate-document__references {padding-bottom:8px;gap:8px 16px;grid-template-columns:repeat(2,minmax(0,1fr));}
+.universal-certificate-capture .payment-certificate-document__section {gap:6px;}
+.universal-certificate-capture .payment-certificate-document__section--verification {padding-top:8px;}
+.universal-certificate-capture .payment-certificate-document__group-stack {gap:8px;}
+.universal-certificate-capture .payment-certificate-document__table :is(th, td) {padding:5px 7px;}
+.universal-certificate-capture .payment-certificate-document__table thead th {white-space:normal;}
+.universal-certificate-capture .payment-certificate-document__group-subtotal {padding:6px 10px;}
+.universal-certificate-capture .payment-certificate-document__grand-total {padding:6px 4px;}
+.universal-certificate-capture .payment-certificate-document__paid-by-card {padding:8px 12px;gap:6px 16px;grid-template-columns:repeat(2,minmax(0,1fr));}
+.universal-certificate-capture .payment-certificate-document__paid-by-card > div {gap:2px;}
+.universal-certificate-capture .payment-certificate-document__remarks-card {padding:8px 12px;}
+.universal-certificate-capture .payment-certificate-document__footer {padding-top:6px;gap:4px;width:100%;max-width:none;}
+.universal-certificate-capture .payment-certificate-document__footer p {font-size:12px;line-height:1.4;margin:0;max-width:none;width:100%;}
+.universal-certificate-capture .payment-certificate-document__summary-total {text-align:right;margin-left:auto;}

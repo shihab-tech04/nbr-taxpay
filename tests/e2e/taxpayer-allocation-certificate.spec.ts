@@ -69,7 +69,7 @@ test('certificate content and download remain Bengali and produce PDF bytes', as
   await expect(paper).toBeVisible();
   await expect(paper).toHaveAttribute('lang', 'bn');
   await expect(certificate.getByRole('heading', { name: 'পেমেন্ট সনদ' })).toBeVisible();
-  await expect(certificate).toContainText('প্রাপক ও পেমেন্ট বরাদ্দ');
+  await expect(certificate).toContainText('করদাতা ও পেমেন্ট বরাদ্দ');
   await expect(certificate).toContainText('user8');
   await expect(certificate).toContainText('user9');
   await expect(certificate).toContainText('রিটার্নের সাথে কর');
@@ -365,18 +365,20 @@ for (const [language, project] of [['en', 'desktop-1280'], ['bn', 'mobile-320']]
     await expect(certificate).toBeVisible();
     await expect(certificate.getByTestId('certificate-simulation-disclaimer')).toHaveCount(0);
     await expect(certificate.getByTestId('certificate-record-type')).toBeVisible();
-    const metadata=certificate.locator('.payment-certificate-document__metadata');
+    const metadata=certificate.locator('.payment-certificate-document__paid-by-card');
+    await expect(metadata).toBeVisible();
+    await expect(metadata.locator('dt')).toHaveCount(4);
+    await expect(metadata.locator('dd')).toHaveCount(4);
     const geometry=await metadata.evaluate(el=>{
-      const group=el.firstElementChild as HTMLElement;
-      const row=group.querySelector('.receipt-view__detail')!;
-      const label=row.querySelector('span')!.getBoundingClientRect();
-      const value=row.querySelector('strong')!.getBoundingClientRect();
-      return {width:el.getBoundingClientRect().width,group:group.getBoundingClientRect().width,
-        labelRight:label.right,valueLeft:value.left,labelTop:label.top,valueTop:value.top};
+      const parent=el.getBoundingClientRect();
+      return [...el.children].map(group=>{
+        const label=group.querySelector('dt')!.getBoundingClientRect();
+        const value=group.querySelector('dd')!.getBoundingClientRect();
+        return {within:label.left>=parent.left-1&&value.right<=parent.right+1,
+          below:value.top>=label.bottom-1, readable:label.width>0&&value.width>0};
+      });
     });
-    expect(geometry.group).toBeGreaterThanOrEqual(geometry.width-2);
-    expect(geometry.valueLeft).toBeGreaterThanOrEqual(geometry.labelRight-1);
-    expect(Math.abs(geometry.labelTop-geometry.valueTop)).toBeLessThan(5);
+    expect(geometry.every(row=>row.within&&row.below&&row.readable)).toBe(true);
     expect(await receiptActions.evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(2);
     await expect(certificate.getByRole('heading', {
       name: language === 'bn' ? 'পেমেন্ট সনদ' : 'Payment certificate'

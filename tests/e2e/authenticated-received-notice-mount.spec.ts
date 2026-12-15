@@ -157,7 +157,7 @@ for (const language of ['en', 'bn'] as const) {
     if(mode==='certificate'){
       const document=details.getByTestId('payment-certificate-document');
       await expect(document).toBeVisible();
-      const reference=await document.locator('.receipt-view__reference-strip > div').nth(1).locator('strong').innerText();
+      const reference=await document.locator('.payment-certificate-document__references > div').nth(1).locator('strong').innerText();
       const fixture=expectedFixture!;
       expect(reference).toBe(fixture.receiptReference);
       const amount='৳ '+new Intl.NumberFormat(bangla?'bn-BD':'en-IN',{minimumFractionDigits:0,maximumFractionDigits:2}).format(fixture!.amountMinor/100);
@@ -172,10 +172,11 @@ for (const language of ['en', 'bn'] as const) {
       await expect(line).toHaveCount(1);
       await expect(line.locator('td').nth(0)).toContainText('Recipient fixture');
       await expect(line.locator('td').nth(0)).toContainText('111111111111');
-      await expect(line.locator('td').nth(1)).toContainText(bangla?'অগ্রিম কর':'Advance Tax');
-      await expect(line.locator('td').nth(1)).toContainText('64');
-      await expect(line.locator('td').nth(2)).toHaveText(fixture!.assessmentYear);
-      await expect(line.locator('td').nth(3)).toHaveText(amount);
+      await expect(line.locator('td')).toHaveCount(5);
+      await expect(line.locator('td').nth(2)).toContainText(bangla?'অগ্রিম কর':'Advance Tax');
+      await expect(line.locator('td').nth(2)).toContainText('64');
+      await expect(line.locator('td').nth(3)).toHaveText(fixture!.assessmentYear);
+      await expect(line.locator('td').nth(4)).toHaveText(amount);
       await expect(document.getByTestId('payment-certificate-total-row')).toHaveText(amount);
       await expect(document.getByTestId('certificate-record-type')).toBeVisible();
       await expect(document).toContainText(bangla?'ট্রেজারি স্ক্রল ইস্যু হয়নি':'No Treasury scroll issued');
