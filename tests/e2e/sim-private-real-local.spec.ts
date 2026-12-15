@@ -114,9 +114,20 @@ test('bound taxpayers and TaxPay officer read back a multi-beneficiary payment w
  expect((admin.data as Array<{transactionId:string}>).some(t=>t.transactionId===tx!.transactionId)).toBe(true);
  const two=await visit(beneficiary,'history',{width:320,height:730});
  await expect(two.page.getByRole('heading',{name:'Payments and transaction history'})).toBeVisible({timeout:15000});
- const transactionCard=two.page.getByTestId('signed-in-payment-activity-cards')
-   .locator(':scope > li').filter({hasText:tx!.id}).first();
- await expect(transactionCard.getByText(tx!.id)).toBeVisible({timeout:15000});
+ const received=two.page.getByRole('button',{name:'Payments allocated to me',exact:true});
+ await received.click();
+ await expect(received).toHaveAttribute('aria-pressed','true');
+ const recipientHistory=await request('/rest/v1/rpc/sim_my_payment_history',{p_view:'beneficiary'},beneficiary.session.access_token);
+ expect(recipientHistory.status).toBe(200);
+ const recipientTx=(recipientHistory.data as Array<{transactionId:string;allocations:Array<{beneficiary:string;amountMinor:number}>}>)
+   .find(record=>record.transactionId===tx!.transactionId);
+ expect(recipientTx?.allocations).toHaveLength(1);
+ expect(recipientTx?.allocations[0]).toMatchObject({beneficiary:'user7',amountMinor:2350});
+ // The compact register omits the reference from cards; use the original
+ // reference-search control and confirm exact transaction identity in details.
+ await two.page.getByLabel('Search transactions',{exact:true}).fill(tx!.id);
+ const transactionCard=two.page.getByTestId('signed-in-payment-activity-cards').locator(':scope > li');
+ await expect(transactionCard).toHaveCount(1,{timeout:15000});
  // The approved shared register opens allocation details directly from the card.
  await expect(transactionCard).toHaveAttribute('role','button');
  await expect(transactionCard.getByRole('button')).toHaveCount(0);
@@ -124,6 +135,8 @@ test('bound taxpayers and TaxPay officer read back a multi-beneficiary payment w
  await transactionCard.click();
  const recipientDetails=two.page.getByRole('dialog',{name:'Payment details'});
  await expect(recipientDetails).toBeVisible();
+ await expect(recipientDetails.getByRole('heading',{name:tx!.id,exact:true})).toBeVisible();
+ await expect(recipientDetails).toContainText(tx!.transactionId);
  const recipientAllocations=recipientDetails.getByRole('region',{name:'Allocation identities'});
  await expect(recipientAllocations.getByRole('listitem')).toHaveCount(1);
  await expect(recipientAllocations).toContainText(/৳\s*23\.50/);
@@ -196,9 +209,14 @@ test('bound taxpayers and TaxPay officer read back a multi-beneficiary payment w
 
  await one.page.goto('/?action=history');
  await expect(one.page.getByRole('heading',{name:'Payments and transaction history'})).toBeVisible({timeout:15000});
- const payerCard=one.page.getByTestId('signed-in-payment-activity-cards')
-   .locator(':scope > li').filter({hasText:tx!.id}).first();
+ await one.page.getByRole('button',{name:'Payments I initiated',exact:true}).click();
+ await one.page.getByLabel('Search transactions',{exact:true}).fill(tx!.id);
+ const payerCard=one.page.getByTestId('signed-in-payment-activity-cards').locator(':scope > li');
+ await expect(payerCard).toHaveCount(1,{timeout:15000});
  await payerCard.click();
+ const payerDetails=one.page.getByRole('dialog',{name:'Payment details'});
+ await expect(payerDetails.getByRole('heading',{name:tx!.id,exact:true})).toBeVisible();
+ await expect(payerDetails).toContainText(tx!.transactionId);
  const profileLink=one.page.getByRole('dialog',{name:'Payment details'}).getByRole('button',{name:'Open beneficiary profile for User 7'});
  await expect(profileLink).toBeVisible({timeout:15000});
  await profileLink.click();

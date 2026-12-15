@@ -358,13 +358,14 @@ test('user1 Overview shows account-scoped saved drafts with Continue and confirm
     expect(id).toBeTruthy();
     // The entire approved Overview and its existing Pay action must remain mounted
     // and keep their geometry when a payment dialog covers the page.
-    const countBefore = await cards.locator('[data-draft-id]:visible').count();
+    const idsBefore = await cards.locator('[data-draft-id]:visible').evaluateAll(nodes => nodes.map(node => node.getAttribute('data-draft-id')).sort());
+    const countBefore = idsBefore.length;
     const layoutBefore = await cards.boundingBox();
     expect(layoutBefore).not.toBeNull();
     const desktopPay = page.locator('.taxpayer-reference-main-action');
     if (page.viewportSize()!.width > 900) await expect(desktopPay).toBeVisible();
     // Preserve existing user1 financial dashboard; insert cards after the heading.
-    await expect(workspace.getByRole('heading', { name: 'Payment and request summary' })).toBeVisible();
+    await expect(workspace.getByRole('heading', { name: 'Payments at a glance' })).toBeVisible();
     await savedCard.getByRole('button', { name: 'Continue' }).click();
     const payment = page.getByRole('dialog', { name: 'Pay Tax' });
     await expect(payment).toHaveClass(/taxpay-v5-locked/);
@@ -388,9 +389,9 @@ test('user1 Overview shows account-scoped saved drafts with Continue and confirm
     expect(Math.abs(layoutUnderModal!.height - layoutBefore!.height)).toBeLessThanOrEqual(2);
     // The underlying Overview remains visually mounted, but an open modal
     // intentionally removes it from the accessibility tree and keyboard flow.
-    const summaryUnderModal = workspace.getByRole('heading', { name: 'Payment and request summary', includeHidden: true });
+    const summaryUnderModal = workspace.getByRole('heading', { name: 'Payments at a glance', includeHidden: true });
     await expect(summaryUnderModal).toBeVisible();
-    await expect(workspace.getByRole('heading', { name: 'Payment and request summary' })).toHaveCount(0);
+    await expect(workspace.getByRole('heading', { name: 'Payments at a glance' })).toHaveCount(0);
     expect(await workspace.evaluate(el => Boolean(el.closest('[inert][aria-hidden="true"]')))).toBe(true);
     await payment.getByRole('button', { name: 'Close payment services' }).click();
     // A resumed, draft-eligible payment must not be silently dismissed.
@@ -399,7 +400,7 @@ test('user1 Overview shows account-scoped saved drafts with Continue and confirm
     await exitPrompt.getByRole('button', { name: 'Save Draft', exact: true }).click();
     // The modal closes only after the local SQL update and readback succeed.
     await expect(payment).toHaveCount(0);
-    await expect(workspace.getByRole('heading', { name: 'Payment and request summary' })).toBeVisible();
+    await expect(workspace.getByRole('heading', { name: 'Payments at a glance' })).toBeVisible();
     await expect(cards.locator('[data-draft-id]:visible')).toHaveCount(countBefore);
 
     // Preserve the sidebar and saved draft cards. The approved four-slot
@@ -461,10 +462,20 @@ test('user1 Overview shows account-scoped saved drafts with Continue and confirm
     await workspace.getByRole('button', { name: /^Drafts/ }).click();
     const empty = workspace.getByTestId('dashboard-payment-drafts');
     await expect(empty).toBeVisible();
-    await expect(empty.getByTestId('dashboard-drafts-empty')).toBeVisible();
-    await expect(empty.getByRole('button',{name:'Start a payment'})).toBeVisible();
-    await empty.getByRole('button',{name:'Start a payment'}).click();
-    await expect(page.getByRole('dialog',{name:'Pay Tax'})).toBeVisible();
+    const retained = idsBefore.filter(candidate => candidate !== id);
+    await expect.poll(() => empty.locator('[data-draft-id]:visible').evaluateAll(nodes =>
+      nodes.map(node => node.getAttribute('data-draft-id')).sort())).toEqual(retained);
+    // This shared User1 fixture can carry drafts from earlier mandatory
+    // journeys. Deleting this draft must retain every sibling. Exercise the
+    // empty-state CTA only when the account actually has no remaining drafts.
+    if (retained.length === 0) {
+      await expect(empty.getByTestId('dashboard-drafts-empty')).toBeVisible();
+      await expect(empty.getByRole('button',{name:'Start a payment'})).toBeVisible();
+      await empty.getByRole('button',{name:'Start a payment'}).click();
+      await expect(page.getByRole('dialog',{name:'Pay Tax'})).toBeVisible();
+    } else {
+      await expect(empty.getByTestId('dashboard-drafts-empty')).toHaveCount(0);
+    }
 
   } finally {
     await context.close();
@@ -765,6 +776,9 @@ for (const language of ['en', 'bn'] as const) {
     await siblingCard.getByRole('button', { name: bn ? 'মুছে ফেলা নিশ্চিত করুন' : 'Confirm delete', exact: true }).click();
     await expect(siblingCard).toHaveCount(0);
     expect(await readRows(owner.session, { owner_uid: 'eq.' + owner.id })).toEqual([]);
+    await expect(cards.getByTestId('dashboard-drafts-empty')).toBeVisible();
+    await cards.getByRole('button', { name: bn ? 'পেমেন্ট শুরু করুন' : 'Start a payment' }).click();
+    await expect(cards.page().getByRole('dialog', { name: bn ? 'কর পরিশোধ' : 'Pay Tax' })).toBeVisible();
     expect(query('select count(*) from public.sim_payment_transactions')).toBe(paymentCountBefore);
     } finally {
       await Promise.allSettled(contexts.map(context => context.close()));

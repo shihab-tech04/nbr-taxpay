@@ -575,11 +575,16 @@ jobs:
           # TaxPay bridge source; the additive correction routes are exercised
           # against the paired Office bridge branch in the step above.
           TAXPAY_HISTORICAL_SHA="8159a80d584cc28194bf1e3efe0e304e0f2bd9fd"
-          git fetch --depth 1 origin "$TAXPAY_HISTORICAL_SHA"
-          git show "$TAXPAY_HISTORICAL_SHA:src/contracts/paymentSimulationContract.ts" > "$RUNNER_TEMP/paymentSimulationContract-historical.ts"
+          # Fetch immutable historical objects into a separate repository so
+          # a shallow checkout lock in the active build cannot stop this gate.
+          TAXPAY_HISTORY_DIR="$RUNNER_TEMP/taxpay-historical-contract.git"
+          git init --bare "$TAXPAY_HISTORY_DIR"
+          git -C "$TAXPAY_HISTORY_DIR" fetch --depth 1 https://github.com/shihab-tech04/nbr-taxpay.git "$TAXPAY_HISTORICAL_SHA"
+          test "$(git -C "$TAXPAY_HISTORY_DIR" rev-parse FETCH_HEAD)" = "$TAXPAY_HISTORICAL_SHA"
+          git -C "$TAXPAY_HISTORY_DIR" show "$TAXPAY_HISTORICAL_SHA:src/contracts/paymentSimulationContract.ts" > "$RUNNER_TEMP/paymentSimulationContract-historical.ts"
           cmp -s "$RUNNER_TEMP/paymentSimulationContract-historical.ts" "$OFFICE_DIR/src/app/contracts/paymentSimulationContract.ts"
           for bridge in payment-sync-bridge payment-command-bridge; do
-            git show "$TAXPAY_HISTORICAL_SHA:supabase/functions/$bridge/index.ts" > "$RUNNER_TEMP/$bridge-historical.ts"
+            git -C "$TAXPAY_HISTORY_DIR" show "$TAXPAY_HISTORICAL_SHA:supabase/functions/$bridge/index.ts" > "$RUNNER_TEMP/$bridge-historical.ts"
             cmp -s "$RUNNER_TEMP/$bridge-historical.ts" "$OFFICE_DIR/supabase/functions/$bridge/index.ts"
           done
           test "$(find supabase/hosted_migration_history -name '*.sql' | wc -l)" = 17
