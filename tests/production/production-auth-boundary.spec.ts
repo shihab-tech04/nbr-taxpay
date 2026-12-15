@@ -1,10 +1,4 @@
-import {sampleTinForUserNumber} from '../../src/data/sampleTinSuggestions';
-function testLoginTin(id:string):string {
-  const n=/^user(\d+)$/.exec(id);
-  const tin=n?sampleTinForUserNumber(Number(n[1])):null;
-  if(!tin)throw new Error('Unknown synthetic login fixture: '+id);
-  return tin;
-}
+import { testLoginTin } from '../testLoginTin';
 import { expect, test } from '@playwright/test';
 
 // CI route/auth checks must not download large live CMS artworks; app fallback stays intact.
@@ -18,7 +12,7 @@ test.beforeEach(async ({ page }) => {
 const site = '/nbr-taxpay/';
 const privateRoutes = ['taxpayer_home', 'dashboard', 'history', 'ledger', 'account_profile', 'account_notifications', 'beneficiaries', 'services'];
 
-test('the public TaxPay login restores the approved User ID/password modal', async ({ page }) => {
+test('the public TaxPay login restores the approved TIN/password modal', async ({ page }) => {
   await page.goto(site + '?action=taxpayer_login');
   const dialog = page.getByRole('dialog', { name: 'Login to your sohojkor account' });
   await expect(dialog).toBeVisible();
@@ -55,7 +49,7 @@ test('query strings cannot sign in a taxpayer or reveal private Beneficiaries',a
   await expect(page.getByRole('dialog',{name:'Login to your sohojkor account'})).toBeVisible();
 });
 
-test('User ID login continues into the taxpayer workspace and survives refresh',async({page})=>{
+test('TIN login continues into the taxpayer workspace and survives refresh',async({page})=>{
   // The activated recipient modal correctly blocks unrelated background clicks.
   // Isolate only the unread overlay in this beneficiary/auth journey; all
   // login, capability, list, navigation and beneficiary checks remain real.

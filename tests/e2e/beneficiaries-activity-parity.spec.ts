@@ -1,10 +1,4 @@
-import {sampleTinForUserNumber} from '../../src/data/sampleTinSuggestions';
-function testLoginTin(id:string):string {
-  const n=/^user(\d+)$/.exec(id);
-  const tin=n?sampleTinForUserNumber(Number(n[1])):null;
-  if(!tin)throw new Error('Unknown synthetic login fixture: '+id);
-  return tin;
-}
+import { testLoginTin } from '../testLoginTin';
 import {chooseBeneficiaryOption} from './beneficiarySearchableSelect';
 import {test,expect,type Page} from '@playwright/test';
 
@@ -360,9 +354,9 @@ test('User1 loads beneficiary tags for overview and Activity, not Profile or Set
   await expect.poll(()=>addressBookReads).toBeGreaterThan(initialOverviewReads);
   const historyReads=addressBookReads;
 
-  await page.goto('/?action=account_settings&demoUser=user1');
+  await page.goto('/?action=account_notifications&demoUser=user1');
   await expect(page.getByTestId('user1-synthetic-workspace')).toBeVisible();
-  expect(addressBookReads,'Settings should not fetch beneficiary records').toBe(historyReads);
+  expect(addressBookReads,'Notifications should not fetch beneficiary records').toBe(historyReads);
 
   await page.goto('/?action=taxpayer_home&demoUser=user1');
   await expect(page.getByRole('heading',{name:'Overview'})).toBeVisible();

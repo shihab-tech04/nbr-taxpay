@@ -256,7 +256,7 @@ export const NotificationsView:React.FC=()=>{
           </UiSelect>
         </label>
       </TaxPayOfficeRegisterFilters>
-      <TaxPayActiveFilterChips language={language} clearLabel={label('Clear filters','ফিল্টার মুছুন')}
+      <TaxPayActiveFilterChips language={language} clearLabel={countActiveTableFilters([paymentPerspectiveFilter])===0?label('Clear search','অনুসন্ধান মুছুন'):label('Clear filters','ফিল্টার মুছুন')}
         onClear={()=>{setPaymentSearch('');setPaymentPerspectiveFilter('all');}}
         filters={[
           ...(paymentSearch.trim()?[{key:'search',label:label('Search: ','অনুসন্ধান: ')+paymentSearch.trim(),onRemove:()=>setPaymentSearch('')}]:[]),

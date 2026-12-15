@@ -61,6 +61,7 @@ test('user1 year selection stays consistent across documents and correction scre
 test('user1 exceptions, profile and notifications are correlated but not government verified',async({page},info)=>{
   test.skip(info.project.name!=='desktop-1280','Scenario exception routes');
   await page.goto('/?action=corrections&demoUser=user1');
+  await page.getByRole('button',{name:'Filter',exact:true}).click();
   await page.getByRole('combobox',{name:'Assessment year'}).selectOption('2025-2026');
   await expect(page.getByRole('heading',{name:'Corrections & exceptions'})).toBeVisible();
   await expect(page.getByText('DEMO-ADJ-01').first()).toBeVisible();
@@ -108,17 +109,17 @@ test('user1 synthetic data is isolated from user2 and authenticated records',asy
 test('user1 Activity retains the approved transaction table and removes redundant payment panels',async({page},info)=>{
   test.skip(!['desktop-1280','mobile-375'].includes(info.project.name),'Target desktop/mobile Activity regression');
   await page.goto('/?action=history&demoUser=user1');
-  await page.getByRole('combobox',{name:'Assessment year'}).selectOption('2025-2026');
-  await expect(page.getByTestId('user1-synthetic-workspace')).toBeVisible();
-  await expect(page.getByRole('heading',{name:'Payments & activity'})).toBeVisible();
   const transactions=page.locator('.taxpayer-transaction-panel');
   await expect(transactions).toBeVisible();
+  await transactions.getByRole('button',{name:'Filter',exact:true}).click();
+  await transactions.getByRole('combobox',{name:'Assessment year'}).selectOption('2025-2026');
+  await expect(page.getByTestId('user1-synthetic-workspace')).toBeVisible();
+  await expect(page.getByRole('heading',{name:'Payments & activity'})).toBeVisible();
   await expect(transactions.getByRole('heading',{name:'Transaction history'})).toBeVisible();
   await expect(transactions.getByRole('searchbox',{name:'Search transaction reference'})).toBeVisible();
-  await transactions.getByRole('button',{name:'Filter',exact:true}).click();
   await expect(transactions.getByRole('combobox',{name:'Transaction category'})).toBeVisible();
   await expect(transactions.getByRole('combobox',{name:'Transaction status'})).toBeVisible();
-  await expect(transactions.getByRole('button',{name:'Export CSV'})).toBeVisible();
+  await expect(transactions.getByRole('button',{name:'Download CSV'})).toBeVisible();
   // Neither SQL fixture details nor a second saved-history register belongs
   // underneath the one approved Activity table. Do not delete their source data.
   await expect(page.getByTestId('demo-sql-service-panel')).toHaveCount(0);

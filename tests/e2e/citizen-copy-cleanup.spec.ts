@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-const routes = ['taxpayer_home','dashboard','history','ledger','journey','certificates','corrections','account_profile','account_notifications','account_settings'];
+const routes = ['taxpayer_home','dashboard','history','ledger','journey','certificates','corrections','account_profile','account_notifications'];
 const banned = /\b(synthetic|illustrative)\b|কাল্পনিক সরকারি করদায়/i;
 
 test('taxpayer dashboard contains no repeated demonstration badges, tooltips or captions', async ({page}) => {
@@ -37,7 +37,11 @@ test('ten user1 routes avoid repetitive example labels and keep relevant year co
       await expect(main.getByRole('combobox',{name:'Assessment year',exact:true})).toHaveCount(0);
       await main.getByRole('button',{name:'Filter',exact:true}).click();
       await expect(main.getByRole('combobox',{name:'Filter ledger by year'})).toBeVisible();
-    } else if (['account_profile','account_settings','journey'].includes(route))
+    } else if (['history','journey','certificates','corrections','account_notifications'].includes(route)) {
+      await expect(main.getByRole('combobox',{name:'Assessment year',exact:true})).toHaveCount(0);
+      await main.getByRole('button',{name:'Filter',exact:true}).click();
+      await expect(main.getByRole('combobox',{name:'Assessment year',exact:true})).toBeVisible();
+    } else if (route==='account_profile')
       await expect(main.getByRole('combobox',{name:'Assessment year'})).toHaveCount(0);
     else {
       const year=main.getByRole('combobox',{name:'Assessment year'});

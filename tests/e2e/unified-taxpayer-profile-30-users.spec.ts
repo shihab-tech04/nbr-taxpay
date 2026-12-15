@@ -70,8 +70,14 @@ for(const language of ['en','bn'] as const){
     for(const id of DEMO_USER_IDS){
       await assertPreviewProfile(page,id,language,expected);
     }
-    // Verify returning directly to Profile retains the active preview owner.
-    await page.goto('/?action=account_profile');
+    // Verify reachable navigation from account_notifications -> Profile retains the active preview owner.
+    await page.goto('/?action=account_notifications');
+    const rail=page.getByRole('complementary',{name:/Taxpayer desktop navigation|করদাতা ডেস্কটপ নেভিগেশন/});
+    if(await rail.isVisible()){
+      await rail.getByRole('button',{name:/^(Profile|প্রোফাইল)$/}).click();
+    }else{
+      await page.getByTestId('unified-nav-profile').click();
+    }
     await expect(page.getByTestId('taxpayer-unified-profile-page')).toBeVisible();
     await expect(page.getByRole('heading',{name:/^(Taxpayer profile|করদাতা প্রোফাইল)$/})).toBeVisible();
     expect(await page.evaluate(()=>sessionStorage.getItem('taxpay-taxpayer-preview-user'))).toBe(DEMO_USER_IDS[DEMO_USER_IDS.length-1]);

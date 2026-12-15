@@ -33,7 +33,7 @@ function activeBottomNavKey(route: string): PublicBottomNavKey {
  * Unified public shell chrome shared across all public supporting pages
  * (User guide, Report a problem, Payment terms, Payment-head reference).
  * Uses the exact same header, desktop/mobile footers, floating mobile bottom
- * nav, scroll-down corner buttons, and help chat trigger as the Home2 landing page.
+ * nav + scroll-down compact corners, and desktop help menu as Home2.
  */
 export function PublicUnifiedChrome({ children }: { children: React.ReactNode }) {
   const { currentRoute, language, navigate, openAllTaxPayments, openPaymentServiceChoice, previewAccount } = useTaxState();
@@ -43,8 +43,8 @@ export function PublicUnifiedChrome({ children }: { children: React.ReactNode })
   const desktop = useMediaQuery('(min-width: 960px)');
   const [helpRequest, setHelpRequest] = useState(0);
   const [menuOpen, setMenuOpen] = useState(false);
-  const helpTrigger = useRef<HTMLElement | null>(null);
   const { compact, resetCompact } = usePublicMobileNavCompact({ disabled: desktop || menuOpen });
+  const helpTrigger = useRef<HTMLElement | null>(null);
   const c = copy[language];
   const bn = language === 'bn';
   const activeKey = activeBottomNavKey(currentRoute);

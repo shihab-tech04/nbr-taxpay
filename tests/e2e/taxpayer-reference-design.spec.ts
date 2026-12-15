@@ -175,18 +175,19 @@ test('taxpayer mobile header and Services menu keep desktop surface and readable
     const dialog = page.getByRole('dialog',{name:'Services & menu'});
     const nav = dialog.getByRole('navigation',{name:'Services navigation'});
     await expect(dialog).toBeVisible();
-    for (const group of ['Navigation','Pay tax','Services','Account']) {
+    for (const group of ['Navigation','Pay tax','Account']) {
       await expect(nav.getByText(group,{exact:true})).toBeVisible();
     }
+    await expect(nav.getByText('Services',{exact:true})).toHaveCount(0);
     await expect(nav.getByText('Support',{exact:true})).toHaveCount(0);
     const items = nav.locator('.citizen-dialog__link:visible');
-    await expect(items).toHaveCount(13);
+    await expect(items).toHaveCount(10);
     await expect(nav.getByRole('button',{name:'Pay income tax',exact:true})).toBeVisible();
     await expect(nav.getByRole('button',{name:'Tax ledger',exact:true})).toBeVisible();
     await expect(nav.getByRole('button',{name:'Activity',exact:true})).toBeVisible();
     await expect(nav.getByRole('button',{name:'Travel tax',exact:true})).toBeVisible();
     await expect(nav.getByRole('button',{name:'Gift tax',exact:true})).toBeVisible();
-    await expect(nav.getByRole('button',{name:'Tax Credit Certificates'})).toBeVisible();
+    await expect(nav.getByRole('button',{name:'Tax credit certificates',exact:true})).toBeVisible();
     await expect(nav.getByRole('button',{name:'Correction Requests'})).toHaveCount(0);
     const styles = await items.evaluateAll(buttons => buttons.map(button => {
       const style = getComputedStyle(button);
@@ -202,14 +203,17 @@ test('taxpayer mobile header and Services menu keep desktop surface and readable
     await expect(nav.getByRole('button',{name:'Notifications'})).toBeVisible();
     await expect(nav.getByRole('button',{name:'Beneficiaries'})).toBeVisible();
     await expect(nav.getByRole('button',{name:'Profile',exact:true})).toBeVisible();
-    await expect(nav.getByRole('button',{name:'Payment services',exact:true})).toBeVisible();
-    await expect(nav.getByRole('button',{name:'Tax journey',exact:true})).toBeVisible();
-    await expect(nav.getByRole('button',{name:'Profile settings',exact:true})).toBeVisible();
+    await expect(nav.getByRole('button',{name:'Payment services',exact:true})).toHaveCount(0);
+    await expect(nav.getByRole('button',{name:'Tax journey',exact:true})).toHaveCount(0);
+    await expect(nav.getByRole('button',{name:'Profile settings',exact:true})).toHaveCount(0);
     await dialog.getByRole('button',{name:'বাংলা'}).click();
     const bengaliDialog = page.getByRole('dialog',{name:'সেবা ও মেনু'});
     await expect(bengaliDialog.getByRole('button',{name:'বিজ্ঞপ্তি'})).toBeVisible();
-    for (const name of ['কর পরিশোধ সেবা','কর যাত্রা','প্রোফাইল সেটিংস']) {
+    for (const name of ['সংক্ষিপ্ত বিবরণ','কর ক্রেডিট সনদপত্র','প্রোফাইল']) {
       await expect(bengaliDialog.getByRole('button',{name,exact:true})).toBeVisible();
+    }
+    for (const name of ['কর পরিশোধ সেবা','কর যাত্রা','প্রোফাইল সেটিংস']) {
+      await expect(bengaliDialog.getByRole('button',{name,exact:true})).toHaveCount(0);
     }
     await page.keyboard.press('Escape');
     await expect(bengaliDialog).toBeHidden();

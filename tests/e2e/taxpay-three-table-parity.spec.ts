@@ -201,10 +201,10 @@ for(const language of ['en','bn'] as const){
     });
     await page.goto('/?action=notifications&lang='+language);
     const tables=page.locator('table.taxpay-unified-table');
-    await expect(tables).toHaveCount(2);
+    await expect(tables).toHaveCount(1);
     const desktop=info.project.name==='desktop-1280';
-    const expectedHead=language==='bn'?['অনুমোদন','অবস্থা','অনুরোধের সময়','কার্যক্রম']
-       :['Authorization','Status','Requested','Actions'];
+    const expectedHead=language==='bn'?['পেমেন্ট','রেফারেন্স','পরিমাণ (৳)','অবস্থা']
+       :['Payment','Reference','Amount (৳)','Status'];
     await expect(tables.first().locator('thead th')).toHaveText(expectedHead);
     await expect(tables.first().locator('tbody tr td')).toHaveCount(4);
     const row=desktop?tables.first().locator('tbody tr').first()
@@ -234,7 +234,7 @@ for(const language of ['en','bn'] as const){
       }
     } else {
       await expect(tables.first()).toBeHidden();
-      await expect(page.locator('ul.taxpay-mobile-table-cards:visible')).toHaveCount(2);
+      await expect(page.locator('ul.taxpay-mobile-table-cards:visible')).toHaveCount(1);
     }
     await row.scrollIntoViewIfNeeded();
     mkdirSync('test-results/screenshots',{recursive:true});

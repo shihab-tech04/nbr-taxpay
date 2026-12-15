@@ -3,14 +3,17 @@ import {
   ArrowRight,
   ArrowUpRight,
   Bell,
+  Calendar,
   ChevronRight,
   CircleHelp,
+  FileText,
   Home,
   LayoutDashboard,
   LogIn,
   Menu,
   Plus,
   ShieldAlert,
+  ShieldCheck,
   UserRound,
   type LucideIcon,
 } from 'lucide-react';
@@ -29,11 +32,11 @@ export { PublicBrandLockup, type PublicBrandLockupProps };
 const PUBLIC_MOBILE_ICON_SIZE = 20;
 const PUBLIC_MOBILE_ICON_STROKE = 2;
 
-export type PublicFooterLinkAction = 'guide' | 'report' | 'nbr';
+export type PublicFooterLinkAction = 'status' | 'receipts' | 'security' | 'report' | 'nbr';
 
 export interface PublicFooterLinkItem {
   action: PublicFooterLinkAction;
-  route?: 'user_guide' | 'incident';
+  route?: 'verify' | 'user_guide' | 'incident';
   guideCategory?: 'records' | 'security';
   labelEn: string;
   labelBn: string;
@@ -42,15 +45,29 @@ export interface PublicFooterLinkItem {
 }
 
 /**
- * Single authoritative link metadata shared across Home2 Desktop/Mobile footers
+ * Single authoritative 5-link metadata shared across Home2 Desktop/Mobile footers
  * and public supporting routes (User guide, Report, Glossary, Verify).
  */
 export const PUBLIC_FOOTER_LINKS: readonly PublicFooterLinkItem[] = [
   {
-    action: 'guide',
+    action: 'status',
+    route: 'verify',
+    labelEn: 'Payment status & details',
+    labelBn: 'পেমেন্টের অবস্থা ও তথ্য',
+  },
+  {
+    action: 'receipts',
     route: 'user_guide',
-    labelEn: 'User guide',
-    labelBn: 'ব্যবহার নির্দেশিকা',
+    guideCategory: 'records',
+    labelEn: 'Payment records & corrections',
+    labelBn: 'পেমেন্ট রেকর্ড ও সংশোধন',
+  },
+  {
+    action: 'security',
+    route: 'user_guide',
+    guideCategory: 'security',
+    labelEn: 'Security & support',
+    labelBn: 'নিরাপত্তা ও সহায়তা',
   },
   {
     action: 'report',
@@ -261,7 +278,9 @@ export interface Home2DesktopFooterBarProps {
 }
 
 const FOOTER_LINK_ICONS: Record<PublicFooterLinkAction, LucideIcon> = {
-  guide: CircleHelp,
+  status: Calendar,
+  receipts: FileText,
+  security: ShieldCheck,
   report: ShieldAlert,
   nbr: ArrowUpRight,
 };
@@ -434,8 +453,8 @@ export function PublicMobileMenuButton({
 }
 
 /**
- * Floating pill + separate Pay tax CTA mobile bottom navigation shared by
- * logged-out and logged-in Home2 mobile views and public supporting routes.
+ * Unified floating pill bottom navigation (Home | Guide | Report) + separate
+ * blue '+ Pay tax' CTA button shared across Home2 and public supporting mobile views.
  */
 export function PublicMobileBottomNav({
   c,
@@ -447,11 +466,16 @@ export function PublicMobileBottomNav({
   onAction: (action: Home2Action) => void;
 }) {
   const bn = c.langSwitch === 'English';
-  const payLabel = bn ? 'কর পরিশোধ' : 'Pay tax';
-  const tabs: readonly { key: Exclude<PublicBottomNavKey, null>; icon: LucideIcon; label: string; action: Home2Action }[] = [
-    { key: 'home', icon: Home, label: c.nav.home, action: 'home' },
-    { key: 'guide', icon: CircleHelp, label: c.nav.guideShort, action: 'guide' },
-    { key: 'report', icon: ShieldAlert, label: c.nav.report, action: 'report' },
+
+  const tabs: Array<{
+    key: Exclude<PublicBottomNavKey, null>;
+    action: Home2Action;
+    label: string;
+    Icon: LucideIcon;
+  }> = [
+    { key: 'home', action: 'home', label: c.nav.home, Icon: Home },
+    { key: 'guide', action: 'guide', label: c.nav.guideShort, Icon: CircleHelp },
+    { key: 'report', action: 'report', label: c.nav.report, Icon: ShieldAlert },
   ];
 
   return (
@@ -464,10 +488,10 @@ export function PublicMobileBottomNav({
       <div className="public-mobile-dock__pill">
         {tabs.map((tab, index) => {
           const active = activeKey === tab.key;
-          const Icon = tab.icon;
+          const Icon = tab.Icon;
           return (
             <React.Fragment key={tab.key}>
-              {index > 0 && <span aria-hidden="true" className="public-mobile-dock__divider" />}
+              {index > 0 && <span className="public-mobile-dock__divider" aria-hidden="true" />}
               <button
                 type="button"
                 onClick={() => onAction(tab.action)}
@@ -481,15 +505,16 @@ export function PublicMobileBottomNav({
           );
         })}
       </div>
+
       <button
         type="button"
         onClick={() => onAction('pay')}
         aria-label={bn ? 'কর পরিশোধ করুন' : 'Pay tax'}
-        className="public-mobile-dock__pay"
         data-mobile-dock-pay="true"
+        className="public-mobile-dock__pay"
       >
         <Plus size={PUBLIC_MOBILE_ICON_SIZE} strokeWidth={2.15} aria-hidden="true" />
-        <span>{payLabel}</span>
+        <span>{bn ? 'কর পরিশোধ' : 'Pay tax'}</span>
       </button>
     </nav>
   );
@@ -613,7 +638,7 @@ export function PublicMobileFooter({
       <div className="overflow-hidden rounded-[20px] bg-white ring-1 ring-[#dfe5ee]">
         <nav
           aria-label={bn ? 'ফুটার' : 'Footer'}
-          className="grid grid-cols-1 divide-y divide-[#edf1f7] sm:grid-cols-3 sm:divide-x sm:divide-y-0"
+          className="grid grid-cols-1 divide-y divide-[#edf1f7]"
         >
           {links.map((item) => {
             const Icon = FOOTER_LINK_ICONS[item.action];

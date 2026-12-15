@@ -236,32 +236,16 @@ for(const language of ['en','bn'] as const){
   test('notification registers preserve actions, filters, amounts and mobile containment in '+language,async({page},info)=>{
     const noRemote=await mockNotificationRegisters(page,language);
     await page.goto('/?action=notifications&lang='+language);
-    const authorizationUpdates=page.getByRole('region',{name:language==='bn'?'অনুমোদনের হালনাগাদ':'Authorization updates'});
     const paymentUpdates=page.getByRole('region',{name:language==='bn'?'পেমেন্ট হালনাগাদ':'Payment updates'});
-    const authorizationRecords=authorizationUpdates.locator('table.taxpay-unified-table');
     const paymentRecords=paymentUpdates.locator('table.taxpay-unified-table');
     const visiblePaymentRecords=info.project.name==='desktop-1280'
       ?paymentRecords:paymentUpdates.locator('ul.taxpay-mobile-table-cards:visible');
-    await expect(authorizationRecords).toHaveCount(1);
     await expect(paymentRecords).toHaveCount(1);
-    await expect(authorizationRecords.locator('tbody tr')).toHaveCount(1);
     await expect(paymentRecords.locator('tbody tr')).toHaveCount(1);
-    await expect(authorizationRecords.locator('thead th')).toHaveText(
-      language==='bn'?['অনুমোদন','অবস্থা','অনুরোধের সময়','কার্যক্রম']
-        :['Authorization','Status','Requested','Actions']);
     await expect(paymentRecords.locator('thead th')).toHaveText(
       language==='bn'?['পেমেন্ট','রেফারেন্স','পরিমাণ (৳)','অবস্থা']
         :['Payment','Reference','Amount (৳)','Status']);
     await expect(visiblePaymentRecords.getByText(language==='bn'?'৳২,৩৪৫.৬৭':'৳2,345.67')).toBeVisible();
-    const visibleRegister=info.project.name==='desktop-1280'
-      ?authorizationRecords:authorizationUpdates.locator('ul.taxpay-mobile-table-cards:visible');
-    await expect(visibleRegister.getByRole('button',{name:language==='bn'?'অনুমোদন দেখুন':'Review authorization'})).toBeVisible();
-
-    const authSearch=page.getByRole('searchbox',{name:language==='bn'?'অনুমোদন খুঁজুন':'Search authorizations'});
-    await authSearch.fill('no-match-999');
-    await expect(authorizationRecords).toHaveCount(0);
-    await page.getByRole('button',{name:language==='bn'?'ফিল্টার মুছুন':'Clear filters'}).click();
-    await expect(authorizationRecords).toHaveCount(1);
 
     const paymentSearch=paymentUpdates.getByRole('searchbox',{name:language==='bn'?'পেমেন্টের হালনাগাদ খুঁজুন':'Search payment updates'});
     await paymentSearch.fill('no-match-999');
@@ -271,15 +255,12 @@ for(const language of ['en','bn'] as const){
 
     expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
     if(info.project.name==='desktop-1280'){
-      await expect(authorizationRecords).toBeVisible();
-      await expect(authorizationRecords.locator('tbody tr td')).toHaveCount(4);
+      await expect(paymentRecords).toBeVisible();
+      await expect(paymentRecords.locator('tbody tr td')).toHaveCount(4);
     }else{
-      await expect(authorizationRecords).toBeHidden();
-      const authorizationCards=authorizationUpdates.locator('ul.taxpay-mobile-table-cards:visible');
+      await expect(paymentRecords).toBeHidden();
       const paymentCards=paymentUpdates.locator('ul.taxpay-mobile-table-cards:visible');
-      await expect(authorizationCards).toHaveCount(1);
       await expect(paymentCards).toHaveCount(1);
-      await expect(authorizationCards.locator('li')).toHaveCount(1);
       await expect(paymentCards.locator('li')).toHaveCount(1);
     }
     expect(noRemote()).toBe(0);

@@ -1,10 +1,4 @@
-import {sampleTinForUserNumber} from '../../src/data/sampleTinSuggestions';
-function testLoginTin(id:string):string {
-  const n=/^user(\d+)$/.exec(id);
-  const tin=n?sampleTinForUserNumber(Number(n[1])):null;
-  if(!tin)throw new Error('Unknown synthetic login fixture: '+id);
-  return tin;
-}
+import { testLoginTin } from '../testLoginTin';
 import {expect, test, type Page, type Locator} from '@playwright/test';
 import {openTravelTaxFromBanner} from './public-travel-tax-entry';
 import {assertAccountDraftFooter} from './account-draft-footer-assertion';

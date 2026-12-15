@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowRight, RefreshCw } from 'lucide-react';
 import { draftSummary } from '../../services/transactionDraftSummary';
 import { formatCurrency } from '../../services/numberFormat';
@@ -27,7 +27,7 @@ type Catalog = {
 };
 
 /** Reuse the original account-owned SQL drafts and the existing payment modal.
- * Renders compact SavedDraftCard items with Continue (reuse work) and Delete.
+ * Renders compact SavedDraftCard items inside Follow-ups without search or filter controls.
  */
 export const DashboardPaymentDrafts: React.FC<{
   language: 'en' | 'bn';
@@ -95,23 +95,40 @@ export const DashboardPaymentDrafts: React.FC<{
   const catalogOwnerChanged = catalog.ownerKey !== ownerKey || catalog.generation !== requestGeneration;
   const catalogOwnerMatches = !catalogOwnerChanged;
 
-  const sectionHeader = (countText?: string, showRefresh = false, onRefresh?: () => void) => (
+  const summarizedRows = useMemo(
+    () =>
+      catalog.rows.map((draft) => {
+        const summary = draftSummary(draft, language);
+        const cardTitle =
+          summary.heads.length > 0
+            ? summary.heads.join(' · ')
+            : (CATEGORY_LABELS[draft.service]?.[language] ?? draft.service);
+        const ayLabel = summary.years.length > 0 ? summary.years.join(', ') : undefined;
+        const dateText = formatUiDateTime(draft.updated_at, language, { fallback: '—' });
+        const amountText =
+          summary.amountMinor === null
+            ? null
+            : formatCurrency(Number(summary.amountMinor) / 100, language);
+        const namedRecipient = summary.recipients.find((p) => p.name && p.name !== '—');
+        const recipientLabel = namedRecipient ? `${copy.forPrefix}: ${namedRecipient.name}` : null;
+        return {
+          draft,
+          cardTitle,
+          ayLabel,
+          dateText,
+          amountText,
+          recipientLabel,
+        };
+      }),
+    [catalog.rows, language, copy.forPrefix],
+  );
+
+  const sectionHeader = (refreshButton?: React.ReactNode) => (
     <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
       <h3 id="dashboard-payment-drafts-title" className="text-base font-semibold text-taxpay-text">
-        {copy.title}{countText ? <span className="ml-1.5 font-normal text-taxpay-muted">{countText}</span> : null}
+        {copy.title}
       </h3>
-      {showRefresh && onRefresh ? (
-        <UiButton
-          type="button"
-          variant="quiet"
-          onClick={onRefresh}
-          disabled={Boolean(busyId)}
-          className="px-2.5 py-1.5 text-sm font-semibold"
-        >
-          <RefreshCw size={15} aria-hidden="true" />
-          <span>{copy.refresh}</span>
-        </UiButton>
-      ) : null}
+      {refreshButton}
     </div>
   );
 
@@ -183,7 +200,6 @@ export const DashboardPaymentDrafts: React.FC<{
   };
 
   const loading = !catalogOwnerMatches || catalog.status === 'loading';
-  const countLabel = !loading && catalog.status === 'ready' ? `(${catalog.rows.length})` : undefined;
 
   return (
     <section
@@ -191,15 +207,29 @@ export const DashboardPaymentDrafts: React.FC<{
       tabIndex={-1}
       data-testid="dashboard-payment-drafts"
       aria-labelledby="dashboard-payment-drafts-title"
+      aria-busy={loading ? 'true' : undefined}
       className="rounded-2xl border border-taxpay-border bg-white p-4 sm:p-5"
     >
-      {sectionHeader(countLabel, !loading, retry)}
+      {sectionHeader(
+        !loading ? (
+          <UiButton
+            type="button"
+            variant="quiet"
+            onClick={retry}
+            disabled={Boolean(busyId)}
+            className="!min-h-0 px-2.5 py-1.5 text-sm font-semibold"
+          >
+            <RefreshCw size={15} aria-hidden="true" />
+            <span>{copy.refresh}</span>
+          </UiButton>
+        ) : undefined,
+      )}
 
       {loading ? (
         <TaxPayTableState>{copy.loading}</TaxPayTableState>
       ) : catalog.status === 'error' ? (
         <TaxPayTableState tone="error" title={copy.loadError} />
-      ) : catalog.rows.length === 0 ? (
+      ) : summarizedRows.length === 0 ? (
         <div
           className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-dashed border-taxpay-border bg-white p-4"
           data-testid="dashboard-drafts-empty"
@@ -213,48 +243,32 @@ export const DashboardPaymentDrafts: React.FC<{
         </div>
       ) : (
         <div data-testid="dashboard-draft-cards" className="grid gap-3">
-          {catalog.rows.map((draft) => {
-            const summary = draftSummary(draft, language);
-            const cardTitle = summary.heads.length > 0
-              ? summary.heads.join(' · ')
-              : (CATEGORY_LABELS[draft.service]?.[language] ?? draft.service);
-            const ayLabel = summary.years.length > 0 ? summary.years.join(', ') : undefined;
-            const dateText = formatUiDateTime(draft.updated_at, language, { fallback: '—' });
-            const amountText = summary.amountMinor === null
-              ? null
-              : formatCurrency(Number(summary.amountMinor) / 100, language);
-            const namedRecipient = summary.recipients.find((p) => p.name && p.name !== '—');
-            const recipientLabel = namedRecipient
-              ? `${copy.forPrefix}: ${namedRecipient.name}`
-              : null;
-
-            return (
-              <SavedDraftCard
-                key={draft.id}
-                draftId={draft.id}
-                title={cardTitle}
-                assessmentYear={ayLabel}
-                savedDateLabel={dateText}
-                savedDateIso={draft.updated_at}
-                amountLabel={amountText}
-                recipientLabel={recipientLabel}
-                busy={Boolean(busyId)}
-                opening={busyId === draft.id}
-                confirmingDelete={pendingDelete === draft.id}
-                labels={{
-                  continueWork: copy.continueWork,
-                  opening: copy.opening,
-                  delete: copy.delete,
-                  confirmDelete: copy.confirmDelete,
-                  cancel: copy.cancel,
-                }}
-                onContinue={() => void resume(draft)}
-                onRequestDelete={() => void remove(draft)}
-                onConfirmDelete={() => void remove(draft)}
-                onCancelDelete={() => setPendingDelete(null)}
-              />
-            );
-          })}
+          {summarizedRows.map((item) => (
+            <SavedDraftCard
+              key={item.draft.id}
+              draftId={item.draft.id}
+              title={item.cardTitle}
+              assessmentYear={item.ayLabel}
+              savedDateLabel={item.dateText}
+              savedDateIso={item.draft.updated_at}
+              amountLabel={item.amountText}
+              recipientLabel={item.recipientLabel}
+              busy={Boolean(busyId)}
+              opening={busyId === item.draft.id}
+              confirmingDelete={pendingDelete === item.draft.id}
+              labels={{
+                continueWork: copy.continueWork,
+                opening: copy.opening,
+                delete: copy.delete,
+                confirmDelete: copy.confirmDelete,
+                cancel: copy.cancel,
+              }}
+              onContinue={() => void resume(item.draft)}
+              onRequestDelete={() => void remove(item.draft)}
+              onConfirmDelete={() => void remove(item.draft)}
+              onCancelDelete={() => setPendingDelete(null)}
+            />
+          ))}
         </div>
       )}
 

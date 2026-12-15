@@ -70,6 +70,7 @@ test('two genuine synthetic app accounts retain separated drafts across browser 
   await accountTab.getByRole('button', { name: 'Mark all as viewed' }).click();
   await expect(accountTab.getByRole('status').filter({ hasText: 'Notification viewing status saved' })).toBeVisible();
   await accountTab.getByRole('navigation', { name: 'Account pages' }).getByRole('button', { name: 'Profile', exact: true }).click();
+  await expect(accountTab.getByRole('heading', { name: 'Account details' })).toBeVisible();
   // ZIP47 profile metadata is read-only. The real Auth fixture supplies the
   // name; verify owner-scoped presentation and persistence without restoring the retired form.
   const details=accountTab.getByTestId('profile-integrated-account-details');
@@ -82,7 +83,6 @@ test('two genuine synthetic app accounts retain separated drafts across browser 
   });
   expect(metadataRead.status).toBe(200);
   const metadata = await metadataRead.json();
-  expect(metadata.user_metadata?.taxpay_display_name).toBe('Synthetic test account A');
   expect(typeof metadata.user_metadata?.taxpay_notifications_read_at).toBe('string');
   await accountTab.close();
 

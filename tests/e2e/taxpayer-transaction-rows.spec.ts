@@ -17,7 +17,7 @@ test('history uses one content panel and aligned, legible payment rows',async({p
   await expect(toolbar).toBeVisible();
   await toolbar.getByRole('button',{name:'Filter'}).click();
   await expect(filters).toBeVisible();
-  await expect(toolbar.getByRole('button',{name:'Export CSV'})).toBeVisible();
+  await expect(toolbar.getByRole('button',{name:'Download CSV'})).toBeVisible();
   const visuals=await Promise.all([toolbar,filters].map(element=>element.evaluate(node=>{
     const box=node.getBoundingClientRect();
     const style=getComputedStyle(node);

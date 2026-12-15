@@ -1,10 +1,4 @@
-import {sampleTinForUserNumber} from '../../src/data/sampleTinSuggestions';
-function testLoginTin(id:string):string {
-  const n=/^user(\d+)$/.exec(id);
-  const tin=n?sampleTinForUserNumber(Number(n[1])):null;
-  if(!tin)throw new Error('Unknown synthetic login fixture: '+id);
-  return tin;
-}
+import { testLoginTin } from '../testLoginTin';
 import {test,expect} from '@playwright/test';
 
 /** Exercises the real preview sign-out UI and pending-setting flush.
@@ -49,26 +43,30 @@ test('failed preference write keeps profile signed in, retries, and restores sav
   await page.getByTestId('taxpayer-login-submit').click();
   await expect(page).toHaveURL(/action=taxpayer_home/);
 
-  await page.goto('/?action=account_profile');
-  await expect(page.getByRole('heading',{name:'Taxpayer profile'})).toBeVisible();
-  const firstRail=page.locator('.taxpayer-reference-rail-bottom');
-  const firstDesktop=(page.viewportSize()?.width??1280)>=901;
-  if(firstDesktop){
-    await firstRail.getByRole('button',{name:/Language/}).click();
-  }else{
-    await page.getByRole('button',{name:'Open menu',exact:true}).click();
+  const railBottom = page.locator('.taxpayer-reference-rail-bottom');
+  const isDesktopRail = (page.viewportSize()?.width ?? 1280) >= 901;
+  if (isDesktopRail) {
+    await expect(railBottom).toBeVisible();
+    await railBottom.getByRole('button',{name:/Language/}).click();
+    await railBottom.getByRole('button',{name:'লগআউট',exact:true}).click();
+    await expect.poll(()=>failureCount).toBeGreaterThanOrEqual(2);
+    await expect(railBottom.getByRole('alert')).toContainText(/আবার লগআউট করুন|আবার লগআউট করার চেষ্টা করুন/);
+    await expect(page).toHaveURL(/action=taxpayer_home/);
+    expect(await page.evaluate(()=>sessionStorage.getItem('taxpay-taxpayer-preview-user'))).toBe('user9');
+    rejectSettingWrites=false;
+    await railBottom.getByRole('button',{name:'লগআউট',exact:true}).click();
+  } else {
+    await page.locator('[data-mobile-dock-more="true"]').click();
     await page.getByRole('dialog',{name:'Services & menu'}).getByRole('button',{name:'বাংলা',exact:true}).click();
+    const bnSheet=page.getByRole('dialog',{name:'সেবা ও মেনু'});
+    await bnSheet.getByRole('button',{name:'লগআউট',exact:true}).click();
+    await expect.poll(()=>failureCount).toBeGreaterThanOrEqual(2);
+    await expect(bnSheet.getByRole('alert')).toContainText(/আবার লগআউট করুন|আবার লগআউট করার চেষ্টা করুন/);
+    await expect(page).toHaveURL(/action=taxpayer_home/);
+    expect(await page.evaluate(()=>sessionStorage.getItem('taxpay-taxpayer-preview-user'))).toBe('user9');
+    rejectSettingWrites=false;
+    await bnSheet.getByRole('button',{name:'লগআউট',exact:true}).click();
   }
-  const firstMenu=firstDesktop?firstRail:page.getByRole('dialog',{name:'সেবা ও মেনু'});
-  const firstLogout=firstMenu.getByRole('button',{name:'লগআউট',exact:true});
-  await firstLogout.click();
-  await expect.poll(()=>failureCount).toBeGreaterThanOrEqual(2);
-  await expect(firstMenu.getByRole('alert')).toContainText(/আবার লগআউট করুন|আবার লগআউট করার চেষ্টা করুন/);
-  await expect(page).toHaveURL(/action=account_profile/);
-  expect(await page.evaluate(()=>sessionStorage.getItem('taxpay-taxpayer-preview-user'))).toBe('user9');
-
-  rejectSettingWrites=false;
-  await firstLogout.click();
   await expect(page).toHaveURL(/action=home-2/);
   await expect(page.getByTestId('home2-root')).toBeVisible();
   expect(await page.evaluate(()=>sessionStorage.getItem('taxpay-taxpayer-preview-user'))).toBeNull();
@@ -80,8 +78,6 @@ test('failed preference write keeps profile signed in, retries, and restores sav
   await expect(page.locator('.taxpay-citizen-shell')).toHaveAttribute('lang','bn');
 
   // The approved desktop rail and mobile More menu must both await SQL preference confirmation.
-  const railBottom = page.locator('.taxpayer-reference-rail-bottom');
-  const isDesktopRail = (page.viewportSize()?.width ?? 1280) >= 901;
   rejectSettingWrites=true;
   if (isDesktopRail) {
     await expect(railBottom).toBeVisible();

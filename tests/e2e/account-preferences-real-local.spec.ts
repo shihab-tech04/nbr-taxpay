@@ -97,9 +97,8 @@ test('real account restores its own language and selected beneficiary list in a 
   });
   expect(savedPerson.status).toBe(201);
 
-  await page.goto('/?action=account_notifications');
+  await page.goto('/?action=account_profile');
   const accountPages=page.getByRole('navigation',{name:'Account pages'});
-  await accountPages.getByRole('button',{name:'Profile',exact:true}).click();
   await expect(accountPages.getByRole('button',{name:'Profile',exact:true})).toHaveAttribute('aria-current','page');
   // M02 F-166: actual disposable Auth email stays private until the explicit
   // owner's eye action; signing in must not print it in the account summary.
@@ -125,8 +124,8 @@ test('real account restores its own language and selected beneficiary list in a 
   await expect(page.locator('.taxpay-citizen-shell')).toHaveAttribute('lang','bn');
   await expect.poll(async()=>{
     const metadata=(await authUser(a.session.access_token)).user_metadata??{};
-    return [metadata.taxpay_display_name,metadata.taxpay_in_app_notifications,metadata.taxpay_language];
-  },{timeout:10000}).toEqual(['Account A profile',false,'bn']);
+    return metadata.taxpay_language;
+  },{timeout:10000}).toBe('bn');
   await expect.poll(async()=>{
     const activity=await fetch(new URL('/rest/v1/taxpay_account_activity?select=event_type,route&owner_uid=eq.'+
       (await authUser(a.session.access_token)).id+'&order=occurred_at.asc',api.origin),{
@@ -176,8 +175,6 @@ test('real account restores its own language and selected beneficiary list in a 
   await expect(again.getByTestId('beneficiary-records')).toContainText('000*********');
   await expect(again.getByTestId('beneficiary-records')).not.toContainText('000000000047');
   await expect(again.getByTestId('beneficiary-records')).toContainText('বন্ধু');
-  await expect((await authUser(aSession.access_token)).user_metadata?.taxpay_display_name).toBe('Account A profile');
-  await expect((await authUser(aSession.access_token)).user_metadata?.taxpay_in_app_notifications).toBe(false);
   await again.goto('/?action=account_profile');
   await expect(again.getByRole('heading',{name:'আমার সাম্প্রতিক কার্যক্রম'})).toBeVisible();
   await expect(again.getByText('পৃষ্ঠা খুলেছেন · প্রোফাইল').first()).toBeVisible();

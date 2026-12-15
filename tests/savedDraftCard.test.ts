@@ -10,6 +10,8 @@ test('DashboardPaymentDrafts renders reusable SavedDraftCard cards without cramp
   assert.match(draftsSource, /data-testid="dashboard-draft-cards"/);
   assert.match(draftsSource, /<SavedDraftCard/);
   assert.doesNotMatch(draftsSource, /TaxPayTransactionGrid/);
+  assert.doesNotMatch(draftsSource, /TaxPayUnifiedTableSection/);
+  assert.doesNotMatch(draftsSource, /TaxPayAssessmentYearFilter/);
   assert.doesNotMatch(draftsSource, /dashboard-draft-table/);
   assert.doesNotMatch(draftsSource, /Not recorded/);
   assert.doesNotMatch(draftsSource, /Not paid/);

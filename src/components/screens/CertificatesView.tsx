@@ -244,7 +244,7 @@ export const CertificatesView: React.FC<{ activityTabs?: boolean }> = ({ activit
         </TaxPayOfficeRegisterFilters>
         <TaxPayActiveFilterChips
           language={language}
-          clearLabel={label('Clear filters','ফিল্টার মুছুন')}
+          clearLabel={countActiveTableFilters([yearFilter]) === 0 ? label('Clear search','অনুসন্ধান মুছুন') : label('Clear filters','ফিল্টার মুছুন')}
           onClear={() => { setRecordSearch(''); setYearFilter('all'); }}
           filters={[
             ...(recordSearch.trim() ? [{ key: 'search', label: label('Search: ','অনুসন্ধান: ') + recordSearch.trim(), onRemove: () => setRecordSearch('') }] : []),

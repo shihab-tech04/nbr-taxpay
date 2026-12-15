@@ -411,7 +411,7 @@ export function AccountCenter({ page }: { page: AccountPage }) {
                       action={<UiButton variant="outline" className="!text-sm" onClick={()=>setRevision(n=>n+1)}>{t.retry} <RefreshCcw size={16} aria-hidden /></UiButton>}/>
                   : loadState === 'ready' && (notices.length || reviewNotices.length) ? <div data-testid="authenticated-notification-registers">
                     <TaxPayActiveFilterChips language={language}
-                      clearLabel={language==='bn'?'ফিল্টার মুছুন':'Clear filters'}
+                      clearLabel={countActiveTableFilters([notificationCategory])===0?(language==='bn'?'অনুসন্ধান মুছুন':'Clear search'):(language==='bn'?'ফিল্টার মুছুন':'Clear filters')}
                       onClear={()=>{setNotificationSearch('');setNotificationCategory('all');}}
                       filters={[
                         ...(notificationSearch.trim()?[{key:'search',label:(language==='bn'?'অনুসন্ধান: ':'Search: ')+notificationSearch.trim(),onRemove:()=>setNotificationSearch('')}]:[]),

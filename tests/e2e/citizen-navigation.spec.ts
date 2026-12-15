@@ -46,8 +46,9 @@ test('logged-out and signed-in mobile headers share the approved white shell wit
  await expect(publicHeader.getByRole('button',{name:'Notifications'})).toHaveCount(0);
  const guestDock=page.getByTestId('public-unified-bottom-nav');
  await expect(guestDock).toBeVisible();
- await expect(guestDock.locator('button')).toHaveCount(5);
- await expect(guestDock.getByRole('button',{name:'Help',exact:true})).toBeVisible();
+ await expect(guestDock.locator('button')).toHaveCount(4);
+ await expect(guestDock.getByRole('button',{name:'Guide',exact:true})).toBeVisible();
+ await expect(guestDock.getByRole('button',{name:'Pay tax',exact:true})).toBeVisible();
  const guestColor=await publicHeader.evaluate(el=>getComputedStyle(el).backgroundColor);
  const guestLogoBackground=await publicHeader.getByTestId('home2-sohojkor-logo').evaluate(el=>getComputedStyle(el).backgroundColor);
  await page.goto('/?action=taxpayer_home');
@@ -63,27 +64,31 @@ test('logged-out and signed-in mobile headers share the approved white shell wit
  await expect(taxpayerHeader.getByRole('button',{name:'Profile',exact:true})).toBeVisible();
  const bottomNav=page.getByRole('navigation',{name:'Mobile primary navigation'});
  await expect(bottomNav).toBeVisible();
- await bottomNav.locator('[data-mobile-dock-more="true"]').click();
+ await taxpayerHeader.locator('[data-mobile-dock-more="true"]').click();
  const accountMenu=page.getByRole('dialog',{name:'Services & menu'});
  await expect(accountMenu.getByRole('button',{name:'Overview',exact:true})).toBeVisible();
 });
 
-test('public mobile navigation keeps shared Help and EN/BN without account-only items',async({page})=>{
+test('public mobile navigation keeps shared Guide/Report/Pay tax, Help chat, and EN/BN without account-only items',async({page})=>{
  await page.setViewportSize({width:375,height:812});
  await page.goto('/?action=user_guide');
  const dock=page.getByTestId('public-unified-bottom-nav');
  await expect(dock).toBeVisible();
- await expect(dock.getByRole('button',{name:'Help',exact:true})).toBeVisible();
+ for (const label of ['Home', 'Guide', 'Report', 'Pay tax']) {
+  await expect(dock.getByRole('button',{name:label,exact:true})).toBeVisible();
+ }
  await expect(page.getByTestId('unified-top-nav').getByRole('button',{name:'Log in',exact:true})).toBeVisible();
  await expect(dock.getByRole('button',{name:'Beneficiaries'})).toHaveCount(0);
  await expect(page.getByRole('combobox',{name:'Demo role'})).toHaveCount(0);
- await dock.getByRole('button',{name:'Help',exact:true}).click();
- await page.getByTestId('home2-chat-action').click();
+ await setWorkspaceLanguage(page,'bn');
+ await expect(dock.getByRole('button',{name:'নির্দেশিকা',exact:true})).toBeVisible();
+ await expect(dock.getByRole('button',{name:'কর পরিশোধ করুন',exact:true})).toBeVisible();
+ await dock.getByRole('button',{name:'হোম',exact:true}).click();
+ await expect(page.getByTestId('home2-root')).toBeVisible();
+ await page.getByTestId('home2-card-chat-action').click();
  await expect(page.locator('#public-help-panel')).toBeVisible();
  await page.keyboard.press('Escape');
  await expect(page.locator('#public-help-panel')).toHaveCount(0);
- await setWorkspaceLanguage(page,'bn');
- await expect(dock.getByRole('button',{name:'সহায়তা',exact:true})).toBeVisible();
 });
 
 test('public information header and sections fit all requested widths',async({page},info)=>{
@@ -122,7 +127,7 @@ test('public information header and sections fit all requested widths',async({pa
   const overflow=await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);
   expect(overflow,'horizontal overflow at '+width).toBeLessThanOrEqual(2);
   if(width<960){
-    await expect(page.getByTestId('home2-root').getByRole('navigation',{name:'Home'})).toBeVisible();
+    await expect(page.getByTestId('home2-root').getByTestId('public-unified-bottom-nav')).toBeVisible();
   }else{
     await expect(page.getByTestId('home2-card-guide-action')).toBeVisible();
   }
@@ -149,7 +154,7 @@ test('citizen navigation has no automated serious accessibility violations',asyn
 test('public guide remains reachable through the active desktop or mobile navigation',async({page})=>{
  await page.goto('/?action=landing');
  if(page.viewportSize()!.width<960) {
-   await page.getByTestId('home2-root').getByRole('navigation',{name:'Home'}).getByRole('button',{name:'Guide'}).click();
+   await page.getByTestId('home2-root').getByTestId('public-unified-bottom-nav').getByRole('button',{name:'Guide'}).click();
  } else {
    await page.getByTestId('home2-card-guide-action').click();
  }
@@ -249,7 +254,8 @@ test('taxpayer persistent mobile navigation remains usable at audited phone, tab
       await expect(header).toBeVisible();
       const bottomNav=page.locator('.citizen-bottom-nav');
       await expect(bottomNav).toBeVisible();
-      for(const name of ['Overview','Activity','Beneficiaries','More']) await expect(bottomNav.getByRole('button',{name})).toBeVisible();
+      for(const name of ['Home','Beneficiaries','Activity']) await expect(bottomNav.getByRole('button',{name})).toBeVisible();
+      await expect(header.locator('[data-mobile-dock-more="true"]')).toBeVisible();
       await expect(bottomNav.getByRole('button',{name:'Pay — select payment type'})).toHaveText('Pay tax');
       await expect(page.locator('.citizen-corners')).toHaveCount(0);
       await page.screenshot({path:'test-results/screenshots/taxpayer-persistent-'+width+'.png',fullPage:false});
@@ -301,7 +307,7 @@ test('public header keeps unified layout within the approved width and routes to
 test('public mobile navigation opens guide and report in EN/BN without exposing private navigation',async({page},info)=>{
  test.skip(info.project.name!=='mobile-375','Mobile navigation at 375px');
  await page.goto('/?action=landing');
- await page.getByTestId('home2-root').getByRole('navigation',{name:'Home'}).getByRole('button',{name:'Guide'}).click();
+ await page.getByTestId('home2-root').getByTestId('public-unified-bottom-nav').getByRole('button',{name:'Guide'}).click();
  await expect(page.getByRole('heading',{name:'Sohojkor user guide'})).toBeVisible();
  const dock=page.getByTestId('public-unified-bottom-nav');
  await expect(dock).toBeVisible();
@@ -356,7 +362,8 @@ test('taxpayer mobile header, persistent dock and two-tier full-width menu are a
  await expect(header).not.toHaveAttribute('inert','');
  const bottomNav=page.locator('.citizen-bottom-nav');
  await expect(bottomNav).toBeVisible();
- for(const name of ['Overview','Activity','Beneficiaries','More'])await expect(bottomNav.getByRole('button',{name})).toBeVisible();
+ for(const name of ['Home','Beneficiaries','Activity'])await expect(bottomNav.getByRole('button',{name})).toBeVisible();
+ await expect(header.locator('[data-mobile-dock-more="true"]')).toBeVisible();
  await expect(bottomNav.getByRole('button',{name:'Pay — select payment type'})).toHaveText('Pay tax');
  await expect(page.locator('.citizen-corners')).toHaveCount(0);
  await expect(bottomNav.locator('.citizen-bottom-nav__item--pay')).toBeVisible();

@@ -69,35 +69,32 @@ test('sample payment activity retains filtering and does not assert tax-credit o
   await expect(page.getByText('Personal tax credit recognized')).toHaveCount(0);
   await page.getByLabel('Search payments').fill('THIS-REFERENCE-DOES-NOT-EXIST');
   await expect(page.getByText('No matching records')).toBeVisible();
-  await expect(page.getByRole('button',{name:'Export records'})).toBeDisabled();
+  await expect(page.getByRole('button',{name:'Download payment records as CSV'})).toBeDisabled();
 });
 
 
 test('public mobile keeps unified bottom navigation and Help chat without account items',async({page})=>{
  await page.setViewportSize({width:390,height:844});
  await page.goto('/?action=landing');
- const home2Dock=page.getByTestId('home2-root').getByRole('navigation',{name:'Home'});
+ const home2Dock=page.getByTestId('home2-root').getByTestId('public-unified-bottom-nav');
  await expect(home2Dock).toBeVisible();
- await expect(home2Dock.getByRole('button',{name:'Home'})).toBeVisible();
- await expect(home2Dock.getByRole('button',{name:'Pay income tax'})).toBeVisible();
- await expect(home2Dock.getByRole('button',{name:'Guide'})).toBeVisible();
- await expect(home2Dock.getByRole('button',{name:'Report'})).toBeVisible();
- await expect(page.getByTestId('home2-help-trigger')).toBeVisible();
+ for (const item of ['Home','Guide','Report','Pay tax']) {
+   await expect(home2Dock.getByRole('button',{name:item,exact:true})).toBeVisible();
+ }
+ await page.getByTestId('home2-card-chat-action').click();
+ const chat=page.locator('#public-help-panel');
+ await expect(chat).toBeVisible();
+ await page.keyboard.press('Escape');
+ await expect(chat).toHaveCount(0);
  await page.goto('/?action=user_guide');
  await expect(page.getByTestId('unified-top-nav')).toBeVisible();
  await expect(page.getByTestId('unified-top-nav').getByRole('button',{name:'Log in',exact:true})).toBeVisible();
  const publicDock=page.getByTestId('public-unified-bottom-nav');
  await expect(publicDock).toBeVisible();
- for (const item of ['Home','Pay income tax','Guide','Report','Help']) {
+ for (const item of ['Home','Guide','Report','Pay tax']) {
    await expect(publicDock.getByRole('button',{name:item,exact:true})).toBeVisible();
  }
  await expect(publicDock.getByRole('button',{name:'Beneficiaries'})).toHaveCount(0);
- await publicDock.getByRole('button',{name:'Help',exact:true}).click();
- await page.getByTestId('home2-chat-action').click();
- const chat=page.locator('#public-help-panel');
- await expect(chat).toBeVisible();
- await page.keyboard.press('Escape');
- await expect(chat).toHaveCount(0);
 });
 
 test('obligations dashboard cannot assert fictional credits, demand or paid instalments',async({page})=>{
@@ -183,7 +180,7 @@ test('dashboard CSV export keeps Sohojkor branding and localized column labels',
   await page.goto('/?action=taxpayer_home');
   await page.getByRole('button',{name:'Explore taxpayer workspace'}).click();
   await page.getByRole('combobox',{name:'Assessment year'}).selectOption('2025-2026');
-  const englishExport=page.getByRole('button',{name:'Export CSV'});
+  const englishExport=page.getByRole('button',{name:'Download transactions CSV'});
   await expect(englishExport).toBeEnabled();
   const [english]=await Promise.all([page.waitForEvent('download'),englishExport.click()]);
   expect(english.suggestedFilename()).toBe('Sohojkor_transactions.csv');
@@ -192,7 +189,7 @@ test('dashboard CSV export keeps Sohojkor branding and localized column labels',
 
   await switchTaxpayerToBangla(page);
   await expect(page.getByRole('heading',{name:'সংক্ষিপ্ত বিবরণ'})).toBeVisible();
-  const banglaExport=page.getByRole('button',{name:'CSV রপ্তানি'});
+  const banglaExport=page.getByRole('button',{name:'লেনদেনের CSV ডাউনলোড'});
   await expect(banglaExport).toBeEnabled();
   const [bangla]=await Promise.all([page.waitForEvent('download'),banglaExport.click()]);
   expect(bangla.suggestedFilename()).toBe('Sohojkor_transactions.csv');

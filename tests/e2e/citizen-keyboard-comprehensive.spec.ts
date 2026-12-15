@@ -20,8 +20,8 @@ test('Public skip link and FAQ disclosure work with keyboard alone', async ({ pa
   await expect(faq).not.toHaveAttribute('open');
 });
 
-test('Home 2 mobile Help menu supports keyboard entry and restores focus after Escape', async ({ page }) => {
-  await page.setViewportSize({ width: 375, height: 812 });
+test('Home 2 Help controls support keyboard entry and restore focus after Escape on desktop and mobile', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto('/?action=landing');
   const trigger = page.getByTestId('home2-help-trigger');
   await trigger.focus();
@@ -38,6 +38,16 @@ test('Home 2 mobile Help menu supports keyboard entry and restores focus after E
   await page.keyboard.press('Escape');
   await expect(trigger).toHaveAttribute('aria-expanded', 'false');
   await expect(trigger).toBeFocused();
+
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto('/?action=landing');
+  const mobileChat = page.getByTestId('home2-card-chat-action');
+  await mobileChat.focus();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#public-help-panel')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#public-help-panel')).toHaveCount(0);
+  await expect(mobileChat).toBeFocused();
 });
 
 test('Travel Tax dialog keeps keyboard entry, close, and trigger focus return while receipt lookup is full page', async ({ page }) => {
@@ -109,14 +119,14 @@ test('Signed-in mobile navigation keeps the header and bottom dock available aft
   await expect(header).toBeVisible();
   const bottomNav = page.locator('.citizen-bottom-nav');
   await expect(bottomNav).toBeVisible();
-  for (const label of ['Overview', 'Activity', 'Pay — select payment type', 'Beneficiaries', 'More']) {
+  for (const label of ['Home', 'Beneficiaries', 'Activity', 'Pay — select payment type']) {
     await expect(bottomNav.getByRole('button', { name: label })).toBeVisible();
   }
   const noticeButton = header.getByRole('button', { name: 'Notifications' });
   await noticeButton.focus();
   await expect(noticeButton).toBeFocused();
   expect(await page.evaluate(() => Boolean(document.activeElement?.closest('.citizen-header')))).toBe(true);
-  const moreButton = bottomNav.locator('[data-mobile-dock-more="true"]');
+  const moreButton = header.locator('[data-mobile-dock-more="true"]');
   await moreButton.focus();
   await expect(moreButton).toBeFocused();
   await page.evaluate(() => window.scrollTo(0, 0));

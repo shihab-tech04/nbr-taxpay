@@ -1,10 +1,4 @@
-import {sampleTinForUserNumber} from '../../src/data/sampleTinSuggestions';
-function testLoginTin(id:string):string {
-  const n=/^user(\d+)$/.exec(id);
-  const tin=n?sampleTinForUserNumber(Number(n[1])):null;
-  if(!tin)throw new Error('Unknown synthetic login fixture: '+id);
-  return tin;
-}
+import { testLoginTin } from '../testLoginTin';
 import {assertAccountDraftFooter} from './account-draft-footer-assertion';
 import { expect, test, type BrowserContext, type Page } from '@playwright/test';
 import { execFileSync } from 'node:child_process';
@@ -182,7 +176,7 @@ test('signed-in Travel Tax draft survives refresh, rechecks passengers and stays
     const desktopRail = owner.locator('.taxpayer-reference-rail');
     await expect(desktopRail).toHaveAttribute('aria-label', 'Taxpayer desktop navigation');
     const accountFooter = desktopRail.locator('.taxpayer-reference-rail-bottom');
-    await expect(accountFooter.getByRole('button',{name:'Profile settings',exact:true})).toBeVisible();
+    await expect(accountFooter.getByRole('button',{name:'Profile',exact:true})).toBeVisible();
     const languageSwitcher = accountFooter.getByRole('button',{name:/^(?:Language|ভাষা)\s*(?:বাংলা|English)$/});
     await expect(languageSwitcher).toHaveCount(1);
     await expect(languageSwitcher).toContainText('Language');

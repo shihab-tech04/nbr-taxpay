@@ -47,12 +47,17 @@ test('public mobile shared navigation keeps public information, EN/BN, and acces
  expect(bounds!.height).toBeGreaterThanOrEqual(36);
  const dock=page.getByTestId('public-unified-bottom-nav');
  await expect(dock).toBeVisible();
- await dock.getByRole('button',{name:'Help',exact:true}).click();
- await page.getByTestId('home2-chat-action').click();
+ for (const item of ['Home','Guide','Report','Pay tax']) {
+   await expect(dock.getByRole('button',{name:item,exact:true})).toBeVisible();
+ }
+ await setWorkspaceLanguage(page,'bn');
+ await expect(dock.getByRole('button',{name:'নির্দেশিকা',exact:true})).toBeVisible();
+ await expect(dock.getByRole('button',{name:'কর পরিশোধ করুন',exact:true})).toBeVisible();
+ await dock.getByRole('button',{name:'হোম',exact:true}).click();
+ await expect(page.getByTestId('home2-root')).toBeVisible();
+ await page.getByTestId('home2-card-chat-action').click();
  const chat=page.locator('#public-help-panel');
  await expect(chat).toBeVisible();
  await page.keyboard.press('Escape');
  await expect(chat).toHaveCount(0);
- await setWorkspaceLanguage(page,'bn');
- await expect(dock.getByRole('button',{name:'সহায়তা',exact:true})).toBeVisible();
 });

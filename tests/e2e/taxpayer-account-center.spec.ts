@@ -1,10 +1,4 @@
-import {sampleTinForUserNumber} from '../../src/data/sampleTinSuggestions';
-function testLoginTin(id:string):string {
-  const n=/^user(\d+)$/.exec(id);
-  const tin=n?sampleTinForUserNumber(Number(n[1])):null;
-  if(!tin)throw new Error('Unknown synthetic login fixture: '+id);
-  return tin;
-}
+import { testLoginTin } from '../testLoginTin';
 import { mockPublishedBannerCms } from './mock-published-banners';
 import { expect, test } from '@playwright/test';
 import {openPublicInformationFromDefaultHome} from './public-default-shell';
@@ -18,10 +12,10 @@ test('sample taxpayer can navigate a fictional profile and personal settings wit
   await expect(page.getByRole('heading',{name:'Profile',exact:true,level:1})).toBeVisible();
   await expect(page.getByText('Account details')).toBeVisible();
   await expect(page.getByRole('button',{name:'Log out'})).toHaveCount(0);
-  await page.getByRole('navigation',{name:'Account pages'}).getByRole('button',{name:'Profile settings'}).click();
-  await expect(page.getByRole('combobox',{name:'Interface language'})).toBeVisible();
-  await page.getByRole('combobox',{name:'Interface language'}).selectOption('bn');
-  await expect(page.getByRole('heading',{name:'প্রোফাইল সেটিংস'})).toBeVisible();
+  await page.locator('[data-mobile-dock-more="true"]').click();
+  await page.getByRole('dialog',{name:'Services & menu'}).getByRole('button',{name:'বাংলা'}).click();
+  await page.getByRole('dialog',{name:'সেবা ও মেনু'}).getByRole('button',{name:'বন্ধ করুন'}).click();
+  await expect(page.getByRole('heading',{name:'প্রোফাইল',exact:true,level:1})).toBeVisible();
   await page.getByRole('navigation',{name:'অ্যাকাউন্ট পৃষ্ঠা'}).getByRole('button',{name:'বিজ্ঞপ্তি'}).click();
   await expect(page.getByText('এখনো কোনো বিজ্ঞপ্তি নেই।')).toBeVisible();
   await expect(page.getByText(/Demand Notice|Statutory Alerts|Advance Tax 2nd Quarter/)).toHaveCount(0);
@@ -38,8 +32,8 @@ test('profile and notification routes protect private data; legacy Office links 
   await expect(page.getByText('No notifications yet.')).toBeVisible();
   await expect(page.getByText(/Demand Notice DN-|৳ 47,400|Inspecting Joint Commissioner/)).toHaveCount(0);
   await page.goto('/?action=account_settings');
-  await expect(page.getByRole('heading',{name:'Profile settings'})).toBeVisible();
-  await expect(page.getByRole('button',{name:'Save preferences'})).toHaveCount(0);
+  await expect(page).toHaveURL(/action=home-2/);
+  await expect(page.getByTestId('home2-root')).toBeVisible();
   await page.goto('/?action=officer_home');
   await expect(page).toHaveURL(/action=home-2/);
   await expect(page.getByTestId('home2-root')).toBeVisible();
@@ -54,11 +48,11 @@ test('desktop taxpayer rail keeps profile and language above its final sign-out 
   await page.getByRole('button',{name:'Explore taxpayer workspace'}).click();
   const rail=page.getByRole('complementary',{name:'Taxpayer desktop navigation'});
   const bottom=rail.locator('.taxpayer-reference-rail-bottom');
-  await expect(bottom.getByRole('button')).toHaveCount(4);
+  await expect(bottom.getByRole('button')).toHaveCount(3);
   await expect(bottom.getByRole('button').nth(0)).toHaveText('Profile');
-  await expect(bottom.getByRole('button').nth(1)).toHaveText('Profile settings');
-  await expect(bottom.getByRole('button').nth(2)).toContainText('Language');
+  await expect(bottom.getByRole('button').nth(1)).toContainText('Language');
   await expect(bottom.getByRole('button').last()).toHaveText('Exit workspace');
+  await expect(rail.getByRole('button',{name:'Profile settings'})).toHaveCount(0);
   await expect(rail.getByRole('button',{name:'Help'})).toHaveCount(0);
   await expect(rail.getByRole('button',{name:'Notifications',exact:true})).toBeVisible();
   await rail.getByRole('button',{name:'Notifications'}).click();
@@ -162,11 +156,11 @@ test('account UI retains no horizontal overflow at six mobile and desktop widths
   test.skip(info.project.name!=='mobile-320','One worker drives the exact viewport matrix');
   for(const width of [320,360,375,390,768,1280]){
     await page.setViewportSize({width,height:812});
-    await page.goto('/?action=account_settings');
-    await expect(page.getByRole('heading',{name:'Profile settings'})).toBeVisible();
+    await page.goto('/?action=account_notifications');
+    await expect(page.getByRole('heading',{name:'Notifications'})).toBeVisible();
     const delta=await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);
-    expect(delta,'account settings overflow at '+width).toBeLessThanOrEqual(2);
-    await page.screenshot({path:'test-results/screenshots/taxpayer-account-settings-'+width+'.png',fullPage:false});
+    expect(delta,'account notifications overflow at '+width).toBeLessThanOrEqual(2);
+    await page.screenshot({path:'test-results/screenshots/taxpayer-account-notifications-'+width+'.png',fullPage:false});
   }
 });
 
