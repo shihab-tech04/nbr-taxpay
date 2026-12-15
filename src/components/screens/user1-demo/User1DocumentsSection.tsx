@@ -186,6 +186,7 @@ export const User1DocumentsSection: React.FC<User1DocumentsSectionProps> = ({
                     language={language}
                     values={transactionHeads(item).length ? transactionHeads(item) : [item.title]}
                     secondary={item.typeLabel ?? tr(...STORY_KIND_LABELS[item.kind])}
+                    reference={item.ref}
                   />
                 ),
               }}

@@ -37,13 +37,14 @@ export function TaxPayTableFilterToggle({expanded,onToggle,label,activeCount=0,t
   expanded:boolean;onToggle:()=>void;label:string;activeCount?:number;testId?:string;
 }) {
   const hasActive=activeCount>0;
-  const accessibleLabel=hasActive?`${label} (${activeCount})`:label;
+  const tooltip=hasActive?`${label} (${activeCount})`:label;
   return <button type="button" className="taxpay-office-filter-toggle taxpay-office-icon-btn" onClick={onToggle}
-    aria-expanded={expanded} aria-label={accessibleLabel} title={accessibleLabel}
+    aria-expanded={expanded} aria-label={label} title={tooltip}
     data-testid={testId??'taxpay-table-filter-btn'}
-    data-has-active-filters={hasActive?'true':undefined}>
+    data-has-active-filters={hasActive?'true':undefined}
+    data-active-filter-count={hasActive?String(activeCount):undefined}>
     <Filter size={18} aria-hidden="true"/>
-    <span className="sr-only">{accessibleLabel}</span>
+    <span className="sr-only">{label}</span>
     {hasActive&&<span className="taxpay-office-icon-btn__dot" aria-hidden="true"/>}
   </button>;
 }

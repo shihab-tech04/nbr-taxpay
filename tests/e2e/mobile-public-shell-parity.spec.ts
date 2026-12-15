@@ -35,25 +35,18 @@ test('guest mobile uses unified header, 5-slot public bottom nav, and Help chat 
   expect(bounds.brandRight).toBeLessThanOrEqual(bounds.loginLeft + 2);
   expect(bounds.width - bounds.viewport).toBeLessThanOrEqual(2);
 
-  // Unified floating pill bottom navigation (Home | Guide | Report) + separate Pay tax CTA without private account items
+  // Unified 5-slot public bottom navigation without private account items
   const dock = page.getByTestId('public-unified-bottom-nav');
   await expect(dock).toBeVisible();
-  for (const item of ['Home', 'Guide', 'Report', 'Pay tax']) {
+  for (const item of ['Home', 'Pay income tax', 'Guide', 'Report', 'Help']) {
     await expect(dock.getByRole('button', { name: item, exact: true })).toBeVisible();
   }
   await expect(dock.getByRole('button', { name: 'Beneficiaries' })).toHaveCount(0);
 
-  // Pay tax CTA opens shared modal
-  await dock.getByRole('button', { name: 'Pay tax', exact: true }).click();
-  await expect(page.getByRole('dialog', { name: 'Pay Tax' })).toBeVisible();
-  await expect(page).toHaveURL(/action=user_guide/);
-  await expect(page.getByRole('heading', { name: 'Private taxpayer workspace' })).toHaveCount(0);
-  await page.getByRole('dialog', { name: 'Pay Tax' }).getByRole('button', { name: 'Close payment services' }).click();
-
-  // Help live chat opens modal sheet from Home2 mobile card
-  await dock.getByRole('button', { name: 'Home', exact: true }).click();
-  await expect(page.getByTestId('home2-root')).toBeVisible();
-  await page.getByTestId('home2-card-chat-action').click();
+  // Help menu -> Live chat opens modal sheet
+  await dock.getByRole('button', { name: 'Help', exact: true }).click();
+  await expect(page.getByTestId('home2-chat-action')).toBeVisible();
+  await page.getByTestId('home2-chat-action').click();
   await expect(page.locator('#public-help-title')).toBeVisible();
   const helpPanel = page.locator('#public-help-panel');
   await expect(helpPanel).toBeVisible();
@@ -70,9 +63,15 @@ test('guest mobile uses unified header, 5-slot public bottom nav, and Help chat 
   await page.getByRole('textbox', { name: 'Your question' }).focus();
   await page.getByRole('button', { name: 'Close chat' }).click();
   await expect(helpPanel).toHaveCount(0);
+
+  // Pay income tax opens shared modal
+  await dock.getByRole('button', { name: 'Pay income tax', exact: true }).click();
+  await expect(page.getByRole('dialog', { name: 'Pay Tax' })).toBeVisible();
+  await expect(page).toHaveURL(/action=user_guide/);
+  await expect(page.getByRole('heading', { name: 'Private taxpayer workspace' })).toHaveCount(0);
 });
 
-test('mobile public bottom nav and header compact into floating corner buttons on scroll and restore at top', async ({ page }) => {
+test('mobile public bottom nav and header stay accessible after scrolling', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await openPublicInformationFromDefaultHome(page);
   const header = page.getByTestId('unified-top-nav');
@@ -80,14 +79,12 @@ test('mobile public bottom nav and header compact into floating corner buttons o
   await expect(header).toBeVisible();
   await expect(dock).toBeVisible();
   await page.evaluate(() => window.scrollTo(0, 600));
-  const compactNav = page.getByTestId('public-mobile-compact-nav');
-  await expect(compactNav).toBeVisible();
-  await expect(header).toHaveClass(/public-mobile-header--hidden/);
-  const payCorner = compactNav.getByRole('button', { name: 'Pay tax', exact: true });
-  const payBox = await payCorner.boundingBox();
-  expect(payBox).not.toBeNull();
-  expect(payBox!.y + payBox!.height).toBeLessThanOrEqual(812);
-  await payCorner.click();
+  await expect(header).toBeVisible();
+  await expect(dock).toBeVisible();
+  const dockBox = await dock.boundingBox();
+  expect(dockBox).not.toBeNull();
+  expect(dockBox!.y + dockBox!.height).toBeLessThanOrEqual(812);
+  await dock.getByRole('button', { name: 'Pay income tax', exact: true }).click();
   await expect(page.getByRole('dialog', { name: 'Pay Tax' })).toBeVisible();
 });
 
@@ -110,8 +107,7 @@ test('public mobile footer stays clean white card above bottom nav', async ({ pa
   await expect(navLinks.getByRole('button', { name: 'Payment records & corrections' })).toBeVisible();
   await expect(navLinks.getByRole('button', { name: 'Security & support' })).toBeVisible();
   await expect(navLinks.getByRole('link', { name: 'NBR publications' })).toHaveAttribute('href', 'https://nbr.gov.bd/');
-  const activeBottomControl = page.locator('[data-testid="public-mobile-compact-nav"] [data-mobile-dock-pay="true"], [data-testid="public-unified-bottom-nav"]').first();
-  const dockBox = (await activeBottomControl.boundingBox())!;
+  const dockBox = (await page.getByTestId('public-unified-bottom-nav').boundingBox())!;
   const brandRect = (await brandBox.boundingBox())!;
   expect(brandRect.y + brandRect.height).toBeLessThanOrEqual(dockBox.y);
 });
@@ -124,15 +120,12 @@ test('426px scrolled mobile footer has zero horizontal overflow and clean white 
     await document.fonts.ready;
     window.scrollTo(0, document.documentElement.scrollHeight);
   });
-  const result = await page.evaluate(() => {
-    const activeBottom = document.querySelector('[data-testid="public-mobile-compact-nav"] [data-mobile-dock-pay="true"], [data-testid="public-unified-bottom-nav"]')!;
-    return {
-      overflow: document.documentElement.scrollWidth - window.innerWidth,
-      brandBg: getComputedStyle(document.querySelector('[data-testid="public-footer-brand-box"]')!).backgroundColor,
-      brandBottom: document.querySelector('[data-testid="public-footer-brand-box"]')!.getBoundingClientRect().bottom,
-      dockTop: activeBottom.getBoundingClientRect().top,
-    };
-  });
+  const result = await page.evaluate(() => ({
+    overflow: document.documentElement.scrollWidth - window.innerWidth,
+    brandBg: getComputedStyle(document.querySelector('[data-testid="public-footer-brand-box"]')!).backgroundColor,
+    brandBottom: document.querySelector('[data-testid="public-footer-brand-box"]')!.getBoundingClientRect().bottom,
+    dockTop: document.querySelector('[data-testid="public-unified-bottom-nav"]')!.getBoundingClientRect().top,
+  }));
   expect(result.overflow).toBeLessThanOrEqual(2);
   expect(result.brandBg).toBe('rgb(255, 255, 255)');
   expect(result.brandBottom).toBeLessThanOrEqual(result.dockTop);
@@ -187,10 +180,11 @@ test('mobile Pay Tax sheet stays bottom-fixed and grows with each existing choic
 
 test('mobile Help bottom sheet closes by Escape and backdrop without changing navigation', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
-  await page.goto('/?action=landing');
-  await expect(page.getByTestId('home2-root')).toBeVisible();
-  const chatBtn = page.getByTestId('home2-card-chat-action');
-  await chatBtn.click();
+  await openPublicInformationFromDefaultHome(page);
+  const dock = page.getByTestId('public-unified-bottom-nav');
+  await expect(dock).toBeVisible();
+  await dock.getByRole('button', { name: 'Help', exact: true }).click();
+  await page.getByTestId('home2-chat-action').click();
   const dialog = page.locator('#public-help-panel');
   await expect(dialog).toBeVisible();
   const rect = await dialog.boundingBox();
@@ -202,14 +196,13 @@ test('mobile Help bottom sheet closes by Escape and backdrop without changing na
   await expect(dialog.getByRole('button', { name: 'Close chat' })).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(dialog).toHaveCount(0);
-  await chatBtn.click();
+  await expect(dock).toBeVisible();
+  await dock.getByRole('button', { name: 'Help', exact: true }).click();
+  await page.getByTestId('home2-chat-action').click();
   await expect(dialog).toBeVisible();
   await page.locator('.public-help-backdrop').click({ position: { x: 5, y: 5 } });
   await expect(dialog).toHaveCount(0);
-  await page.evaluate(() => window.scrollTo(0, 0));
-  const dock = page.getByTestId('public-unified-bottom-nav');
-  await expect(dock).toBeVisible();
-  await expect(dock.getByRole('button', { name: 'Pay tax', exact: true })).toBeVisible();
+  await expect(dock.getByRole('button', { name: 'Pay income tax', exact: true })).toBeVisible();
 });
 
 test('public desktop header is unchanged, with no mobile navigation duplication', async ({ page }) => {
