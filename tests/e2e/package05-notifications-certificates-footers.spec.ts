@@ -79,7 +79,21 @@ async function assertUnifiedHorizontalFooter(
   const buttons = footerRow.locator('button:visible');
   await expect(buttons).toHaveCount(expectedCount);
 
-  const metrics = await footerRow.evaluate((row, mobile) => {
+  const metrics = await footerRow.evaluate(async (row, mobile) => {
+    // Visibility alone does not guarantee final geometry: the shared modal
+    // enters at scale(.985). Wait for finite entrance/resize animations on
+    // the actual modal and its ancestors before measuring touch targets.
+    await document.fonts.ready;
+    for(let pass=0;pass<3;pass++){
+      const animations = new Set<Animation>();
+      for(let el:Element|null=row;el;el=el.parentElement){
+        for(const animation of el.getAnimations({subtree:el===row})){
+          if(Number.isFinite(animation.effect?.getComputedTiming().endTime??Infinity)) animations.add(animation);
+        }
+      }
+      await Promise.all([...animations].map(animation=>animation.finished.catch(()=>undefined)));
+      await new Promise<void>(resolve=>requestAnimationFrame(()=>resolve()));
+    }
     const rowRect = row.getBoundingClientRect();
     const style = window.getComputedStyle(row);
     const btns = Array.from(row.querySelectorAll<HTMLButtonElement>('button')).filter(
