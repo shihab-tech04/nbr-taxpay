@@ -45,6 +45,7 @@ test.describe('read-only citizen screen matrix',()=>{
       await page.goto('/?action=taxpayer_home');
       await page.getByRole('button',{name:'Explore taxpayer workspace'}).click();
       if(choice.kind==='menu'){
+        await page.locator('.taxpayer-reference-rail').waitFor({state:'attached'});
         const rail=page.getByRole('complementary',{name:'Taxpayer desktop navigation'});
         if (await rail.isVisible()) await rail.getByRole('button',{name:choice.button,exact:true}).click();
         else {

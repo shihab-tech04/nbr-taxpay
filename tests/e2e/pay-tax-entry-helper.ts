@@ -2,6 +2,9 @@ import { expect, type Locator, type Page } from '@playwright/test';
 /** Open the preserved service chooser from the persistent Pay action, not the unified guest hero. */
 export async function openLegacyTaxServiceChoice(page: Page): Promise<Locator> {
   const rail = page.locator('.taxpayer-reference-rail');
+  const home2 = page.getByTestId('home2-root');
+  // Wait for one of the real entry shells before choosing a responsive route.
+  await expect.poll(async () => await rail.count() > 0 || await home2.isVisible() || await page.locator('.citizen-header').isVisible() || await page.locator('.public-home-header').isVisible()).toBe(true);
   if (await rail.isVisible().catch(() => false)) {
     await rail.getByRole('button', { name: /Pay Tax menu|কর পরিশোধের মেনু/i }).click();
     await rail.getByRole('menuitem', { name: /^(?:Pay income tax|আয়কর পরিশোধ করুন)$/ }).click();
@@ -9,8 +12,6 @@ export async function openLegacyTaxServiceChoice(page: Page): Promise<Locator> {
     await expect(dialog).toBeVisible();
     return dialog;
   }
-  const home2 = page.getByTestId('home2-root');
-  await page.locator('[data-testid="home2-root"], .public-home-header, .citizen-header, .taxpayer-reference-rail').first().waitFor({ state: 'visible' }).catch(() => undefined);
   if (await home2.isVisible().catch(() => false)) {
     const cardGuide = home2.getByTestId('home2-card-guide-action');
     if (await cardGuide.isVisible().catch(() => false)) {
