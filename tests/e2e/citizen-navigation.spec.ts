@@ -222,7 +222,16 @@ test('taxpayer persistent mobile navigation remains usable at audited phone, tab
           return {label:b.getAttribute('aria-label')||b.textContent?.trim()||'',w:r.width,h:r.height};
         });
         const dockItems=[...document.querySelectorAll<HTMLElement>('.citizen-bottom-nav__item')];
-        const dockIcons=dockItems.map(i=>i.querySelector('svg')?.getBoundingClientRect().top??0);
+        const tabs=dockItems.filter(i=>i.classList.contains('taxpayer-mobile-dock__tab'));
+        const dockIcons=tabs.map(i=>i.querySelector('svg')?.getBoundingClientRect().top??0);
+        const payButton=dockItems.find(i=>i.classList.contains('taxpayer-mobile-dock__pay'));
+        const payIcon=payButton?.querySelector('svg');
+        const payRect=payButton?.getBoundingClientRect();
+        const payIconRect=payIcon?.getBoundingClientRect();
+        const centers=dockItems.map(i=>{const r=i.getBoundingClientRect();return r.top+r.height/2;});
+        const payAligned=Boolean(payButton&&payRect&&payIconRect&&(getComputedStyle(payButton).flexDirection==='column'
+          ? Math.abs(payIconRect.top-dockIcons[0])<=2
+          : Math.abs(payIconRect.top+payIconRect.height/2-(payRect.top+payRect.height/2))<=2));
         const dockClipped=dockItems.some(i=>{
           const s=i.querySelector('span');
           return s ? s.scrollWidth>s.clientWidth+1 : false;
@@ -231,7 +240,9 @@ test('taxpayer persistent mobile navigation remains usable at audited phone, tab
         return {
           noOverlap:hr.left-1<=mr.left && mr.right<=br.left+1 && br.right<=nr.left+1 && nr.right<=hr.right+1,
           touchRects,
-          dockIconSpread:dockIcons.length?Math.max(...dockIcons)-Math.min(...dockIcons):0,
+          dockIconSpread:dockIcons.length===3?Math.max(...dockIcons)-Math.min(...dockIcons):Infinity,
+          dockCenterSpread:centers.length===4?Math.max(...centers)-Math.min(...centers):Infinity,
+          payAligned,
           dockClipped,
           dockHeights,
         };
@@ -242,7 +253,9 @@ test('taxpayer persistent mobile navigation remains usable at audited phone, tab
         expect(t.w,'Control width >=44 at '+width+': '+t.label).toBeGreaterThanOrEqual(44);
         expect(t.h,'Control height >=44 at '+width+': '+t.label).toBeGreaterThanOrEqual(44);
       }
-      expect(headerMetrics!.dockIconSpread,'Bottom dock icons align on one horizontal row at '+width).toBeLessThanOrEqual(2);
+      expect(headerMetrics!.dockIconSpread,'Navigation tab icons align on one horizontal row at '+width).toBeLessThanOrEqual(2);
+      expect(headerMetrics!.dockCenterSpread,'All four dock hit targets share a centerline at '+width).toBeLessThanOrEqual(2);
+      expect(headerMetrics!.payAligned,'Pay icon follows the approved row/column layout at '+width).toBe(true);
       expect(headerMetrics!.dockClipped,'Bottom dock labels must wrap without horizontal clipping at '+width).toBe(false);
       for(const d of headerMetrics!.dockHeights){
         expect(d.w).toBeGreaterThanOrEqual(44);

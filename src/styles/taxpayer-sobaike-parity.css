@@ -906,9 +906,12 @@
       height: 50px;
       min-height: 50px;
     }
+    .taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) .taxpayer-mobile-dock__pill {
+      padding-block: 2px;
+    }
     .taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) .citizen-bottom-nav__item.taxpayer-mobile-dock__tab {
-      height: 42px;
-      min-height: 42px;
+      height: 44px;
+      min-height: 44px;
     }
   }
   @media (prefers-reduced-motion: reduce) {
