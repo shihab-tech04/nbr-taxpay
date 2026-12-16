@@ -849,7 +849,9 @@
     }
   }
 
-  @media (max-width: 374px) {
+  /* Use the existing narrow dock layout through the common phone widths.
+     The horizontal Pay CTA otherwise crowds the full navigation labels. */
+  @media (max-width: 430px) {
     .taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) .citizen-bottom-nav.taxpayer-mobile-dock {
       left: calc(6px + env(safe-area-inset-left));
       right: calc(6px + env(safe-area-inset-right));

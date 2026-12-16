@@ -11,7 +11,15 @@ async function switchTaxpayerToBangla(page: Page) {
   // Signed-in tablet/mobile (<1440px) exposes language switching inside the More sheet.
   const more=page.locator('[data-mobile-dock-more="true"]').filter({visible:true}).first();
   if(await more.isVisible()){
-    await more.click();
+    // Closing a below-fold certificate restores focus to its trigger. Scroll
+    // back to the header as a user would before switching language; do not
+    // force-click a transient or inert navigation element.
+    await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
+    await expect.poll(()=>page.evaluate(()=>window.scrollY)).toBeLessThan(64);
+    const menu=page.locator('[data-mobile-dock-more="true"]:visible').filter({visible:true});
+    await expect(menu).toHaveCount(1);
+    await expect(menu).toBeEnabled();
+    await menu.click();
     await page.getByRole('dialog',{name:'Services & menu'}).getByRole('button',{name:'বাংলা'}).click();
     await page.getByRole('dialog',{name:'সেবা ও মেনু'}).getByRole('button',{name:'বন্ধ করুন'}).click();
     return;
