@@ -1,10 +1,10 @@
 import { createClient } from '@supabase/supabase-js';
-import { TAXPAY_PUBLIC_ENDPOINT } from '../config/publicBackend';
+import { CMS_PUBLIC_ENDPOINT, ORIGINAL_CMS_URL } from './publicCmsClient';
 import { brandingReadsAllowed, noteBrandingResponse } from './brandingCmsHealth';
 
 export type CmsResource = 'banner' | 'logo';
 type Notice = { resource: CmsResource; revision: number };
-const noticeName = 'sohojkor-taxpayer-2-cms-publication-v1';
+const noticeName = 'sohojkor-original-cms-publication-v1';
 const pauseKey = noticeName + '-pause-until';
 const targets = new Map<CmsResource, Set<(revision: number) => void>>();
 const revisions: Record<CmsResource, number> = { banner: -1, logo: -1 };
@@ -31,9 +31,9 @@ function observe(notice: Notice, fromPublication: boolean) {
 }
 
 function start() {
-  const { url, publishableKey } = TAXPAY_PUBLIC_ENDPOINT;
+  const { url, publishableKey } = CMS_PUBLIC_ENDPOINT;
   if (stop || import.meta.env.VITE_CMS_PUBLICATION_NOTICES !== 'true' ||
-      url !== 'https://gmuhitmaynfhipcvbvkh.supabase.co' || !publishableKey ||
+      url !== ORIGINAL_CMS_URL || !publishableKey ||
       !navigator.locks || typeof BroadcastChannel !== 'function') return;
 
   // Web Locks elects one tab per browser profile and origin. BroadcastChannel
