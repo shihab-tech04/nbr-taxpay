@@ -405,7 +405,7 @@ export const CorrectionInquiries:React.FC<Props>=({authenticatedUserId,language,
           date:r=><TransactionDateAyCell assessmentYear={r.change_kind==='ASSESSMENT_YEAR'&&r.old_value?formatReadableAssessmentYear(r.old_value):'—'} dateTime={<time dateTime={r.created_at}>{formatUiDateTime(r.created_at,language,{timeZone:'Asia/Dhaka',fallback:labels.statusUnavailable})}</time>}/>,
           by:()=> <TransactionPartyCell language={language} parties={[]}/>,
           for:()=> <TransactionPartyCell language={language} parties={[]}/>,
-          status:r=><PaymentStatusBadge status={resolveRowStatus(r)} language={language}/>,
+          status:r=><div className="min-w-0 space-y-1"><PaymentStatusBadge status={resolveRowStatus(r)} language={language}/>{r.evidence_state==='PENDING_EVIDENCE'&&isPendingCanonicalStatus(resolveRowStatus(r))&&<p className="text-sm text-taxpay-muted">{labels.state}</p>}</div>,
           amount:()=> <span className="text-taxpay-muted">—</span>
         }}/>}
    <TaxPayOfficeRegisterFooter shown={!loading&&!loadError?matchingRows.length:0} total={!loading&&!loadError?rows.length:0}
