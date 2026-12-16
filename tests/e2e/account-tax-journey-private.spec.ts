@@ -331,7 +331,7 @@ for(const language of ['en','bn'] as const){
       const mobile=(page.viewportSize()?.width??1280)<768;
       const record=mobile
         ?history.getByTestId('beneficiary-payment-mobile-cards').locator(':scope > li')
-        :history.getByRole('row');
+        :history.locator('tbody tr[data-clickable-row="true"]:visible');
       await expect(record).toHaveCount(1);
       await record.click();
       const dialog=page.getByRole('dialog');
@@ -358,7 +358,7 @@ for(const language of ['en','bn'] as const){
       const recoveredRecord=mobile
         ?recovered.getByTestId('beneficiary-payment-mobile-cards').locator(':scope > li')
           
-        :recovered.getByRole('row');
+        :recovered.locator('tbody tr[data-clickable-row="true"]:visible');
       await expect(recoveredRecord).toHaveCount(1);
       await recoveredRecord.click();
       const recoveredDialog=page.getByRole('dialog');
@@ -401,7 +401,7 @@ for(const language of ['en','bn'] as const){
       const restoredRecord=mobile
         ?relogged.getByTestId('beneficiary-payment-mobile-cards').locator(':scope > li')
           
-        :relogged.getByRole('row');
+        :relogged.locator('tbody tr[data-clickable-row="true"]:visible');
       await expect(restoredRecord).toHaveCount(1);
       await restoredRecord.click();
       const restoredDialog=page.getByRole('dialog');
