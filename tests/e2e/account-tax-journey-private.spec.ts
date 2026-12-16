@@ -119,7 +119,11 @@ test('verified account sees only real owner review events and correct chronologi
   await expect(timeline).not.toContainText('Tax credit recognized');
   await items.nth(1).getByText('View event details').click();
   await expect(items.nth(1)).toContainText('OFFICER INFO REQUESTED');
-  await page.getByRole('combobox',{name:'Journey assessment year'}).selectOption('all');
+  await timeline.getByRole('button',{name:'Filter',exact:true}).click();
+  const yearFilter=timeline.getByRole('combobox',{name:'Journey assessment year'});
+  await expect(yearFilter).toBeVisible();
+  await yearFilter.selectOption('all');
+  await expect(yearFilter).toHaveValue('all');
   await page.reload();
   await expect(page.getByTestId('account-tax-journey').getByRole('listitem')).toHaveCount(2);
 });
@@ -130,7 +134,10 @@ test('signed-in account with no records never invents financial events',async({p
   const timeline=page.getByTestId('account-tax-journey');
   await expect(timeline).toBeVisible();
   await expect(timeline.getByRole('list',{name:'অ্যাকাউন্টের পর্যালোচনা ঘটনাক্রম'})).toHaveCount(0);
-  await expect(timeline.getByRole('status')).toContainText('কোনো নথিভুক্ত');
+  const emptyReviewState=timeline.getByRole('status').filter({hasText:'এই নির্বাচনের জন্য কোনো নথিভুক্ত পর্যালোচনা কার্যক্রম নেই।'});
+  await expect(emptyReviewState).toHaveCount(1);
+  await expect(emptyReviewState).toBeVisible();
+  await expect(timeline.getByRole('alert')).toHaveCount(0);
   await expect(page.getByRole('heading',{name:'সংশ্লিষ্ট সেবা',exact:true})).toHaveCount(0);
   await expect(page.getByRole('navigation',{name:'করসেবা'})).toHaveCount(0);
 });
@@ -472,11 +479,17 @@ for(const language of ['en','bn'] as const){
       await expect(history).toBeVisible();
       const mobile=(page.viewportSize()?.width??1280)<768;
       await expect(history.getByTestId(mobile?'account-pay-again-mobile':'account-pay-again-desktop')).toHaveCount(0);
-      const entry=mobile?history.getByTestId('beneficiary-payment-mobile-cards').locator('li').filter({hasText:repeatableAdvancePayment.id}):history.getByRole('row').filter({hasText:repeatableAdvancePayment.id});
+      // The compact six-column grid is searchable by exact SQL payment ID.
+      await history.getByRole('searchbox').fill(repeatableAdvancePayment.id);
+      const entry=mobile?history.getByTestId('beneficiary-payment-mobile-cards').locator(':scope > li[role="button"]'):history.locator('tbody tr[data-clickable-row="true"]:visible');
+      await expect(entry).toHaveCount(1);
       await expect(entry).toBeVisible();
       await expect(entry.locator('button')).toHaveCount(0);
       await entry.click();
-      const repeat=page.getByRole('dialog').getByTestId('account-pay-again-receipt');
+      const receiptDialog=page.getByRole('dialog');
+      await expect(receiptDialog.getByTestId('payment-certificate-document')).toBeVisible();
+      await expect(receiptDialog).toContainText(repeatableAdvancePayment.id);
+      const repeat=receiptDialog.getByTestId('account-pay-again-receipt');
       await expect(repeat).toBeEnabled();
       await repeat.click();
       const copied=page.getByTestId('pay-again-reuse-notice');
@@ -501,7 +514,8 @@ for(const language of ['en','bn'] as const){
     const desktop=info.project.name==='desktop-1280';
     const reviews=page.getByTestId(desktop?'authenticated-review-notification-register':'authenticated-review-notification-cards');
     const drafts=page.getByTestId(desktop?'authenticated-draft-notification-register':'authenticated-draft-notification-cards');
-    const reviewRows=desktop?reviews.locator('tbody tr'):reviews.getByRole('listitem');
+    // Interactive mobile review cards expose role=button; saved drafts remain list items.
+    const reviewRows=desktop?reviews.locator('tbody tr[data-clickable-row="true"]'):reviews.locator(':scope > li[role="button"]');
     await expect(reviewRows).toHaveCount(2);
     await expect(desktop?drafts.locator('tbody tr'):drafts.getByRole('listitem')).toHaveCount(1);
     await expect(reviews).toContainText(request.id);
