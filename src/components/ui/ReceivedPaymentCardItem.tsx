@@ -64,7 +64,7 @@ export function ReceivedPaymentCardItem({
           <dd className="font-normal text-taxpay-text"><time dateTime={dateTime}>{dateTimeLabel}</time></dd>
         </div>
       </dl>
-      <div className="received-payment-card__actions flex flex-wrap items-center justify-end gap-2 pt-1">
+      <div className="received-payment-card__actions flex flex-nowrap items-stretch justify-end gap-2 pt-1">
         {canReport && onReport && (
           <UiButton
             ref={reportButtonRef}

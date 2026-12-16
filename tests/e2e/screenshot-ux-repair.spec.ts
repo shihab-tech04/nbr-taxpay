@@ -189,24 +189,23 @@ test('mobile public navigation clears the footer identity area',async({page},inf
   await page.evaluate(async()=>{
     await document.fonts.ready;
     await new Promise<void>(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve())));
-    window.scrollTo(0,document.documentElement.scrollHeight);
+    window.scrollTo({top:document.documentElement.scrollHeight,behavior:'instant'});
   });
   const footerBrand=page.getByTestId('public-footer-brand-box');
   await expect(footerBrand).toBeVisible();
-  const activeNav=page.locator('[data-testid="public-unified-bottom-nav"], [data-testid="public-mobile-compact-nav"]').first();
+  await expect(footerBrand).toBeInViewport({ratio:1});
+  // The trace showed the expanded dock being replaced between getAttribute
+  // and boundingBox. Wait for the expected compact mode at the end of the
+  // long Guide page, then bind to that exact mode, never a union locator.
+  const activeNav=page.getByTestId('public-mobile-compact-nav');
   await expect(activeNav).toBeVisible();
-  // The compact nav is a full-viewport, pointer-events:none positioning
-  // layer. Only its painted, interactive corner buttons can cover the footer.
-  // Keep the original whole-dock overlap check for the expanded pill.
-  const compact=await activeNav.getAttribute('data-testid')==='public-mobile-compact-nav';
-  if(compact)await expect(activeNav).toHaveCSS('pointer-events','none');
-  const controls=compact?activeNav.getByRole('button'):activeNav;
-  if(compact){
-    await expect(controls).toHaveCount(3);
-    for(const control of await controls.all()){
-      await expect(control).toBeVisible();
-      await expect(control).toHaveCSS('pointer-events','auto');
-    }
+  await expect(page.getByTestId('public-unified-bottom-nav')).toHaveCount(0);
+  await expect(activeNav).toHaveCSS('pointer-events','none');
+  const controls=activeNav.getByRole('button');
+  await expect(controls).toHaveCount(3);
+  for(const control of await controls.all()){
+    await expect(control).toBeVisible();
+    await expect(control).toHaveCSS('pointer-events','auto');
   }
   await activeNav.evaluate(async element=>{
     await Promise.all(element.getAnimations({subtree:true}).map(animation=>animation.finished.catch(()=>undefined)));
