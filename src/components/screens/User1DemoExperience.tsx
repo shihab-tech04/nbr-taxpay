@@ -134,7 +134,14 @@ export const User1DemoExperience: React.FC<{
     showIllustrativeRecords || /^20\d{2}-20\d{2}$/.test(new URLSearchParams(window.location.search).get('scenarioYear') ?? '') ? year : 'all',
   );
   const [documentSearch, setDocumentSearch] = useState('');
-  const [documentYear, setDocumentYear] = useState<string>('all');
+  const [documentYear, setDocumentYear] = useState<string>(() =>
+    new URLSearchParams(window.location.search).get('scenarioYear')?.match(/^20\d{2}-20\d{2}$/)?.[0] ?? 'all',
+  );
+  useEffect(() => {
+    if (route === 'certificates') {
+      setDocumentYear(new URLSearchParams(window.location.search).get('scenarioYear')?.match(/^20\d{2}-20\d{2}$/)?.[0] ?? 'all');
+    }
+  }, [route]);
   const [caseFiltersExpanded, setCaseFiltersExpanded] = useState(false);
   const [caseSearch, setCaseSearch] = useState('');
   const [caseStatus, setCaseStatus] = useState<StoryState | 'all'>('all');

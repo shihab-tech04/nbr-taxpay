@@ -141,7 +141,8 @@ export const PaymentHistory: React.FC<{activityTabs?:boolean}> = ({activityTabs=
   return (
     <TaxpayerPageShell data-taxpay-register-page="true" className={`mx-auto max-w-7xl space-y-4 pb-12 ${bn?'font-bengali':''}`}>
       <TaxpayerPageHeading title={label('Payments & activity','পেমেন্ট ও লেনদেন')}
-        description={label('Activity overview','লেনদেনের সারসংক্ষেপ')} />
+        />
+      <p className="text-sm text-taxpay-muted">{label('Activity overview','লেনদেনের সারসংক্ষেপ')}</p>
       {activityTabs && <TaxpayerActivityTabs />}
       <section className="taxpay-office-register-frame rounded-xl border border-taxpay-border bg-white px-4 sm:px-5" aria-label={label('Payment register','পেমেন্ট নিবন্ধন')}>
         <TaxPayOfficeRegisterToolbar language={language} title={label('Payment records','পেমেন্টের তথ্য')}
