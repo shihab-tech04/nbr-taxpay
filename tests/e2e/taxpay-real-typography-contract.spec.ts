@@ -33,9 +33,17 @@ test('public homepage uses balanced lighter type roles without crowding footer i
       const desktop = width >= 960;
       await expect(page.locator('#features-title')).toBeVisible();
       await expect(page.getByRole('button',{name:lang==='bn'?'অন্যান্য কর':'Other Tax',exact:true})).toBeVisible();
-      await size(page,'#public-home-title',desktop ? (width <= 1100 ? 32 : 36) : 24);
-      await size(page,'.home2-slider2__copy p',desktop ? 14.5 : 14);
-      await size(page,'[data-testid="home2-other"]',desktop ? 14.5 : 14);
+      if (desktop) {
+        await size(page,'#public-home-title',width <= 1100 ? 28 : 32);
+      } else if (width >= 640) {
+        await size(page,'#public-home-title',28);
+      } else {
+        const mobileTitlePx = await px(page,'#public-home-title');
+        expect(mobileTitlePx, '#public-home-title at ' + width).toBeGreaterThanOrEqual(22);
+        expect(mobileTitlePx, '#public-home-title at ' + width).toBeLessThanOrEqual(24);
+      }
+      await size(page,'.home2-slider2__copy p',14);
+      await size(page,'[data-testid="home2-other"]',14);
       // Decision ref: public-homepage-redesign.spec.ts:158-159 locks 18px record heading (desktop & mobile) and 24px/22px #features-title; Rev17/Rev18/Rev22 ID 03 locks 14px minimum for body/footer/help roles.
       await size(page,'[data-testid="home2-record-heading"] h2',18);
       await size(page,'[data-testid="home2-record-heading"] p',14);

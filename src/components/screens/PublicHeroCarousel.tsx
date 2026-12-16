@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight, ReceiptText, WalletCards } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Pause, Play, ReceiptText, WalletCards } from 'lucide-react';
 import type { BannerPaymentService } from '../../services/taxState';
 import heroPaymentIllustration from '../../assets/taxpay-hero-intro-v9.webp';
 import returnTaxIllustration from '../../assets/taxpay-hero-return-v9.webp';
@@ -132,7 +132,7 @@ const publishedBackup: BannerSlide[] = fallbackSlides.map(slide => {
 
 
 /** Keep the approved v9 media and layout even if a published Storage object is missing. */
-function BannerPicture({ slide, visible, preload, onVisibleReady, mobileMaxWidth = 640 }: {
+function BannerPicture({ slide, visible, preload, onVisibleReady, mobileMaxWidth = 639 }: {
   slide: BannerSlide; visible: boolean; preload: boolean; onVisibleReady: () => void; mobileMaxWidth?: number;
 }) {
   const [imageFailed, setImageFailed] = useState(false);
@@ -255,13 +255,46 @@ export const PublicHeroCarousel: React.FC<PublicHeroCarouselProps> = ({
   const [visibleImageReady, setVisibleImageReady] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
   const [hasFocus, setHasFocus] = useState(false);
+  const [userPaused, setUserPaused] = useState(false);
+  const [touchControlsVisible, setTouchControlsVisible] = useState(false);
   const [isSwiping, setIsSwiping] = useState(false);
   const [isDocumentVisible, setIsDocumentVisible] = useState(true);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const carouselRef = useRef<HTMLElement>(null);
-  const pointerStartRef = useRef<{ id: number; x: number; y: number } | null>(null);
+  const pointerStartRef = useRef<{ id: number; x: number; y: number; pointerType: string } | null>(null);
+  const touchHideTimerRef = useRef<number | null>(null);
   const bn = language === 'bn';
+
+  const scheduleTouchControlsHide = useCallback(() => {
+    if (touchHideTimerRef.current !== null) window.clearTimeout(touchHideTimerRef.current);
+    touchHideTimerRef.current = window.setTimeout(() => {
+      setTouchControlsVisible(false);
+      touchHideTimerRef.current = null;
+    }, 5_000);
+  }, []);
+
+  useEffect(() => () => {
+    if (touchHideTimerRef.current !== null) window.clearTimeout(touchHideTimerRef.current);
+  }, []);
+
+  useEffect(() => {
+    if (!touchControlsVisible) return;
+    scheduleTouchControlsHide();
+    const onOutsidePointerDown = (event: PointerEvent) => {
+      if (!containerRef.current?.contains(event.target as Node | null)) {
+        setTouchControlsVisible(false);
+      }
+    };
+    document.addEventListener('pointerdown', onOutsidePointerDown, true);
+    return () => {
+      document.removeEventListener('pointerdown', onOutsidePointerDown, true);
+      if (touchHideTimerRef.current !== null) {
+        window.clearTimeout(touchHideTimerRef.current);
+        touchHideTimerRef.current = null;
+      }
+    };
+  }, [touchControlsVisible, scheduleTouchControlsHide]);
 
   const goNext = useCallback(() => setActiveIndex(index => (index + 1) % Math.max(slides.length, 1)), [slides.length]);
   const goPrevious = useCallback(() => setActiveIndex(index => (index - 1 + slides.length) % Math.max(slides.length, 1)), [slides.length]);
@@ -316,16 +349,27 @@ export const PublicHeroCarousel: React.FC<PublicHeroCarouselProps> = ({
   }, []);
 
   useEffect(() => {
-    if (paused || prefersReducedMotion || isHovered || hasFocus || isSwiping || !isDocumentVisible) return;
+    if (
+      slides.length <= 1 ||
+      paused ||
+      userPaused ||
+      prefersReducedMotion ||
+      isHovered ||
+      hasFocus ||
+      touchControlsVisible ||
+      isSwiping ||
+      !isDocumentVisible
+    ) return;
     // A media preference change can arrive before React processes its change event.
     // Recheck the browser preference at execution time to prevent a queued rotation.
     const timer = window.setTimeout(() => {
       if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) goNext();
     }, AUTOPLAY_INTERVAL_MS);
     return () => window.clearTimeout(timer);
-  }, [activeIndex, goNext, hasFocus, isDocumentVisible, isHovered, isSwiping, paused, prefersReducedMotion]);
+  }, [activeIndex, goNext, hasFocus, isDocumentVisible, isHovered, isSwiping, paused, prefersReducedMotion, slides.length, touchControlsVisible, userPaused]);
 
   const onKeyDown = (event: React.KeyboardEvent<HTMLElement>) => {
+    if (slides.length <= 1) return;
     const target = event.target as HTMLElement;
     if (target !== carouselRef.current && (target.closest('button, a, input, textarea, select, [role="button"]') || target.isContentEditable)) return;
     if (event.key === 'ArrowLeft') {
@@ -345,8 +389,10 @@ export const PublicHeroCarousel: React.FC<PublicHeroCarouselProps> = ({
     if (!event.isPrimary || (event.pointerType === 'mouse' && event.button !== 0)) return;
     const target = event.target as HTMLElement;
     if (target.closest('button, a, input, textarea, select, [role="button"]')) return;
-    pointerStartRef.current = { id: event.pointerId, x: event.clientX, y: event.clientY };
-    if (event.nativeEvent.isTrusted) event.currentTarget.setPointerCapture(event.pointerId);
+    pointerStartRef.current = { id: event.pointerId, x: event.clientX, y: event.clientY, pointerType: event.pointerType };
+    if (event.nativeEvent.isTrusted && event.pointerType === 'mouse') {
+      event.currentTarget.setPointerCapture(event.pointerId);
+    }
     setIsSwiping(true);
   };
 
@@ -355,9 +401,16 @@ export const PublicHeroCarousel: React.FC<PublicHeroCarouselProps> = ({
     if (start?.id === event.pointerId) {
       const dx = event.clientX - start.x;
       const dy = event.clientY - start.y;
-      if (Math.abs(dx) > SWIPE_THRESHOLD_PX && Math.abs(dx) > Math.abs(dy) * SWIPE_DOMINANCE_RATIO) {
+      if (slides.length > 1 && Math.abs(dx) > SWIPE_THRESHOLD_PX && Math.abs(dx) > Math.abs(dy) * SWIPE_DOMINANCE_RATIO) {
         if (dx < 0) goNext();
         else goPrevious();
+      } else if (
+        slides.length > 1 &&
+        start.pointerType !== 'mouse' &&
+        Math.abs(dx) < 10 &&
+        Math.abs(dy) < 10
+      ) {
+        setTouchControlsVisible(visible => !visible);
       }
     }
     pointerStartRef.current = null;
@@ -385,19 +438,40 @@ export const PublicHeroCarousel: React.FC<PublicHeroCarouselProps> = ({
   const heading = normalizeHeading(bn ? fixed.headingBn : fixed.headingEn);
   const mobileHeading = normalizeHeading(bn ? fixed.mobileHeadingBn : fixed.mobileHeadingEn);
   const action = incomeTaxHeroAction(bn ? fixed.actionBn : fixed.actionEn, bn);
-  const controls = slides.length > 1 && (
+  const hasControls = slides.length > 1;
+  const controlsVisible = hasControls && (isHovered || hasFocus || touchControlsVisible);
+  const handleControlClick = (actionFn: () => void) => () => {
+    actionFn();
+    if (touchControlsVisible) scheduleTouchControlsHide();
+  };
+  const controls = hasControls && (
     <div className="home2-slider2__controls" role="group"
       aria-label={bn ? 'ব্যানার পরিবর্তন করুন' : 'Banner navigation'}>
-      <button type="button" className="home2-slider2__arrow home2-press" onClick={goPrevious}
-        aria-label={bn ? 'আগের স্লাইড' : 'Previous slide'}><ChevronLeft size={18} aria-hidden="true"/></button>
-      <div className="home2-slider2__dots">
-        {slides.map((slide, i) => <button type="button" key={slide.id}
-          className="home2-slider2__dot" aria-current={i === index}
-          aria-label={bn ? 'স্লাইড ' + (i + 1) : 'Go to slide ' + (i + 1)}
-          onClick={() => setActiveIndex(i)}><span aria-hidden="true"/></button>)}
-      </div>
-      <button type="button" className="home2-slider2__arrow home2-press" onClick={goNext}
-        aria-label={bn ? 'পরের স্লাইড' : 'Next slide'}><ChevronRight size={18} aria-hidden="true"/></button>
+      <button type="button" className="home2-slider2__arrow home2-slider2__arrow--prev home2-press"
+        onClick={handleControlClick(goPrevious)}
+        aria-label={bn ? 'আগের স্লাইড' : 'Previous slide'}>
+        <span className="home2-slider2__control-surface" aria-hidden="true">
+          <ChevronLeft size={16} />
+        </span>
+      </button>
+      <button type="button" className="home2-slider2__arrow home2-slider2__arrow--next home2-press"
+        onClick={handleControlClick(goNext)}
+        aria-label={bn ? 'পরের স্লাইড' : 'Next slide'}>
+        <span className="home2-slider2__control-surface" aria-hidden="true">
+          <ChevronRight size={16} />
+        </span>
+      </button>
+      <button type="button" data-testid="home2-slider-pause"
+        className="home2-slider2__pause home2-press"
+        aria-pressed={userPaused}
+        aria-label={userPaused
+          ? (bn ? 'স্বয়ংক্রিয় ব্যানার চালু করুন' : 'Resume banner rotation')
+          : (bn ? 'স্বয়ংক্রিয় ব্যানার থামান' : 'Pause banner rotation')}
+        onClick={handleControlClick(() => setUserPaused(value => !value))}>
+        <span className="home2-slider2__control-surface" aria-hidden="true">
+          {userPaused ? <Play size={13} /> : <Pause size={13} />}
+        </span>
+      </button>
     </div>
   );
   const validHex = (value: string | null | undefined) =>
@@ -405,17 +479,25 @@ export const PublicHeroCarousel: React.FC<PublicHeroCarouselProps> = ({
   const hasPalette = (slide?: BannerSlide) => Boolean(slide && validHex(slide.backgroundColor) &&
     validHex(slide.headingColor) && validHex(slide.bodyColor) && validHex(slide.outlineColor));
   return <div className="home2-slider2" data-testid="slider2" ref={containerRef}
+    data-has-controls={hasControls ? 'true' : 'false'}
+    data-controls-visible={controlsVisible ? 'true' : 'false'}
     onPointerEnter={onPointerEnter}
     onPointerLeave={event => { if (event.pointerType === 'mouse') setIsHovered(false); }}
     onFocusCapture={() => setHasFocus(true)}
-    onBlurCapture={event => { if (!containerRef.current?.contains(event.relatedTarget as Node | null)) setHasFocus(false); }}>
+    onBlurCapture={event => {
+      if (!containerRef.current?.contains(event.relatedTarget as Node | null)) {
+        setHasFocus(false);
+        setTouchControlsVisible(false);
+      }
+    }}>
     <section ref={carouselRef} className="home2-slider2__frame" data-testid="home2-desktop-hero"
       role="region" aria-roledescription="carousel" tabIndex={0}
       aria-label={bn ? 'কর পরিশোধের সেবা ব্যানার' : 'Tax payment service banners'}
       aria-description={bn ? 'ছবি ও রং পরিবর্তন করতে সোয়াইপ করুন বা তীরচিহ্ন ব্যবহার করুন।' : 'Swipe or use the arrow keys to change banner images and colors.'}
       data-active-slide={index} data-dragging={isSwiping} data-payment-service={current?.serviceCode}
       data-active-palette={current?.serviceCode && hasPalette(current) ? 'image' : undefined}
-      data-banner-id={current?.id} data-banner-count={slides.length} data-paused={paused}
+      data-banner-id={current?.id} data-banner-count={slides.length}
+      data-paused={paused || userPaused} data-user-paused={userPaused ? 'true' : 'false'}
       style={slider2Theme(current)}
       onKeyDown={onKeyDown} onPointerDown={onSwipeStart} onPointerUp={onSwipeEnd}
       onPointerCancel={cancelSwipe} onLostPointerCapture={cancelSwipe}>
@@ -425,12 +507,13 @@ export const PublicHeroCarousel: React.FC<PublicHeroCarouselProps> = ({
           data-banner-service={slide.serviceCode ? slide.id : 'intro'}
           data-banner-kind={slide.serviceCode ? 'service' : 'intro'}
           data-fixed-left="true"
+          data-has-mobile-image={slide.mobileImage ? 'true' : 'false'}
           data-banner-palette={hasPalette(slide) ? 'image' : undefined}
           data-payment-service={slide.serviceCode} style={slider2Theme(slide)}>
           <BannerPicture key={slide.id + ':' + slide.image + ':' + (slide.mobileImage || '')}
             slide={slide} visible={i === index}
             preload={visibleImageReady && i === (index + 1) % slides.length}
-            mobileMaxWidth={959} onVisibleReady={() => setVisibleImageReady(true)}/>
+            mobileMaxWidth={639} onVisibleReady={() => setVisibleImageReady(true)}/>
         </div>)}
       </div>
       <div className="home2-slider2__copy" data-testid="home2-hero-copy">

@@ -75,7 +75,7 @@ test('all service headings, descriptions and outlines respect different Office c
       await expect(carousel.getByTestId('home2-other')).toHaveCSS('color',rgb(palette.outline_color));
       await expect(carousel.getByTestId('home2-other')).toHaveCSS('border-color',rgb(palette.outline_color));
       await expect(carousel.getByTestId('home2-pay')).toHaveCSS('background-color','rgb(47, 85, 164)');
-      await expect(slide.locator('img')).toHaveCSS('object-fit',width>=960?'cover':'contain');
+      await expect(slide.locator('img')).toHaveCSS('object-fit','cover');
     }
   }
 });

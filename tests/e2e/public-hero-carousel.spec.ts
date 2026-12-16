@@ -145,8 +145,7 @@ test('full service panels dissolve in one stationary frame, without sideways mov
   await expect(second).toHaveCSS('opacity', '1');
   await expect(first).toHaveCSS('opacity', '0');
   await expect(carousel.getByRole('button', { name: 'Pay income tax', exact: true })).toBeVisible();
-  const expectedFit = (page.viewportSize()?.width ?? 1280) >= 960 ? 'cover' : 'contain';
-  await expect(second.locator('img')).toHaveCSS('object-fit', expectedFit);
+  await expect(second.locator('img')).toHaveCSS('object-fit', 'cover');
   await expect(second.locator('img')).toHaveCSS('transform', 'none');
 });
 
@@ -176,7 +175,7 @@ test('CMS artwork is never CSS-cropped or zoomed in the taxpayer banner at deskt
     await expect(carousel.getByTestId('slider2-artwork')).toHaveCount(5);
     for (let index = 0; index < 5; index++) {
       const image = carousel.getByTestId('slider2-artwork').nth(index).locator('img');
-      await expect(image).toHaveCSS('object-fit', width >= 960 ? 'cover' : 'contain');
+      await expect(image).toHaveCSS('object-fit', 'cover');
       await expect(image).toHaveCSS('transform', 'none');
     }
   }
@@ -319,7 +318,7 @@ test('public record search and 14px minimum primary label remain unchanged', asy
 });
 
 
-test('compact mobile banners keep artwork near actions without cropping or horizontal overflow', async ({ page }) => {
+test('responsive mobile banners keep full-width lower artwork, bottom actions, and single gradient without overflow', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   for (const width of [320, 390, 600]) {
     await page.setViewportSize({ width, height: 820 });
@@ -332,16 +331,21 @@ test('compact mobile banners keep artwork near actions without cropping or horiz
       const image = element.querySelector<HTMLImageElement>('[data-testid="slider2-artwork"] img')!;
       return {
         height: frame.height,
+        borderRadius: getComputedStyle(element).borderRadius,
         actionsInside: actions.bottom <= frame.bottom + 2,
         mediaInside: media.bottom <= frame.bottom + 2,
+        mediaFullWidth: media.width >= frame.width - 4,
         imageFit: getComputedStyle(image).objectFit,
         imageTransform: getComputedStyle(image).transform,
       };
     });
-    expect(layout.height, 'banner height at ' + width).toBeLessThan(width <= 390 ? 430 : 455);
+    expect(layout.height, 'banner height at ' + width).toBeGreaterThanOrEqual(340);
+    expect(layout.height, 'banner height at ' + width).toBeLessThan(width <= 390 ? 440 : 460);
+    expect(layout.borderRadius).toBe('20px');
     expect(layout.actionsInside).toBe(true);
     expect(layout.mediaInside).toBe(true);
-    expect(layout.imageFit).toBe('contain');
+    expect(layout.mediaFullWidth).toBe(true);
+    expect(layout.imageFit).toBe('cover');
     expect(layout.imageTransform).toBe('none');
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth))
       .toBeLessThanOrEqual(2);
@@ -350,7 +354,7 @@ test('compact mobile banners keep artwork near actions without cropping or horiz
       await page.keyboard.press('ArrowRight');
       const active = carousel.locator('[data-testid="slider2-artwork"][data-active="true"]');
       await expect(active).toBeVisible();
-      await expect(active.locator('img')).toHaveCSS('object-fit', 'contain');
+      await expect(active.locator('img')).toHaveCSS('object-fit', 'cover');
       await expect(carousel.getByRole('button').first()).toBeVisible();
     }
   }

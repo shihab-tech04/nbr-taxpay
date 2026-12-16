@@ -72,6 +72,7 @@ test('uploaded SQL image paths override v9 defaults while mobile may use its own
   await page.goto('/?action=landing');
   const media = page.locator('.public-hero-carousel__image-layer').first();
   await expect(media.locator('img')).toHaveAttribute('src', /taxpay-banners\/banners\/intro\/desktop\.jpg/);
+  await expect(media.locator('source')).toHaveAttribute('media', '(max-width: 639px)');
   await expect(media.locator('source')).toHaveAttribute('srcset', /taxpay-banners\/banners\/intro\/mobile\.png/);
 });
 
@@ -450,8 +451,8 @@ test('Slider 2 shares published CMS images, ordering, dynamic colors and fixed b
   await expect(frame).toHaveCSS('background-color','rgb(248, 247, 235)');
   await expect(layers.first().locator('img')).toHaveAttribute('src',/slider2-desktop.png/);
   await expect(layers.first().locator('source')).toHaveAttribute('srcset',/slider2-mobile.png/);
-  // Desktop fills the frame; dedicated mobile artwork keeps its approved contain fit.
-  await expect(layers.first().locator('img')).toHaveCSS('object-fit',desktop?'cover':'contain');
+  // Desktop, tablet and mobile full-width artwork all use cover fit without CSS distortion.
+  await expect(layers.first().locator('img')).toHaveCSS('object-fit','cover');
   const pay=frame.getByTestId('home2-pay'),other=frame.getByTestId('home2-other');
   await expect(frame.getByTestId('home2-other')).toHaveCount(1);
   await expect(frame.getByTestId('home2-other')).toBeVisible();
@@ -481,10 +482,13 @@ test('Slider 2 shares published CMS images, ordering, dynamic colors and fixed b
       await cdp.detach();
     }
   };
+  await expect(slider.locator('.home2-slider2__dots')).toHaveCount(0);
+  await expect(slider.locator('.home2-slider2__controls')).toBeHidden();
   if (desktop) {
+    await slider.hover();
+    await expect(slider.locator('.home2-slider2__controls')).toBeVisible();
     await slider.getByRole('button',{name:'Next slide'}).click();
   } else {
-    await expect(slider.locator('.home2-slider2__controls')).toBeHidden();
     await swipeNext();
   }
   await expect(frame).toHaveAttribute('data-banner-id','return');
@@ -504,7 +508,10 @@ test('Slider 2 shares published CMS images, ordering, dynamic colors and fixed b
   await frame.focus(); await page.keyboard.press('ArrowRight');
   await expect(frame).toHaveAttribute('data-banner-id','advance');
   if (desktop) {
-    await slider.getByRole('button',{name:'Go to slide 5'}).click();
+    await slider.hover();
+    await slider.getByRole('button',{name:'Next slide'}).click();
+    await expect(frame).toHaveAttribute('data-banner-id','withholding');
+    await slider.getByRole('button',{name:'Next slide'}).click();
   } else {
     await swipeNext();
     await expect(frame).toHaveAttribute('data-banner-id','withholding');

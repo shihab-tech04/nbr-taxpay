@@ -271,7 +271,7 @@ test('Imported Home 2 retains source typography and never clips desktop hero or 
       await page.evaluate(()=>document.fonts.ready);
       const hero=root.getByTestId('home2-desktop-hero');
       const copy=root.getByTestId('home2-hero-copy');
-      await expect(copy.locator('p').first()).toHaveCSS('font-size','14.5px');
+      await expect(copy.locator('p').first()).toHaveCSS('font-size','14px');
       await expect(copy.locator('li')).toHaveCount(0);
       await expect(root.getByTestId('home2-card-guide-action')).toHaveCSS('font-size','14px');
       const outer=await hero.boundingBox();
@@ -421,8 +421,14 @@ test('Slider 2 artwork fills desktop top and bottom without moving the approved 
     const pay=frame.getByTestId('home2-pay');
     const other=page.getByTestId('home2-other');
     const payBefore=await pay.boundingBox();
+    const slider=page.getByTestId('slider2');
+    await expect(slider.locator('.home2-slider2__dots')).toHaveCount(0);
+    await expect(slider.locator('.home2-slider2__controls')).toBeHidden();
     for(let i=1;i<=5;i++){
-      await page.getByTestId('slider2').getByRole('button',{name:'Go to slide '+i}).click();
+      if(i>1){
+        await slider.hover();
+        await slider.getByRole('button',{name:'Next slide'}).click();
+      }
       await expect(frame).toHaveAttribute('data-active-slide',String(i-1));
       await expect.poll(()=>art.evaluate((image:HTMLImageElement)=>image.complete && image.naturalWidth>0 && image.naturalHeight>0)).toBe(true);
       const b=await frame.boundingBox(), image=await art.boundingBox();
@@ -467,14 +473,13 @@ test('Slider 2 protects complete bilingual description lines and removes the All
       await expect(paymentCard.locator('ol li')).toHaveCount(3);
       await expect(paymentCard.getByText(lang==='en'?'Step 01':'ধাপ ০১',{exact:true})).toBeVisible();
       await expect(paymentCard.getByText(lang==='en'?'Step 03':'ধাপ ০৩',{exact:true})).toBeVisible();
-      // Check every actual text line against the frame and its solid fade edge.
-      if(!desktop){
-        await expect(slider.locator('.home2-slider2__controls')).toBeHidden();
-      }
+      await expect(slider.locator('.home2-slider2__dots')).toHaveCount(0);
+      await expect(slider.locator('.home2-slider2__controls')).toBeHidden();
       for(let index=0;index<5;index++){
-        if(desktop){
-          await slider.getByRole('button',{name:lang==='en'?'Go to slide '+(index+1):'স্লাইড '+(index+1),exact:true}).click();
-        } else if(index>0){
+        if(desktop && index>0){
+          await slider.hover();
+          await slider.getByRole('button',{name:lang==='en'?'Next slide':'পরের স্লাইড',exact:true}).click();
+        } else if(!desktop && index>0){
           await frame.focus();
           await page.keyboard.press('ArrowRight');
         }

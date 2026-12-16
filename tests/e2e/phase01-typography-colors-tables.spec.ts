@@ -617,26 +617,38 @@ test('M01 + M02 + M04 + M05: Actual loaded fonts, keyboard focus-visible/hover s
   }
 });
 
-test('HP-MB-01: Mobile homepage banner eliminates dead whitespace, preserves top-edge fade, hides mobile dots/arrows, and keeps desktop controls', async ({ page }, info) => {
+test('HP-MB-01: Mobile and desktop homepage banners enforce REV03 full-width artwork, single gradient, hover/focus desktop controls, and zero permanent dots', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop-1280', 'Runs mobile 320/375/390/430 and desktop 1280 checks in one pass');
   test.setTimeout(180000);
 
-  // Desktop 1280px: controls remain visible and interactive, artwork stays cover
+  // Desktop 1280px: controls hidden by default, visible on hover & keyboard focus, zero dots, artwork stays cover
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto('/?action=landing&lang=en');
   const desktopSlider = page.locator('.home2-slider2');
   await expect(desktopSlider).toBeVisible();
+  await expect(desktopSlider.locator('.home2-slider2__dots')).toHaveCount(0);
+  await expect(desktopSlider.locator('.home2-slider2__controls')).toBeHidden();
+  await desktopSlider.hover();
+  await expect(desktopSlider.locator('.home2-slider2__controls')).toBeVisible();
+  await page.mouse.move(0, 0);
+  await expect(desktopSlider.locator('.home2-slider2__controls')).toBeHidden();
+  await desktopSlider.locator('.home2-slider2__frame').focus();
   await expect(desktopSlider.locator('.home2-slider2__controls')).toBeVisible();
   const desktopMetrics = await desktopSlider.evaluate((el) => {
     const img = el.querySelector<HTMLImageElement>('.home2-slider2__layer[data-active="true"] picture img');
     const frame = el.querySelector<HTMLElement>('.home2-slider2__frame');
+    const heading = el.querySelector<HTMLElement>('h1');
     return {
       objectFit: img ? getComputedStyle(img).objectFit : '',
       frameHeight: frame ? Math.round(frame.getBoundingClientRect().height) : 0,
+      borderRadius: frame ? getComputedStyle(frame).borderRadius : '',
+      headingSize: heading ? parseFloat(getComputedStyle(heading).fontSize) : 0,
     };
   });
   expect(desktopMetrics.objectFit).toBe('cover');
   expect(desktopMetrics.frameHeight).toBeGreaterThanOrEqual(340);
+  expect(desktopMetrics.borderRadius).toBe('20px');
+  expect(desktopMetrics.headingSize).toBe(32);
 
   // Mobile widths (320, 375, 390, 430px) in EN and BN
   for (const lang of ['en', 'bn'] as const) {
@@ -645,6 +657,7 @@ test('HP-MB-01: Mobile homepage banner eliminates dead whitespace, preserves top
       await page.goto('/?action=landing&lang=' + lang);
       const slider = page.locator('.home2-slider2');
       await expect(slider).toBeVisible();
+      await expect(slider.locator('.home2-slider2__dots')).toHaveCount(0);
       await expect(slider.locator('.home2-slider2__controls')).toBeHidden();
 
       const mobileAudit = await slider.evaluate((el) => {
@@ -658,6 +671,7 @@ test('HP-MB-01: Mobile homepage banner eliminates dead whitespace, preserves top
           throw new Error('Missing mobile banner elements');
         }
         const frameRect = frame.getBoundingClientRect();
+        const picRect = picture.getBoundingClientRect();
         const actionsRect = actions.getBoundingClientRect();
         const imgCs = getComputedStyle(img);
         const picCs = getComputedStyle(picture);
@@ -665,10 +679,12 @@ test('HP-MB-01: Mobile homepage banner eliminates dead whitespace, preserves top
         return {
           frameHeight: Math.round(frameRect.height),
           frameMinHeight: getComputedStyle(frame).minHeight,
+          borderRadius: getComputedStyle(frame).borderRadius,
+          picFullWidth: picRect.width >= frameRect.width - 4,
           actionsInside: actionsRect.bottom <= frameRect.bottom + 2,
           objectFit: imgCs.objectFit,
           transform: imgCs.transform,
-          maskImage: picCs.maskImage || (picCs as CSSStyleDeclaration & { webkitMaskImage?: string }).webkitMaskImage || '',
+          maskImage: picCs.maskImage || (picCs as CSSStyleDeclaration & { webkitMaskImage?: string }).webkitMaskImage || 'none',
           afterBg: afterCs.backgroundImage,
           btnLabels: buttons.map((b) => (b.textContent ?? '').trim()),
           btnHeights: buttons.map((b) => Math.round(b.getBoundingClientRect().height)),
@@ -677,11 +693,14 @@ test('HP-MB-01: Mobile homepage banner eliminates dead whitespace, preserves top
       });
 
       expect(mobileAudit.frameMinHeight, `No rigid 392px min-height on ${width}px (${lang})`).not.toBe('392px');
-      expect(mobileAudit.frameHeight, `Compact mobile frame height at ${width}px (${lang})`).toBeLessThan(width <= 390 ? 410 : 440);
+      expect(mobileAudit.borderRadius, `20px banner radius at ${width}px (${lang})`).toBe('20px');
+      expect(mobileAudit.frameHeight, `Adaptive mobile frame height at ${width}px (${lang})`).toBeGreaterThanOrEqual(340);
+      expect(mobileAudit.frameHeight, `Adaptive mobile frame height at ${width}px (${lang})`).toBeLessThan(450);
+      expect(mobileAudit.picFullWidth, `Full-width mobile artwork at ${width}px (${lang})`).toBe(true);
       expect(mobileAudit.actionsInside, `CTAs fit cleanly inside frame at ${width}px (${lang})`).toBe(true);
-      expect(mobileAudit.objectFit).toBe('contain');
+      expect(mobileAudit.objectFit).toBe('cover');
       expect(mobileAudit.transform).toBe('none');
-      expect(mobileAudit.maskImage).toContain('linear-gradient');
+      expect(mobileAudit.maskImage, `No redundant double image mask at ${width}px (${lang})`).toBe('none');
       expect(mobileAudit.afterBg).toContain('linear-gradient');
       expect(mobileAudit.btnHeights[0]).toBeGreaterThanOrEqual(44);
       expect(mobileAudit.btnHeights[1]).toBeGreaterThanOrEqual(44);
