@@ -575,25 +575,30 @@ test('F-122 signed-in mobile bottom navigation survives scrolling, language swit
   // so the compact-header threshold is actually exercised instead of asserting
   // that the application must fabricate content to make the page scroll.
   const exerciseScroll=async(top:number)=>{
-    // Start a fresh downward gesture after resize/reload layout settles.
+    // A visible navigation shell does not mean the owner data has finished
+    // loading after refresh. Wait for the real fixture's monthly allocation.
+    await expect(page.getByTestId('account-workflow-summary').getByTestId('account-scenario-monthly')
+      .locator('[data-month="2026-10"]')).toHaveAttribute('data-amount-minor','13000');
+    // Keep the fixture scroll range stable through React rerenders; never
+    // append unmanaged children to React-owned dashboard markup.
+    if(await page.locator('style[data-test-scroll-space]').count()===0){
+      const style=await page.addStyleTag({content:'#main-content { min-height: calc(100vh + 800px); }'});
+      await style.evaluate(el=>el.setAttribute('data-test-scroll-space','true'));
+    }
     await page.evaluate(async()=>{await document.fonts.ready;window.scrollTo({top:0,behavior:'instant'});});
     await expect.poll(()=>page.evaluate(()=>window.scrollY)).toBeLessThan(64);
     await expect(page.locator('.citizen-header')).not.toHaveAttribute('inert','');
     await expect(page.locator('.citizen-bottom-nav')).toBeVisible();
-    await page.evaluate(()=>{
-      const parent=document.querySelector('#main-content');
-      if(!parent)return;
-      let spacer=parent.querySelector<HTMLElement>('[data-test-only-scroll-space]');
-      if(!spacer){
-        spacer=document.createElement('div');
-        spacer.dataset.testOnlyScrollSpace='true';
-        spacer.setAttribute('aria-hidden','true');
-        spacer.style.height='800px';
-        spacer.style.pointerEvents='none';
-        parent.appendChild(spacer);
+    await expect.poll(()=>page.evaluate(async()=>{
+      const measure=()=>[window.innerWidth,document.documentElement.scrollHeight,document.querySelector('#main-content')?.getBoundingClientRect().height].join(':');
+      const initial=measure();
+      for(let i=0;i<3;i++){
+        await new Promise<void>(resolve=>requestAnimationFrame(()=>resolve()));
+        if(measure()!==initial)return false;
       }
-    });
-    await page.evaluate(async y=>{await new Promise<void>(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve())));window.scrollTo({top:y,behavior:'instant'});},top);
+      return true;
+    })).toBe(true);
+    await page.evaluate(y=>window.scrollTo({top:y,behavior:'instant'}),top);
     await expect.poll(()=>page.evaluate(()=>window.scrollY)).toBeGreaterThan(145);
   };
   await page.setViewportSize({width:375,height:812});
@@ -630,6 +635,7 @@ test('F-122 signed-in mobile bottom navigation survives scrolling, language swit
   await assertCompact(false);
   await expect(pay).toBeVisible();
   await compact.getByRole('button',{name:'Home',exact:true}).click();
+  await expect.poll(()=>page.evaluate(()=>window.scrollY)).toBeLessThan(64);
   await expect(nav).toBeVisible();
 
   await setWorkspaceLanguage(page,'bn');
@@ -643,6 +649,7 @@ test('F-122 signed-in mobile bottom navigation survives scrolling, language swit
   await assertCompact(true);
   await expect(page.getByRole('button',{name:'কর পরিশোধের ধরন নির্বাচন',exact:true})).toBeVisible();
   await compact.getByRole('button',{name:'হোম',exact:true}).click();
+  await expect.poll(()=>page.evaluate(()=>window.scrollY)).toBeLessThan(64);
   await expect(banglaNav).toBeVisible();
   await page.reload();
   await expect(banglaNav).toBeVisible();
@@ -654,6 +661,7 @@ test('F-122 signed-in mobile bottom navigation survives scrolling, language swit
   await exerciseScroll(440);
   await assertCompact(true);
   await compact.getByRole('button',{name:'হোম',exact:true}).click();
+  await expect.poll(()=>page.evaluate(()=>window.scrollY)).toBeLessThan(64);
   await expect(banglaNav).toBeVisible();
   for(const name of ['হোম','উপকারভোগী','লেনদেন','কর পরিশোধের ধরন নির্বাচন']){
     await expect(banglaNav.getByRole('button',{name,exact:true})).toBeVisible();

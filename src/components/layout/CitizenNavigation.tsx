@@ -148,11 +148,13 @@ export function CitizenNavigation() {
   };
   const handleCompactHome = () => {
     setPayPopoverOpen(false);
-    scrollStateRef.current = createInitialMobileNavScrollState(0);
+    // Rebase at the current position: intermediate scroll-to-top events are
+    // upward movement, not a new downward gesture from a fictitious zero.
+    scrollStateRef.current = createInitialMobileNavScrollState(window.scrollY);
     setCompact(false);
     if (resolveCompactHomeAction(currentRoute) === 'scroll-top') {
       const prefersReduced = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      window.scrollTo({ top: 0, behavior: prefersReduced ? 'auto' : 'smooth' });
+      window.scrollTo({ top: 0, behavior: prefersReduced ? 'instant' : 'smooth' });
     } else {
       navigate('taxpayer_home');
     }
