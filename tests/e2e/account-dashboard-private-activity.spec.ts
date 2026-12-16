@@ -575,6 +575,11 @@ test('F-122 signed-in mobile bottom navigation survives scrolling, language swit
   // so the compact-header threshold is actually exercised instead of asserting
   // that the application must fabricate content to make the page scroll.
   const exerciseScroll=async(top:number)=>{
+    // Start a fresh downward gesture after resize/reload layout settles.
+    await page.evaluate(async()=>{await document.fonts.ready;window.scrollTo({top:0,behavior:'instant'});});
+    await expect.poll(()=>page.evaluate(()=>window.scrollY)).toBeLessThan(64);
+    await expect(page.locator('.citizen-header')).not.toHaveAttribute('inert','');
+    await expect(page.locator('.citizen-bottom-nav')).toBeVisible();
     await page.evaluate(()=>{
       const parent=document.querySelector('#main-content');
       if(!parent)return;
@@ -588,7 +593,7 @@ test('F-122 signed-in mobile bottom navigation survives scrolling, language swit
         parent.appendChild(spacer);
       }
     });
-    await page.evaluate(y=>window.scrollTo(0,y),top);
+    await page.evaluate(async y=>{await new Promise<void>(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve())));window.scrollTo({top:y,behavior:'instant'});},top);
     await expect.poll(()=>page.evaluate(()=>window.scrollY)).toBeGreaterThan(145);
   };
   await page.setViewportSize({width:375,height:812});

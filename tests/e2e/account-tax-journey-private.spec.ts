@@ -540,7 +540,8 @@ for(const language of ['en','bn'] as const){
     await page.screenshot({path:'test-results/screenshots/taxpay-auth-notifications-'+language+'-'+info.project.name+'.png',
       animations:'disabled'});
     const correctionLink=reviews.getByRole('button',{name:language==='bn'
-      ?'সংশোধন মামলা খুলুন: SYN-OWNER-REF-001':'Open correction case: SYN-OWNER-REF-001'});
+      ?'সংশোধন মামলা খুলুন: SYN-OWNER-REF-001':'Open correction case: SYN-OWNER-REF-001',exact:true});
+    await expect(correctionLink).toHaveCount(1);
     await expect(correctionLink).toBeVisible();
     await correctionLink.click();
     await expect(page).toHaveURL(/action=corrections/);
@@ -556,8 +557,14 @@ for(const language of ['en','bn'] as const){
     const allCaseRows=desktop?allCorrections.locator('tbody tr'):allCorrections.locator(':scope > li');
     await expect(allCaseRows).toHaveCount(2);
     await expect(allCorrections).toContainText('SYN-OTHER-REF-002');
-    await allCaseRows.first().click();
-    await expect(page.getByRole('dialog')).toContainText('Review supplied evidence');
+    const ownerCase=allCaseRows.filter({hasText:'SYN-OWNER-REF-001'});
+    await expect(ownerCase).toHaveCount(1);
+    await ownerCase.click();
+    const caseDialog=page.getByRole('dialog');
+    await expect(caseDialog).toContainText(correctionInquiryId);
+    await expect(caseDialog).toContainText('SYN-OWNER-REF-001');
+    await expect(caseDialog).toContainText('Review supplied evidence');
+    await expect(caseDialog).not.toContainText('SYN-OTHER-REF-002');
     await page.keyboard.press('Escape');
     await page.getByRole('searchbox',{name:language==='bn'?'অনুসন্ধান খুঁজুন':'Search review inquiries'})
       .fill('not-the-reference');

@@ -180,11 +180,17 @@ test('owner can recover a failed private inquiry history load without duplicatin
   await savedRow.click();
   const detail=page.getByRole('dialog',{name:'Correction request details'});
   await expect(detail).toBeVisible();
-  await expect(detail.getByText('Reason provided: Synthetic request for review.').filter({visible:true})).toBeVisible();
+  await expect(detail.getByRole('region',{name:'Reason for correction',exact:true}).getByText('Synthetic request for review.',{exact:true})).toBeVisible();
+  await expect(detail.getByTestId('correction-pending-evidence-disclaimer')).toHaveText('Pending evidence — not an approved correction');
+  await expect(detail).toContainText(inquiry.inquiry_id);
+  await expect(detail).toContainText(inquiry.original_reference);
   await expect(detail.getByText('Requested outcome: Please review this synthetic sample.').filter({visible:true})).toBeVisible();
-  await expect(detail.getByText('Unverified attribution proposal: Assessment year').filter({visible:true})).toBeVisible();
-  await expect(detail.getByText('Previous value (unverified): 2024-25').filter({visible:true})).toBeVisible();
-  await expect(detail.getByText('Requested value (unverified): 2025-26').filter({visible:true})).toBeVisible();
+  const changes=detail.getByRole('region',{name:'Requested changes',exact:true});
+  await expect(changes.getByRole('columnheader',{name:'Original value',exact:true})).toBeVisible();
+  await expect(changes.getByRole('columnheader',{name:'Requested value',exact:true})).toBeVisible();
+  const assessmentChange=changes.getByRole('row').filter({has:changes.getByRole('cell',{name:'Assessment year',exact:true})});
+  await expect(assessmentChange).toHaveCount(1);
+  await expect(assessmentChange.getByRole('cell')).toHaveText(['Assessment year','2024-2025','2025-2026']);
   const correctionEvents = detail.getByTestId('correction-history-events').getByRole('listitem');
   await expect(correctionEvents).toHaveCount(2);
   await expect(correctionEvents.nth(0)).toContainText('Inquiry submitted');
@@ -208,13 +214,21 @@ test('owner can recover a failed private inquiry history load without duplicatin
   const rowBn=historyBn.locator('tr[data-clickable-row="true"]:visible,li.taxpay-mobile-table-card[role="button"]:visible').filter({hasText:'SYN-REF-123456'});
   await expect(rowBn).toHaveCount(1);
   await rowBn.click();
-  const detailBn=page.getByRole('dialog',{name:'সংশোধনের অনুরোধের বিস্তারিত'});
+  const detailBn=page.getByRole('dialog',{name:'সংশোধনের আবেদনের বিবরণ',exact:true});
   const historyPanelBn = detailBn.getByTestId('correction-history-panel');
   await expect(historyPanelBn).toContainText('সংশোধনের ইতিহাস');
   await expect(historyPanelBn.getByTestId('correction-history-events')).toContainText('অফিস মেকার');
-  await expect(detailBn.getByText('প্রদত্ত কারণ: Synthetic request for review.').filter({visible:true})).toBeVisible();
+  await expect(detailBn.getByRole('region',{name:'সংশোধনের কারণ',exact:true}).getByText('Synthetic request for review.',{exact:true})).toBeVisible();
+  await expect(detailBn.getByTestId('correction-pending-evidence-disclaimer')).toHaveText('প্রমাণের অপেক্ষায় — অনুমোদিত সংশোধন নয়');
+  await expect(detailBn).toContainText(inquiry.inquiry_id);
+  await expect(detailBn).toContainText(inquiry.original_reference);
   await expect(detailBn.getByText('অনুরোধের ফলাফল: Please review this synthetic sample.').filter({visible:true})).toBeVisible();
-  await expect(detailBn.getByText('যাচাই না হওয়া পরিচিতি প্রস্তাব: করবর্ষ').filter({visible:true})).toBeVisible();
+  const changesBn=detailBn.getByRole('region',{name:'প্রস্তাবিত পরিবর্তন',exact:true});
+  await expect(changesBn.getByRole('columnheader',{name:'মূল তথ্য',exact:true})).toBeVisible();
+  await expect(changesBn.getByRole('columnheader',{name:'প্রস্তাবিত তথ্য',exact:true})).toBeVisible();
+  const assessmentChangeBn=changesBn.getByRole('row').filter({has:changesBn.getByRole('cell',{name:'করবর্ষ',exact:true})});
+  await expect(assessmentChangeBn).toHaveCount(1);
+  await expect(assessmentChangeBn.getByRole('cell')).toHaveText(['করবর্ষ','2024-2025','2025-2026']);
 
   const dimensions = await page.evaluate(() => ({
     client: document.documentElement.clientWidth,

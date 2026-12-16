@@ -172,7 +172,11 @@ test('local sign-out clears private UI and re-authentication loads only the new 
   await expect(aRow).toHaveCount(1);
   await expect(aRow).toContainText('Pending evidence — not an approved correction');
   await aRow.click();
-  await expect(page.getByRole('dialog')).toContainText('Reason provided: PRIVATE-OWNER-A-INQUIRY');
+  const aDetail=page.getByRole('dialog',{name:'Correction request details',exact:true});
+  await expect(aDetail.getByRole('region',{name:'Reason for correction',exact:true}).getByText('PRIVATE-OWNER-A-INQUIRY',{exact:true})).toBeVisible();
+  await expect(aDetail.getByTestId('correction-pending-evidence-disclaimer')).toHaveText('Pending evidence — not an approved correction');
+  await expect(aDetail).toContainText('SYN-A-REF-100001');
+  await expect(aDetail).not.toContainText('PRIVATE-OWNER-B-INQUIRY');
   await page.keyboard.press('Escape');
 
   await page.locator('#main-content').getByRole('button', { name: 'Log out' }).click();
