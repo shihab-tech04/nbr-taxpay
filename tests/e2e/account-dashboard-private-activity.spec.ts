@@ -425,6 +425,12 @@ test('linked empty account shows verified no-data guidance without fictional amo
     const request=route.request();
     const url=new URL(request.url());
     if(request.method()==='OPTIONS')return route.fallback();
+    // Isolated public branding reads share the fixture host, not the private account session.
+    // Keep all private routes subject to the original owner-token assertion.
+    if(request.method()==='GET'&&['/rest/v1/taxpay_site_logo','/rest/v1/taxpay_site_banners'].includes(url.pathname)){
+      expect(request.headers().authorization).toBe('Bearer '+process.env.VITE_SUPABASE_PUBLISHABLE_KEY);
+      return route.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:url.pathname.endsWith('site_logo')?'null':'[]'});
+    }
     const token=request.headers().authorization?.replace(/^Bearer\s+/i,'').split('.')[1];
     expect(token).toBeTruthy();
     expect((JSON.parse(atob(token!)) as {sub?:string}).sub).toBe(owner.id);

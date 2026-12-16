@@ -6,7 +6,7 @@ import returnTaxIllustration from '../../assets/taxpay-hero-return-v9.webp';
 import advanceTaxIllustration from '../../assets/taxpay-hero-advance-v9.webp';
 import withholdingTaxIllustration from '../../assets/taxpay-hero-withholding-v9.webp';
 import travelTaxIllustration from '../../assets/taxpay-hero-travel-v9.webp';
-import { supabase } from '../../services/supabaseClient';
+import { publicCmsClient as supabase } from '../../services/publicCmsClient';
 import { brandingReadsAllowed, noteBrandingResponse } from '../../services/brandingCmsHealth';
 import { createCmsSnapshot } from '../../services/cmsSnapshot';
 import { latestCmsPublication, subscribeToCmsPublications } from '../../services/cmsPublicationNotices';
@@ -106,7 +106,7 @@ const fallbackSlides: BannerSlide[] = defaultSlides.map(slide => ({ ...slide }))
 
 /**
  * Last checksum-verified approved publication. Shown while the authoritative
- * V2 CMS metadata is loading or temporarily restricted; never shipped as
+ * Original CMS metadata is loading or temporarily restricted; never shipped as
  * fabricated backend data. SQL remains the publishing authority.
  */
 const lastVerifiedPublished: Record<string, {
