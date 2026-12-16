@@ -79,6 +79,8 @@ for(const language of ['en','bn'] as const){
       await page.getByTestId('unified-nav-profile').click();
     }
     await expect(page.getByTestId('taxpayer-unified-profile-page')).toBeVisible();
+    await expect(page.getByRole('heading',{name:/^(Taxpayer profile|করদাতা প্রোফাইল)$/})).toBeVisible();
+    expect(await page.evaluate(()=>sessionStorage.getItem('taxpay-taxpayer-preview-user'))).toBe(DEMO_USER_IDS[DEMO_USER_IDS.length-1]);
   });
 }
 

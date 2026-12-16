@@ -1,3 +1,4 @@
+import { testLoginTin } from '../testLoginTin';
 import { expect, test } from '@playwright/test';
 
 const url = (route: string) => '/?action=' + route + '&demoUser=user1&qaScenario=1';
@@ -90,7 +91,16 @@ test('All taxpayer inner pages preserve responsive access without a full-width s
         await expect(page.getByRole('combobox',{name:'Assessment year',exact:true})).toBeVisible();
       } else if(route==='account_profile')
         await expect(page.getByRole('combobox',{name:'Assessment year'})).toHaveCount(0);
-      else await expect(page.getByRole('combobox',{name:'Assessment year'})).toBeVisible();
+      else {
+        const year=page.getByRole('combobox',{name:'Assessment year'});
+        if(!await year.isVisible()){
+          const filter=page.getByTestId('user1-synthetic-workspace').getByRole('button',{name:'Filter',exact:true});
+          await expect(filter).toHaveAttribute('aria-expanded','false');
+          await filter.click();
+          await expect(filter).toHaveAttribute('aria-expanded','true');
+        }
+        await expect(year).toBeVisible();
+      }
       const dims=await page.evaluate(() => {
         const main = document.querySelector('#main-content') as HTMLElement;
         const style = getComputedStyle(main);
@@ -114,7 +124,7 @@ test('both signed-in taxpayer profiles fill the approved centered 1752px shell m
   test.setTimeout(120000);
   for (const account of ['user1','user2']) {
     await page.goto('/?action=taxpayer_login');
-    await page.getByRole('textbox',{name:'User ID'}).fill(account);
+    await page.getByLabel('TIN',{exact:true}).fill(testLoginTin(account));
     await page.getByLabel('Password',{exact:true}).fill(account);
     await page.getByRole('button',{name:'Login',exact:true}).click();
     await expect(page.getByRole('heading',{name:'Overview'})).toBeVisible();
@@ -145,7 +155,7 @@ test('Phase 8 keeps English and Bengali signed-in navigation without overflow', 
   // Authenticate through the existing browser-local sample-account journey;
   // an unsigned ?demoUser URL is intentionally not an authenticated account.
   await page.goto('/?action=taxpayer_login');
-  await page.locator('#taxpayer-login-user-id').fill('user1');
+  await page.locator('#taxpayer-login-user-id').fill(testLoginTin('user1'));
   await page.locator('#taxpayer-login-password').fill('user1');
   await page.getByRole('button',{name:'Login',exact:true}).click();
   await expect(page.locator('.taxpay-citizen-shell.taxpay-authenticated-content')).toBeVisible();

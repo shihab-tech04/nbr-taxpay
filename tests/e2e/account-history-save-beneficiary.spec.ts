@@ -45,7 +45,7 @@ async function mockAccountHistory(page:Page){
     });
     if(request.method()==='OPTIONS')return response({});
     if(url.pathname==='/auth/v1/user')return response(activeOwner);
-    if(url.pathname==='/rest/v1/rpc/sim_my_taxpayer_profile')return response({message:'No approved simulator binding'},403);
+    if(url.pathname==='/rest/v1/rpc/sim_my_taxpayer_profile')return response({message:'No approved synthetic profile binding'},403);
     if(url.pathname==='/rest/v1/rpc/taxpay_claim_story1_session'||
        url.pathname==='/rest/v1/rpc/taxpay_claim_walkin_payer_payments')return response(0);
     if(url.pathname==='/rest/v1/rpc/taxpay_my_story1_payments')
@@ -57,15 +57,17 @@ async function mockAccountHistory(page:Page){
       return response(lists,200,{'content-range':lists.length?'0-0/1':'*/0'});
     }
     if(url.pathname==='/rest/v1/taxpay_beneficiaries'){
-      expect(url.searchParams.get('owner_uid')).toBe('eq.'+activeOwner.id);
+      if(request.method()==='GET')expect(url.searchParams.get('owner_uid')).toBe('eq.'+activeOwner.id);
       if(request.method()==='GET')return response(savedPeople,200,{'content-range':savedPeople.length?`0-${savedPeople.length-1}/${savedPeople.length}`:'*/0'});
       if(request.method()==='POST'){
         const encoded=request.headers().authorization?.replace(/^Bearer\s+/i,'').split('.')[1];
-        if(encoded)expect(JSON.parse(atob(encoded)).sub).toBe(activeOwner.id);
+        expect(encoded).toBeTruthy();
+        expect(JSON.parse(atob(encoded!)).sub).toBe(activeOwner.id);
         beneficiaryWriteCount++;
         const body=request.postDataJSON() as Array<Record<string,unknown>>;
         const inserted=Array.isArray(body)?body:[body];
         for(const row of inserted){
+          expect(row.owner_uid).toBe(activeOwner.id);
           if(savedPeople.some(person=>person.tin===row.tin&&person.list_id===row.list_id))continue;
           savedPeople.push({...row,id:`beneficiary-${nextId++}`,created_at:'2026-10-26T10:00:00Z',updated_at:'2026-10-26T10:00:00Z'});
         }
@@ -101,9 +103,9 @@ test('history recipient prefill is cleared if the signed-in payer changes before
   await expect(entry).toBeHidden();
   await expect(page.locator('#beneficiary-tin')).toHaveCount(0);
   await expect(page.getByText('012345678901',{exact:true})).toHaveCount(0);
-  await expect(page.getByText('Your account changed. Reopen this payment from the account that made it.')).toBeVisible();
   expect(state.beneficiaryWriteCount()).toBe(0);
   expect(state.savedPeople).toHaveLength(0);
+  await expect(page.getByText('Your account changed. Reopen this payment from the account that made it.')).toBeVisible();
 });
 
 for(const language of ['en','bn'] as const){
@@ -135,7 +137,7 @@ for(const language of ['en','bn'] as const){
     expect(state.savedPeople).toHaveLength(1);
     expect(state.savedPeople[0]).toMatchObject({owner_uid:owner.id,list_id:'list-family',tin:'012345678901',display_name:'Beneficiary A',tag:'clients'});
 
-    const profileLink=page.locator('#beneficiary-profile-link-beneficiary-1');
+    const profileLink=page.getByRole('link',{name:language==='bn'?'প্রোফাইল দেখুন: Beneficiary A':'Open profile for Beneficiary A',exact:true});
     await expect(profileLink).toBeVisible();
     await profileLink.click();
     const profile=page.getByTestId('beneficiary-profile');
@@ -149,7 +151,9 @@ for(const language of ['en','bn'] as const){
     await page.goto('/?action=history&lang='+language);
     const reloadedHistory=page.getByTestId('beneficiary-payment-history');
     await expect(reloadedHistory).toContainText('Beneficiary A');
-    await expect(reloadedHistory).toContainText(payment.id);
+    await reloadedHistory.getByRole('searchbox').fill(payment.id);
+    await expect(reloadedHistory).toContainText('Beneficiary A');
+    await expect(reloadedHistory).toContainText('Beneficiary B');
     await reloadedHistory.locator('tr[data-clickable-row="true"]:visible,li.taxpay-mobile-table-card[role="button"]:visible').first().click();
     const savedReceipt=page.getByRole('dialog',{name:language==='bn'?'পেমেন্ট সনদ':'Payment Certificate'});
     await expect(savedReceipt.getByTestId('account-save-beneficiary-receipt')).toHaveCount(0);
@@ -249,7 +253,9 @@ for(const language of ['en','bn'] as const){
 
       await page.goto(appUrl('history',owner.session));
       const reloaded=page.getByTestId('beneficiary-payment-history');
-      await expect(reloaded).toContainText(payment.id);
+      await reloaded.getByRole('searchbox').fill(payment.id);
+      await expect(reloaded).toContainText('Beneficiary A');
+      await expect(reloaded).toContainText('Beneficiary B');
       await reloaded.locator('tr[data-clickable-row="true"]:visible,li.taxpay-mobile-table-card[role="button"]:visible').first().click();
       const savedReceipt=page.getByRole('dialog',{name:language==='bn'?'পেমেন্ট সনদ':'Payment Certificate'});
       await expect(savedReceipt.getByTestId('account-save-beneficiary-receipt')).toHaveCount(0);
@@ -433,6 +439,7 @@ for(const language of ['en','bn'] as const){
     const context=await browser.newContext({baseURL:'http://127.0.0.1:4173',viewport:{width:375,height:812}});
     try{
       const page=await context.newPage();
+      page.setDefaultTimeout(15_000);
       await page.goto(appUrl('beneficiaries',owner.session));
       await expect(page.getByTestId('beneficiaries-page')).toBeVisible();
       await page.getByRole('button',{name:language==='bn'?'তালিকা তৈরি':'Create list',exact:true}).first().click();
@@ -442,11 +449,13 @@ for(const language of ['en','bn'] as const){
       await expect(createList).toBeHidden();
       await page.goto(appUrl('history',owner.session));
       const history=page.getByTestId('beneficiary-payment-history');
-      await expect(history).toContainText(paymentId,{timeout:15_000});
+      await history.getByRole('searchbox').fill(paymentId);
+      await expect(history.getByTestId('beneficiary-payment-mobile-cards').locator('li')).toHaveCount(2,{timeout:15_000});
       await history.getByTestId('beneficiary-payment-mobile-cards').locator('li')
-        .filter({hasText:paymentId}).filter({hasText:recipientTin.slice(0,4)+'••••'+recipientTin.slice(-4)}).first()
+        .filter({hasText:recipientTin.slice(0,4)+'••••'+recipientTin.slice(-4)}).first()
         .click();
       const receipt=page.getByRole('dialog',{name:language==='bn'?'পেমেন্ট সনদ':'Payment Certificate'});
+      await expect(receipt).toContainText(paymentId);
       await expect(receipt).toContainText(recipientTin);
       await expect(receipt).toContainText(selfTin);
       await receipt.getByRole('button',{name:language==='bn'?'উপকারভোগী সংরক্ষণ করুন':'Save beneficiary',exact:true}).click();
@@ -492,10 +501,13 @@ for(const language of ['en','bn'] as const){
       // The profile opens the original combined receipt, retaining both
       // recipients and both assessment years without turning the allocation
       // into a second payment.
-      await recipientEntry.getByRole('button',{name:
-        language==='bn'?'মূল রেকর্ড দেখুন':'View original record',exact:true}).click();
+      const original=recipientEntry.getByRole('button');
+      await expect(original).toHaveCount(1);
+      await expect(original).toHaveAccessibleName(/2026-27/);
+      await original.click();
       const profileReceipt=page.getByRole('dialog',{name:
-        language==='bn'?'পেমেন্টের বিবরণ':'Payment details'});
+        language==='bn'?'পেমেন্ট সনদ':'Payment certificate'});
+      await expect(profileReceipt.getByTestId('payment-certificate-document')).toBeVisible();
       await expect(profileReceipt).toContainText(paymentId);
       await expect(profileReceipt).toContainText(recipientTin);
       await expect(profileReceipt).toContainText(selfTin);
@@ -522,12 +534,14 @@ for(const language of ['en','bn'] as const){
         .toContainText(paymentId);
 
       await page.goto(appUrl('history',owner.session));
-      await expect(page.getByTestId('beneficiary-payment-history')).toContainText(paymentId);
+      await page.getByTestId('beneficiary-payment-history').getByRole('searchbox').fill(paymentId);
+      await expect(page.getByTestId('beneficiary-payment-mobile-cards').locator('li')).toHaveCount(2);
       await page.getByTestId('beneficiary-payment-history')
         .getByTestId('beneficiary-payment-mobile-cards').locator('li')
-        .filter({hasText:paymentId}).filter({hasText:recipientTin.slice(0,4)+'••••'+recipientTin.slice(-4)}).first()
+        .filter({hasText:recipientTin.slice(0,4)+'••••'+recipientTin.slice(-4)}).first()
         .click();
       const paymentReceipt=page.getByRole('dialog',{name:language==='bn'?'পেমেন্ট সনদ':'Payment Certificate'});
+      await expect(paymentReceipt).toContainText(paymentId);
       const receiptButtons=paymentReceipt.locator('.taxpay-modal__footer .receipt-view__action-group button');
       await expect(receiptButtons).toHaveCount(4);
       await expect(paymentReceipt.getByTestId('receipt-apply-correction')).toBeEnabled();
@@ -539,9 +553,10 @@ for(const language of ['en','bn'] as const){
       // TIN/beneficiary authorization required before submission.
       await page.getByRole('dialog',{name:language==='bn'?'পেমেন্ট সনদ':'Payment Certificate'})
         .locator('.taxpay-modal__close').click();
+      await page.getByTestId('beneficiary-payment-history').getByRole('searchbox').fill(repeatableId);
       const modern=page.getByTestId('beneficiary-payment-history')
         .getByTestId('beneficiary-payment-mobile-cards')
-        .locator('li').filter({hasText:repeatableId}).first();
+        .locator('li').first();
       await expect(modern).toBeVisible({timeout:15_000});
       await expect(modern).toContainText('2026-27');
       await expect(modern.locator('button')).toHaveCount(0);

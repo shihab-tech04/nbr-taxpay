@@ -61,7 +61,17 @@ test('resolveUnifiedTaxpayerSearch resolves saved beneficiaries first and databa
   assert.ok(customSaved);
   assert.equal(customSaved.source, 'beneficiary');
   assert.equal(customSaved.nameEn, 'Nadia Chowdhury');
-  assert.equal(customSaved.classification, 'NON_COMPANY');
+  assert.equal(customSaved.classification, null);
+
+  // An account link alone does not establish a legal taxpayer classification.
+  const ownUnknown = resolveUnifiedTaxpayerSearch({
+    tin: '123456789012',
+    ownProfile: { tin: '123456789012', name: 'Unclassified test account' },
+    lookupDatabaseTaxpayer: lookupSampleTaxpayer,
+    resolveClassification: demoIncomeTaxTypeForTin,
+  });
+  assert.equal(ownUnknown?.source, 'self');
+  assert.equal(ownUnknown?.classification, null);
 
   // Unknown non-beneficiary TIN returns null
   const missing = resolveUnifiedTaxpayerSearch({

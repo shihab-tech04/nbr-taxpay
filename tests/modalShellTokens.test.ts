@@ -68,12 +68,12 @@ const REQUIRED_ACTIVE_WIDTH_TOKENS: Record<string, string> = {
 const EXPECTED_CONSUMER_BINDINGS: Array<{ file: string; token: string }> = [
   { file: 'src/styles/taxpay-citizen.css', token: '--taxpay-modal-backdrop' },
   { file: 'src/styles/taxpay-citizen.css', token: '--taxpay-modal-width-standard-sm' },
-  { file: 'src/styles/taxpay-citizen.css', token: '--taxpay-modal-width-login' },
   { file: 'src/styles/taxpay-citizen.css', token: '--taxpay-modal-width-default' },
   { file: 'src/styles/taxpay-citizen.css', token: '--taxpay-modal-width-receipt-sm' },
   { file: 'src/styles/taxpay-citizen.css', token: '--taxpay-modal-width-status' },
   { file: 'src/styles/taxpay-citizen.css', token: '--taxpay-modal-width-parity' },
   { file: 'src/styles/taxpay-citizen.css', token: '--taxpay-modal-width-travel' },
+  // Login width is owned by its dedicated stylesheet; retain the active-token and exact consumer checks.
   { file: 'src/styles/taxpayer-login-dialog.css', token: '--taxpay-modal-width-login' },
   { file: 'src/styles/taxpay-service-choice.css', token: '--taxpay-modal-width-standard-md' },
   { file: 'src/styles/taxpay-service-choice.css', token: '--taxpay-modal-width-travel' },

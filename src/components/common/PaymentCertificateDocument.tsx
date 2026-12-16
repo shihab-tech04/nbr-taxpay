@@ -126,6 +126,7 @@ export const PaymentCertificateDocument: React.FC<Props> = ({
               {bn ? 'রেকর্ডের ধরন: নমুনা পেমেন্ট।' : 'Record type: Simulated payment.'}
             </p>
           )}
+          <p>{bn?'সরকারি কর-ক্রেডিট বা ব্যাংক/ট্রেজারি নিষ্পত্তির প্রমাণ নয়।':'Not proof of government tax credit or bank or Treasury settlement.'}</p>
         </CertificateDocumentFooter>
       </article>
     );
@@ -447,7 +448,7 @@ export const PaymentCertificateDocument: React.FC<Props> = ({
                   <div>
                     <strong className="block text-[#0f172a]">{group.recipientName}</strong>
                     {group.recipientTin && (
-                      <span className="block text-[13px] text-[#64748b] font-mono-plex">
+                      <span className="block text-[14px] text-[#475569] font-mono-plex">
                         e-TIN: {group.recipientTin}
                       </span>
                     )}
@@ -578,6 +579,8 @@ export const PaymentCertificateDocument: React.FC<Props> = ({
             {bn ? 'রেকর্ডের ধরন: নমুনা পেমেন্ট।' : 'Record type: Simulated payment.'}
           </p>
         )}
+        {receipt.isSimulatedDemo && <p data-testid="certificate-treasury-not-issued">{bn ? 'ট্রেজারি স্ক্রল ইস্যু হয়নি' : 'No Treasury scroll issued'}</p>}
+        <p>{bn?'এটি সরকারি কর-ক্রেডিট সনদ বা ব্যাংক/ট্রেজারি নিষ্পত্তির প্রমাণ নয়।':'This Sohojkor payment certificate records the linked payment. It is not a government tax-credit certificate or proof of bank or Treasury settlement.'}</p>
         {receipt.isWithholding && (
           <p>
             {bn

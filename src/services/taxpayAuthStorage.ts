@@ -35,3 +35,9 @@ export function configureLoginPersistence(remember:boolean):void{
   if(remember)window.sessionStorage.removeItem(SESSION_ONLY_FLAG);
   else window.sessionStorage.setItem(SESSION_ONLY_FLAG,'1');
 }
+
+/** A storage notification is a reason to revalidate, never proof of identity. */
+export function isPersistentAuthChange(event:StorageEvent):boolean {
+  return inBrowser() && !sessionOnly() && event.storageArea===window.localStorage &&
+    (event.key===null || event.key===authStorageKey());
+}

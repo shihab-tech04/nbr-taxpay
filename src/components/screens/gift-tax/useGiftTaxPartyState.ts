@@ -130,8 +130,21 @@ export function useGiftTaxPartyState(options: {
     setTinInput((values) => ({...values, [party]: ''}));
     setSearched((values) => ({...values, [party]: null}));
     setLookupError((values) => ({...values, [party]: ''}));
-    if (party === 'donor' && declaredRole === 'donor') {
-      onResetDonorPayerDraft();
+    if (party === 'donor') {
+      // A rejected or uncommitted donee lookup belongs to the removed donor.
+      // Clear it before a replacement donor is attached; committed donees
+      // remain available for the existing explicit reconfirmation flow.
+      if (!added.donee) {
+        setTinInput(values => ({...values, donee: ''}));
+        setSearched(values => ({...values, donee: null}));
+        setLookupError(values => ({...values, donee: ''}));
+        setEditing(values => ({...values, donee: false}));
+        setDoneeChoice('');
+        setDoneeOther('');
+        setCommittedDoneeChoice('');
+        setCommittedDoneeOther('');
+      }
+      if (declaredRole === 'donor') onResetDonorPayerDraft();
     }
     if (party === 'donee') {
       setDoneeChoice('');

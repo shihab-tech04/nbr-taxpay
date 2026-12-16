@@ -1,3 +1,4 @@
+import { testLoginTin } from '../testLoginTin';
 import { expect, test, type Page } from '@playwright/test';
 import { mockSubmittedPaymentSqlReadback } from './mock-submitted-payment-readback';
 import { enterTaxPayService, openLegacyTaxServiceChoice } from './pay-tax-entry-helper';
@@ -88,7 +89,7 @@ async function openSignedInUnifiedOtherTax(
 
   await page.goto('/?action=taxpayer_login&lang=en');
   const login = page.getByRole('dialog', { name: 'Login to your sohojkor account' });
-  await login.getByRole('textbox', { name: 'User ID' }).fill('user1');
+  await login.getByLabel('TIN',{exact:true}).fill(testLoginTin('user1'));
   await login.getByLabel('Password', { exact: true }).fill('user1');
   await login.getByRole('button', { name: 'Login' }).click();
   await expect(login).toHaveCount(0);

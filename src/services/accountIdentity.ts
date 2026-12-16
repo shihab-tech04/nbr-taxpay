@@ -1,5 +1,6 @@
 import { createContext, createElement, useContext, useEffect, useState, type ReactNode } from 'react';
 import type { User } from '@supabase/supabase-js';
+import {isPersistentAuthChange} from './taxpayAuthStorage';
 import { supabase } from './supabaseClient';
 import {flushAccountViewPreferences} from './accountViewPreferences';
 
@@ -25,19 +26,26 @@ function useResolvedAccountIdentity() {
       revision++;
       if (active) { setUser(session?.user ?? null); setLoading(false); }
     });
-    const initialRevision = revision;
-    client.auth.getUser().then(({ data: result, error }) => {
-      if (active && revision === initialRevision) {
+    const resolveUser = () => {
+      const current=++revision;
+      void client.auth.getUser().then(({data:result,error})=>{
+        if(!active || current!==revision)return;
         setUser(error ? null : result.user);
         setLoading(false);
-      }
-    }).catch(() => {
-      if (active && revision === initialRevision) {
+      }).catch(()=>{
+        if(!active || current!==revision)return;
         setUser(null);
         setLoading(false);
-      }
-    });
-    return () => { active = false; data.subscription.unsubscribe(); };
+      });
+    };
+    const revalidate = (event:StorageEvent) => {
+      if (!isPersistentAuthChange(event)) return;
+      setLoading(true);
+      resolveUser();
+    };
+    window.addEventListener('storage',revalidate);
+    resolveUser();
+    return () => { active = false; window.removeEventListener('storage',revalidate); data.subscription.unsubscribe(); };
   }, []);
 
   return { user, loading };

@@ -24,9 +24,9 @@ test('public payment status opens in the existing light-shell modal, not the leg
   await modal.getByRole('button', { name: /Use reference:/ }).first().click();
   await expect(modal.locator('.receipt-view--embedded')).toBeVisible();
   await expect(modal.getByTestId('universal-certificate-header')).toBeVisible();
-  await expect(modal.locator('.receipt-view__amount strong')).not.toBeEmpty();
-  await expect(modal.locator('.receipt-view__reference-strip')).toBeVisible();
-  await expect(modal.locator('.receipt-view__parties')).toBeVisible();
+  await expect(modal.locator('.payment-certificate-document__summary-amount')).not.toBeEmpty();
+  await expect(modal.locator('.payment-certificate-document__references')).toBeVisible();
+  await expect(modal.locator('.payment-certificate-document__paid-by-card')).toBeVisible();
   await expect(modal.locator('.receipt-view__status')).toHaveCount(0);
   await expect(modal.locator('.receipt-view__paper')).not.toContainText('Tax credit recognition');
   await expect(modal.locator('.taxpay-modal__footer .receipt-view__actions')).toBeVisible();
@@ -101,8 +101,8 @@ test('receipt modal has exactly one action footer and a readable reference on ea
   const modal = page.getByRole('dialog', { name: 'Payment status & receipt' });
   await modal.getByRole('button', { name: /Use reference:/ }).first().click();
   await expect(modal.getByTestId('universal-certificate-header')).toBeVisible();
-  await expect(modal.locator('.receipt-view__amount strong')).not.toBeEmpty();
-  await expect(modal.locator('.receipt-view__reference-strip')).toBeVisible();
+  await expect(modal.locator('.payment-certificate-document__summary-amount')).not.toBeEmpty();
+  await expect(modal.locator('.payment-certificate-document__references')).toBeVisible();
   const footer = modal.locator('.taxpay-modal__footer');
   await expect(footer.getByRole('button', { name: 'Back to search' })).toHaveCount(0);
   await expect(footer.getByRole('button', { name:'Print certificate' })).toBeVisible();

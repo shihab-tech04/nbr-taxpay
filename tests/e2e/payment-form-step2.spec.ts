@@ -233,27 +233,34 @@ test('multiple Other Tax heads retain their amounts inside ONE combined payment 
   await expect(dialog.getByTestId('other-tax-batch-result')).toHaveCount(0);
   await expect(dialog.getByRole('button',{name:'Back',exact:true})).toHaveCount(0);
   await dialog.getByRole('button', { name:'Payment Certificate' }).click();
-  await expect(dialog.locator('.receipt-view__amount strong')).toHaveText('৳ 1,500');
+  await expect(dialog.getByTestId('payment-certificate-total')).toHaveText('৳ 1,500');
   await expect(dialog.locator('.receipt-view__paper')).toContainText('1,200');
   await expect(dialog.locator('.receipt-view__paper')).toContainText('300');
   // Receipt details remain readable without changing the saved allocations:
   // generous vertical row spacing and a clear boundary to reference details.
   const receiptPaper = dialog.locator('.receipt-view__paper');
-  const partyDetails = receiptPaper.locator('.receipt-view__parties');
-  const detailRow = partyDetails.locator('.receipt-view__detail').first();
-  await expect(detailRow).toHaveCSS('padding-top', '4px');
+  const partyDetails = receiptPaper.locator('.payment-certificate-document__paid-by-card');
+  const detailRow = partyDetails.locator(':scope > div').first();
+  await expect(detailRow.locator('dt')).toBeVisible();
+  await expect(detailRow.locator('dd')).toBeVisible();
+  const [labelBounds,valueBounds]=await Promise.all([detailRow.locator('dt').boundingBox(),detailRow.locator('dd').boundingBox()]);
+  expect(labelBounds).not.toBeNull();
+  expect(valueBounds).not.toBeNull();
+  expect(valueBounds!.y).toBeGreaterThanOrEqual(labelBounds!.y+labelBounds!.height-1);
   const partyBounds = await partyDetails.boundingBox();
-  const referenceBounds = await receiptPaper.locator('.receipt-view__reference-strip').boundingBox();
+  const referenceBounds = await receiptPaper.locator('.payment-certificate-document__references').boundingBox();
   expect(partyBounds).not.toBeNull();
   expect(referenceBounds).not.toBeNull();
   expect(partyBounds!.y).toBeGreaterThanOrEqual(referenceBounds!.y + referenceBounds!.height - 1);
   expect(await dialog.locator('.taxpay-modal__body').evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
   const allocationTable = dialog.getByTestId('payment-certificate-allocation-table');
-  await expect(allocationTable.locator('thead th')).toHaveCount(4);
+  await expect(allocationTable.getByRole('columnheader')).toHaveCount(5);
+  await expect(allocationTable.locator('table')).toHaveCount(1);
   await expect(allocationTable.locator('tbody tr')).toHaveCount(2);
   await expect(allocationTable.locator('tbody tr').nth(0)).toContainText('1,200');
   await expect(allocationTable.locator('tbody tr').nth(1)).toContainText('300');
-  await expect(allocationTable.locator('tfoot')).toContainText('1,500');
+  await expect(allocationTable.locator('.payment-certificate-document__group-subtotal')).toContainText('1,500');
+  await expect(dialog.getByTestId('payment-certificate-total-row')).toHaveText('৳ 1,500');
   for (const amount of await allocationTable.locator('tbody tr td:last-child').all())
     await expect(amount).toHaveCSS('text-align','right');
   const narrow=page.viewportSize()!.width<=650;

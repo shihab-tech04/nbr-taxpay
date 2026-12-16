@@ -9,6 +9,22 @@ import assert from 'node:assert/strict';
 import {spawn} from 'node:child_process';
 import {chromium,expect} from '@playwright/test';
 
+// A persisted SQL draft may require an explicit choice before payer controls
+// appear. Wait for either real entry state; an error remains a hard failure.
+async function startNewPayment(dialog) {
+  const draft=dialog.getByTestId('account-draft-entry');
+  const start=draft.getByRole('button',{name:/Start new Tax payment/});
+  await expect.poll(async()=>{
+    if(await start.isVisible())return 'draft';
+    if(await dialog.locator('[data-payer-relationship]').count()===2)return 'payer';
+    if(await draft.getByRole('alert').count())return 'error';
+    return 'loading';
+  },{timeout:15000}).not.toBe('loading');
+  await expect(draft.getByRole('alert')).toHaveCount(0);
+  if(await start.isVisible())await start.click();
+  await expect(dialog.locator('[data-payer-relationship]')).toHaveCount(2);
+}
+
 export async function verifyWs3BrowserOrigin({
   request,psql,sqlText,sourceDb,officeDb,officeToken,sourceSha,
 }) {
@@ -111,10 +127,7 @@ export async function verifyWs3BrowserOrigin({
     await page.goto(base+'/?action=landing');
     await page.getByRole('button',{name:'Pay Tax',exact:true}).first().click();
     const dialog=page.getByRole('dialog',{name:'Pay Tax'});
-    await expect(dialog.locator('[data-payer-relationship="OTHER"]')).toBeVisible();
-    const draftChoice=dialog.getByTestId('account-draft-entry')
-      .getByRole('button',{name:/Start new Tax payment/});
-    if(await draftChoice.isVisible({timeout:2000}).catch(()=>false))await draftChoice.click();
+    await startNewPayment(dialog);
     await dialog.locator('[data-payer-relationship="OTHER"]').click();
     await dialog.locator('[data-payment-entry="OTHER_TAX"]').click();
     const guest=dialog.locator('[data-payment-access="GUEST"]');
@@ -233,12 +246,7 @@ export async function verifyWs3BrowserOrigin({
     await page.goto(base+'/?action=landing');
     await page.getByRole('button',{name:'Pay Tax',exact:true}).first().click();
     const oneTimeDialog=page.getByRole('dialog',{name:'Pay Tax'});
-    const oneTimeStart=oneTimeDialog.getByTestId('account-draft-entry')
-      .getByRole('button',{name:/Start new Tax payment/});
-    if(await oneTimeStart.isVisible({timeout:2000}).catch(()=>false))
-      await oneTimeStart.click();
-    await expect(oneTimeDialog.locator('[data-payer-relationship="OTHER"]'))
-      .toBeVisible({timeout:15000});
+    await startNewPayment(oneTimeDialog);
     await oneTimeDialog.locator('[data-payer-relationship="OTHER"]').click();
     await oneTimeDialog.locator('[data-payment-entry="OTHER_TAX"]').click();
     await oneTimeDialog.locator('.tax-service-choice__actions')

@@ -1,10 +1,11 @@
+import { testLoginTin } from '../testLoginTin';
 import {expect, test} from '@playwright/test';
 
 test('decommissioned manage_authorization redirects cleanly back to Home 2', async ({page}, info) => {
   test.skip(info.project.name !== 'desktop-1280', 'One representative account journey');
   await page.goto('/?action=taxpayer_login');
   const login=page.getByRole('dialog',{name:'Login to your sohojkor account'});
-  await login.getByRole('textbox',{name:'User ID'}).fill('user1');
+  await login.getByLabel('TIN',{exact:true}).fill(testLoginTin('user1'));
   await login.getByRole('textbox',{name:'Password'}).fill('user1');
   await login.getByRole('button',{name:'Login'}).click();
   await page.evaluate(() => {
@@ -27,7 +28,9 @@ test('transaction search has one outer focus boundary at mobile and desktop widt
     await page.goto('/?action=taxpayer_home&demoUser=user1');
     await page.getByRole('button',{name:'View all activity'}).click();
     await expect(page.getByRole('heading',{name:'Transaction history'})).toBeVisible();
-    await page.getByRole('button',{name:'Filter',exact:true}).click();
+    const filter=page.locator('.taxpayer-transaction-panel').getByRole('button',{name:'Filter',exact:true});
+    if(await filter.getAttribute('aria-expanded')==='false') await filter.click();
+    await expect(filter).toHaveAttribute('aria-expanded','true');
     await page.getByRole('combobox',{name:'Assessment year'}).selectOption('2023-2024');
     const wrapper=page.locator('.taxpay-office-register__actions .taxpay-record-toolbar__search');
     const search=wrapper.locator('input[type="search"]');

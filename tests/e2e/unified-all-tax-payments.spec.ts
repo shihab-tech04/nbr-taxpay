@@ -1,3 +1,4 @@
+import { testLoginTin } from '../testLoginTin';
 import { expect, test } from '@playwright/test';
 
 async function openV5(page: import('@playwright/test').Page, language: 'en'|'bn' = 'en') {
@@ -201,7 +202,7 @@ test('Group 31: signed-in Accounts 21 and 28 show automatic read-only classifica
   await page.goto('/?action=taxpayer_login&lang=en');
   const login = page.getByRole('dialog');
   await expect(login).toBeVisible();
-  await login.locator('#taxpayer-login-user-id').fill('user21');
+  await login.locator('#taxpayer-login-user-id').fill(testLoginTin('user21'));
   await login.locator('#taxpayer-login-password').fill('user21');
   await login.getByTestId('taxpayer-login-submit').click();
   await expect(page).toHaveURL(/action=(?:taxpayer_home|dashboard)/);
@@ -249,7 +250,7 @@ test('Group 31: signed-in Accounts 21 and 28 show automatic read-only classifica
   await page.evaluate(() => sessionStorage.clear());
   await page.goto('/?action=taxpayer_login&lang=en');
   await expect(login).toBeVisible();
-  await login.locator('#taxpayer-login-user-id').fill('user28');
+  await login.locator('#taxpayer-login-user-id').fill(testLoginTin('user28'));
   await login.locator('#taxpayer-login-password').fill('user28');
   await login.getByTestId('taxpayer-login-submit').click();
   await expect(page).toHaveURL(/action=(?:taxpayer_home|dashboard)/);

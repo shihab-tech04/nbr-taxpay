@@ -405,7 +405,7 @@ export const CorrectionInquiries:React.FC<Props>=({authenticatedUserId,language,
           date:r=><TransactionDateAyCell assessmentYear={r.change_kind==='ASSESSMENT_YEAR'&&r.old_value?formatReadableAssessmentYear(r.old_value):'—'} dateTime={<time dateTime={r.created_at}>{formatUiDateTime(r.created_at,language,{timeZone:'Asia/Dhaka',fallback:labels.statusUnavailable})}</time>}/>,
           by:()=> <TransactionPartyCell language={language} parties={[]}/>,
           for:()=> <TransactionPartyCell language={language} parties={[]}/>,
-          status:r=><PaymentStatusBadge status={resolveRowStatus(r)} language={language}/>,
+          status:r=><div className="min-w-0 space-y-1"><PaymentStatusBadge status={resolveRowStatus(r)} language={language}/>{r.evidence_state==='PENDING_EVIDENCE'&&isPendingCanonicalStatus(resolveRowStatus(r))&&<p className="text-sm text-taxpay-muted">{labels.state}</p>}</div>,
           amount:()=> <span className="text-taxpay-muted">—</span>
         }}/>}
    <TaxPayOfficeRegisterFooter shown={!loading&&!loadError?matchingRows.length:0} total={!loading&&!loadError?rows.length:0}
@@ -453,6 +453,7 @@ export const CorrectionInquiries:React.FC<Props>=({authenticatedUserId,language,
          }],
        },language)}
        extraContent={<div className="space-y-4">
+         {r.evidence_state==='PENDING_EVIDENCE'&&isPendingCanonicalStatus(rowStatus)&&<p className="text-sm text-taxpay-muted" data-testid="correction-pending-evidence-disclaimer">{labels.state}</p>}
          {(r.requested_outcome||r.evidence_note)&&<section className="space-y-1.5 rounded-xl border border-[#e2e8f0] bg-[#f8fafc]/60 px-4 py-3 text-sm break-words">
            {r.requested_outcome&&<p><span className="font-normal text-[#64748b]">{labels.outcomeLabel}: </span>{r.requested_outcome}</p>}
            {r.evidence_note&&<p className="whitespace-pre-wrap"><span className="font-normal text-[#64748b]">{labels.evidenceNote}: </span>{r.evidence_note}</p>}

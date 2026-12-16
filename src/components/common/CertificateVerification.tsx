@@ -28,7 +28,7 @@ export function CertificateVerification({transactionId,language}:{transactionId:
           {label}
         </a>
         <p className="payment-certificate-document__verification-note">
-          {bn ? 'অনুমোদিত অ্যাক্সেস প্রয়োজন।' : 'Authorized access required.'}
+          {bn ? 'অনুমোদিত অ্যাকাউন্ট অথবা মূল পেমেন্ট সেশন প্রয়োজন।' : 'Access requires the authorized account or original payment session.'}
         </p>
       </div>
     </div>

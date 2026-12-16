@@ -107,29 +107,51 @@ test('Citizen route matrix never adds static text and containers to the Tab sequ
   }
 });
 
-test('Signed-in mobile navigation keeps the header and bottom dock available after scrolling', async ({ page }) => {
+test('Signed-in mobile navigation remains keyboard accessible when compacted and restored', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
+  await page.emulateMedia({reducedMotion:'reduce'});
   await page.goto('/?action=taxpayer_home');
   await page.getByRole('button', { name: 'Explore taxpayer workspace' }).click();
   await expect(page.getByRole('heading', { name: 'Overview' })).toBeVisible();
   const header = page.locator('.citizen-header');
-  await page.evaluate(() => window.scrollTo(0, 650));
-  await expect(header).not.toHaveAttribute('inert', '');
-  await expect(header).toBeVisible();
   const bottomNav = page.locator('.citizen-bottom-nav');
+  await expect(header).toBeVisible();
   await expect(bottomNav).toBeVisible();
   for (const label of ['Home', 'Beneficiaries', 'Activity', 'Pay — select payment type']) {
-    await expect(bottomNav.getByRole('button', { name: label })).toBeVisible();
+    await expect(bottomNav.getByRole('button', { name: label, exact:true })).toBeVisible();
   }
-  const noticeButton = header.getByRole('button', { name: 'Notifications' });
-  await noticeButton.focus();
-  await expect(noticeButton).toBeFocused();
-  expect(await page.evaluate(() => Boolean(document.activeElement?.closest('.citizen-header')))).toBe(true);
-  const moreButton = header.locator('[data-mobile-dock-more="true"]');
-  await moreButton.focus();
-  await expect(moreButton).toBeFocused();
-  await page.evaluate(() => window.scrollTo(0, 0));
-  await expect(header).not.toHaveAttribute('inert', '');
+  // The approved scroll state exposes four accessible corner controls rather
+  // than a hidden focusable header. Fixture-only scroll space ensures it is exercised.
+  await page.evaluate(() => {
+    const spacer=document.createElement('div');
+    spacer.style.height='1000px';spacer.setAttribute('aria-hidden','true');
+    document.querySelector('main#main-content')!.append(spacer);
+    window.scrollTo(0,650);
+  });
+  await expect.poll(()=>page.evaluate(()=>window.scrollY)).toBeGreaterThan(145);
+  const compact=page.getByTestId('mobile-compact-nav');
+  await expect(compact).toBeVisible();
+  await expect(header).toHaveAttribute('inert','');
+  await expect(header).toBeHidden();
+  await expect(bottomNav).toHaveCount(0);
+  for(const label of ['Notifications','Open menu','Home','Pay — select payment type']){
+    const control=compact.getByRole('button',{name:label,exact:true});
+    await expect(control).toBeVisible();
+    await control.focus();
+    await expect(control).toBeFocused();
+    const box=await control.boundingBox();
+    expect(box).not.toBeNull();
+    expect(box!.width).toBeGreaterThanOrEqual(44);
+    expect(box!.height).toBeGreaterThanOrEqual(44);
+  }
+  await compact.getByRole('button',{name:'Home',exact:true}).focus();
+  await page.keyboard.press('Enter');
+  await expect.poll(()=>page.evaluate(()=>window.scrollY)).toBeLessThan(64);
+  await expect(header).not.toHaveAttribute('inert','');
+  await expect(header).toBeVisible();
+  await expect(bottomNav).toBeVisible();
+  await expect(compact).toHaveCount(0);
+  await expect(page).toHaveURL(/action=taxpayer_home/);
 });
 
 // Banner-dependent browser checks use explicitly published CMS rows;

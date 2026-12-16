@@ -53,6 +53,16 @@ test('mobile nav restores default state on upward scroll or returning near top o
   assert.equal(state.compact, false);
 });
 
+test('compact Home rebases the expanded state at the actual scroll position before scrolling upward', () => {
+  let state = createInitialMobileNavScrollState(440);
+  for (const scrollY of [440, 435, 390, 240, 100, 0]) {
+    state = stepMobileNavScrollState(state, { scrollY, isDesktop: false, disabled: false });
+    assert.equal(state.compact, false, `must stay expanded while returning from ${scrollY}`);
+  }
+  state = stepMobileNavScrollState(state, { scrollY: 400, isDesktop: false, disabled: false });
+  assert.equal(state.compact, true, 'a new downward gesture still compacts');
+});
+
 test('desktop viewport, disabled mode, rubber-band negative scroll, and holdState behave safely', () => {
   let state = createInitialMobileNavScrollState(0);
 

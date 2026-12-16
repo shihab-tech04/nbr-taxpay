@@ -141,7 +141,8 @@ export const PaymentHistory: React.FC<{activityTabs?:boolean}> = ({activityTabs=
   return (
     <TaxpayerPageShell data-taxpay-register-page="true" className={`mx-auto max-w-7xl space-y-4 pb-12 ${bn?'font-bengali':''}`}>
       <TaxpayerPageHeading title={label('Payments & activity','পেমেন্ট ও লেনদেন')}
-        description={label('Activity overview','লেনদেনের সারসংক্ষেপ')} />
+        />
+      <p className="text-sm text-taxpay-muted">{label('Activity overview','লেনদেনের সারসংক্ষেপ')}</p>
       {activityTabs && <TaxpayerActivityTabs />}
       <section className="taxpay-office-register-frame rounded-xl border border-taxpay-border bg-white px-4 sm:px-5" aria-label={label('Payment register','পেমেন্ট নিবন্ধন')}>
         <TaxPayOfficeRegisterToolbar language={language} title={label('Payment records','পেমেন্টের তথ্য')}
@@ -192,7 +193,7 @@ export const PaymentHistory: React.FC<{activityTabs?:boolean}> = ({activityTabs=
           <TaxPayTransactionGrid language={language} rows={filtered} getRowKey={r=>r.id}
             ariaLabel={label('Payment records','পেমেন্টের তথ্য')} onViewRow={r=>selectReceipt(r.id)}
             cells={{
-              head:r=><TransactionSummaryCell language={language} values={[...new Set(r.allocationItems?.length?r.allocationItems.map(a=>bn?a.paymentServiceBn:a.paymentServiceEn):r.items.map(a=>a.headNameEn))]} secondary={categoryText(r.paymentCategory)}/>,
+              head:r=><TransactionSummaryCell language={language} reference={r.challanNo || r.tokenNumber || undefined} values={[...new Set(r.allocationItems?.length?r.allocationItems.map(a=>bn?a.paymentServiceBn:a.paymentServiceEn):r.items.map(a=>a.headNameEn))]} secondary={categoryText(r.paymentCategory)}/>,
               date:r=><div className="space-y-0.5"><TransactionSummaryCell language={language} values={[...new Set(r.allocationItems?.length?r.allocationItems.map(a=>a.assessmentYear):r.paymentCategory==='TRAVEL_TAX'?[]:[r.assessmentYear])]}/><time dateTime={r.createdAt} className="block text-sm text-taxpay-muted">{formatUiDateTime(r.createdAt,language,{fallback:label('Not recorded','তথ্য নেই')})}</time></div>,
               by:r=><TransactionPartyCell language={language} parties={r.payerName?[{name:r.payerName,tin:r.payerTin}]:[]}/>,
               for:r=><TransactionPartyCell language={language} parties={receiptParties(r,language)}/>,

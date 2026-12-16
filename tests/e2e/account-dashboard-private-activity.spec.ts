@@ -288,12 +288,12 @@ test('bound SQL ledger keeps historical and new mixed-year allocations independe
   await expect(lifecycle).toHaveCount(1);
   await ledger.getByRole('button',{name:'Filter',exact:true}).click();
   const years=ledger.getByRole('combobox',{name:'Filter ledger by year'});
-  await years.selectOption('2026-27');
+  await years.selectOption('2026-2027');
   await expect(lifecycle.locator('tbody tr')).toHaveCount(1);
   await ledger.locator('tr[data-clickable-row="true"]:visible,li.taxpay-mobile-table-card[role="button"]:visible').filter({hasText:/Payment record present/i}).first().click();
   await expect(page.getByTestId('tax-event-details')).toContainText('৳ 65.50');
   await page.getByRole('dialog').getByRole('button',{name:'Close modal'}).click();
-  await years.selectOption('2025-26');
+  await years.selectOption('2025-2026');
   await expect(lifecycle.locator('tbody tr')).toHaveCount(1);
   await ledger.locator('tr[data-clickable-row="true"]:visible,li.taxpay-mobile-table-card[role="button"]:visible').filter({hasText:/Payment record present/i}).first().click();
   await expect(page.getByTestId('tax-event-details')).toContainText('৳ 34.50');
@@ -575,20 +575,30 @@ test('F-122 signed-in mobile bottom navigation survives scrolling, language swit
   // so the compact-header threshold is actually exercised instead of asserting
   // that the application must fabricate content to make the page scroll.
   const exerciseScroll=async(top:number)=>{
-    await page.evaluate(()=>{
-      const parent=document.querySelector('#main-content');
-      if(!parent)return;
-      let spacer=parent.querySelector<HTMLElement>('[data-test-only-scroll-space]');
-      if(!spacer){
-        spacer=document.createElement('div');
-        spacer.dataset.testOnlyScrollSpace='true';
-        spacer.setAttribute('aria-hidden','true');
-        spacer.style.height='800px';
-        spacer.style.pointerEvents='none';
-        parent.appendChild(spacer);
+    // A visible navigation shell does not mean the owner data has finished
+    // loading after refresh. Wait for the real fixture's monthly allocation.
+    await expect(page.getByTestId('account-workflow-summary').getByTestId('account-scenario-monthly')
+      .locator('[data-month="2026-10"]')).toHaveAttribute('data-amount-minor','13000');
+    // Keep the fixture scroll range stable through React rerenders; never
+    // append unmanaged children to React-owned dashboard markup.
+    if(await page.locator('style[data-test-scroll-space]').count()===0){
+      const style=await page.addStyleTag({content:'#main-content { min-height: calc(100vh + 800px); }'});
+      await style.evaluate(el=>el.setAttribute('data-test-scroll-space','true'));
+    }
+    await page.evaluate(async()=>{await document.fonts.ready;window.scrollTo({top:0,behavior:'instant'});});
+    await expect.poll(()=>page.evaluate(()=>window.scrollY)).toBeLessThan(64);
+    await expect(page.locator('.citizen-header')).not.toHaveAttribute('inert','');
+    await expect(page.locator('.citizen-bottom-nav')).toBeVisible();
+    await expect.poll(()=>page.evaluate(async()=>{
+      const measure=()=>[window.innerWidth,document.documentElement.scrollHeight,document.querySelector('#main-content')?.getBoundingClientRect().height].join(':');
+      const initial=measure();
+      for(let i=0;i<3;i++){
+        await new Promise<void>(resolve=>requestAnimationFrame(()=>resolve()));
+        if(measure()!==initial)return false;
       }
-    });
-    await page.evaluate(y=>window.scrollTo(0,y),top);
+      return true;
+    })).toBe(true);
+    await page.evaluate(y=>window.scrollTo({top:y,behavior:'instant'}),top);
     await expect.poll(()=>page.evaluate(()=>window.scrollY)).toBeGreaterThan(145);
   };
   await page.setViewportSize({width:375,height:812});
@@ -604,12 +614,29 @@ test('F-122 signed-in mobile bottom navigation survives scrolling, language swit
   await expect(page.locator('[data-mobile-dock-more="true"]')).toBeVisible();
   await expect(pay).toBeVisible();
 
-  // This scroll distance used to trigger compact mode and remove the dock.
+  // Approved scroll compaction retains the four corner actions and provides
+  // a keyboard-accessible route back to the complete dock.
+  await page.emulateMedia({reducedMotion:'reduce'});
+  const compact=page.getByTestId('mobile-compact-nav');
+  const assertCompact=async(bn:boolean)=>{
+    await expect(compact).toBeVisible();
+    await expect(page.locator('.citizen-bottom-nav')).toHaveCount(0);
+    await expect(page.locator('.citizen-header')).toHaveAttribute('inert','');
+    for(const name of (bn?['মেনু খুলুন','বিজ্ঞপ্তি','হোম','কর পরিশোধের ধরন নির্বাচন']:['Open menu','Notifications','Home','Pay — select payment type'])){
+      const control=compact.getByRole('button',{name,exact:true});
+      await expect(control).toBeVisible();
+      const box=await control.boundingBox();
+      expect(box).not.toBeNull();
+      expect(box!.width).toBeGreaterThanOrEqual(44);
+      expect(box!.height).toBeGreaterThanOrEqual(44);
+    }
+  };
   await exerciseScroll(400);
-  await expect(nav).toBeVisible();
+  await assertCompact(false);
   await expect(pay).toBeVisible();
-  await expect(page.locator('header.citizen-header--hidden')).toHaveCount(0);
-  await expect(page.locator('.citizen-corner--bottom-left')).toHaveCount(0);
+  await compact.getByRole('button',{name:'Home',exact:true}).click();
+  await expect.poll(()=>page.evaluate(()=>window.scrollY)).toBeLessThan(64);
+  await expect(nav).toBeVisible();
 
   await setWorkspaceLanguage(page,'bn');
   const banglaNav=page.getByRole('navigation',{name:'মোবাইল প্রধান নেভিগেশন'});
@@ -619,16 +646,22 @@ test('F-122 signed-in mobile bottom navigation survives scrolling, language swit
   }
   await expect(page.locator('[data-mobile-dock-more="true"]')).toBeVisible();
   await exerciseScroll(440);
-  await expect(banglaNav).toBeVisible();
+  await assertCompact(true);
   await expect(page.getByRole('button',{name:'কর পরিশোধের ধরন নির্বাচন',exact:true})).toBeVisible();
+  await compact.getByRole('button',{name:'হোম',exact:true}).click();
+  await expect.poll(()=>page.evaluate(()=>window.scrollY)).toBeLessThan(64);
+  await expect(banglaNav).toBeVisible();
   await page.reload();
   await expect(banglaNav).toBeVisible();
   await expect(page.getByRole('button',{name:'কর পরিশোধের ধরন নির্বাচন',exact:true})).toBeVisible();
 
-  // The smallest supported viewport must keep the same approved taxpayer dock,
-  // even after scroll compaction and a persisted language/session refresh.
+  // At the smallest viewport the compact actions remain usable after a
+  // persisted language/session refresh, and Home restores the full dock.
   await page.setViewportSize({width:320,height:812});
   await exerciseScroll(440);
+  await assertCompact(true);
+  await compact.getByRole('button',{name:'হোম',exact:true}).click();
+  await expect.poll(()=>page.evaluate(()=>window.scrollY)).toBeLessThan(64);
   await expect(banglaNav).toBeVisible();
   for(const name of ['হোম','উপকারভোগী','লেনদেন','কর পরিশোধের ধরন নির্বাচন']){
     await expect(banglaNav.getByRole('button',{name,exact:true})).toBeVisible();

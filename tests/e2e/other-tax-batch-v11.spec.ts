@@ -1,3 +1,4 @@
+import { testLoginTin } from '../testLoginTin';
 import { expectTaxHeadSpacing } from './payment-head-spacing-assertion';
 import { expect, test, type Page } from '@playwright/test';
 import {mockSubmittedPaymentSqlReadback} from './mock-submitted-payment-readback';
@@ -59,18 +60,27 @@ async function mockSignedInOtherTax(page: Page, writes: string[], language: 'en'
   });
   await page.goto('/?action=taxpayer_login');
   const login=page.getByRole('dialog',{name:'Login to your sohojkor account'});
-  await login.getByRole('textbox',{name:'User ID'}).fill('user1');
+  await login.locator('#taxpayer-login-user-id').fill(testLoginTin('user1'));
+  await expect(login.locator('#taxpayer-login-user-id')).toHaveValue(testLoginTin('user1'));
   await login.getByLabel('Password',{exact:true}).fill('user1');
   await login.getByRole('button',{name:'Login'}).click();
   await expect(login).toHaveCount(0);
   await page.goto('/?action=landing');
   if(language==='bn') {
-    // Home2 exposes the visible language control in its responsive header.
-    // Its accessible name is the destination language in both desktop and mobile.
-    const languageSwitch=page.getByRole('button',{name:'Switch to Bangla'});
-    await expect(languageSwitch).toBeVisible();
-    await languageSwitch.click();
-    await expect(page.getByRole('button',{name:'Switch to English',exact:true})).toBeVisible();
+    // The approved signed-in workspace keeps language in the desktop rail
+    // or mobile account menu, not the public landing header.
+    await page.goto('/?action=taxpayer_home');
+    if((page.viewportSize()?.width??1280)>=901){
+      await page.locator('.taxpayer-reference-rail-bottom').getByRole('button',{name:/Language/}).click();
+    }else{
+      await page.getByRole('button',{name:'Open menu',exact:true}).click();
+      await page.getByRole('dialog',{name:'Services & menu'}).getByRole('button',{name:'বাংলা',exact:true}).click();
+      await page.getByRole('dialog',{name:'সেবা ও মেনু'}).getByRole('button',{name:'বন্ধ করুন'}).click();
+    }
+    await expect(page.locator('.taxpay-citizen-shell')).toHaveAttribute('lang','bn');
+    await expect.poll(()=>sessionLanguage).toBe('bn');
+    await page.goto('/?action=landing');
+    await expect(page.getByTestId('home2-root')).toHaveAttribute('lang','bn');
   }
   if(unified){
     await page.goto('/?action=taxpayer_home');
@@ -735,7 +745,8 @@ test('walk-in self payer keeps multiple heads and years without adding a second 
 test('signed-in SELF Other Tax preserves the locked account identity and canonical head catalogue', async ({ page }) => {
   await page.goto('/?action=taxpayer_login');
   const login = page.getByRole('dialog', { name: 'Login to your sohojkor account' });
-  await login.getByRole('textbox', { name: 'User ID' }).fill('user2');
+  await login.locator('#taxpayer-login-user-id').fill(testLoginTin('user2'));
+  await expect(login.locator('#taxpayer-login-user-id')).toHaveValue(testLoginTin('user2'));
   await login.getByLabel('Password', { exact: true }).fill('user2');
   await login.getByRole('button', { name: 'Login' }).click();
   await expect(login).toHaveCount(0);
@@ -791,7 +802,8 @@ test('signed-in OTHER Tax uses only saved beneficiaries and never exposes manual
   }));
   await page.goto('/?action=taxpayer_login');
   const login = page.getByRole('dialog', { name: 'Login to your sohojkor account' });
-  await login.getByRole('textbox', { name: 'User ID' }).fill('user1');
+  await login.locator('#taxpayer-login-user-id').fill(testLoginTin('user1'));
+  await expect(login.locator('#taxpayer-login-user-id')).toHaveValue(testLoginTin('user1'));
   await login.getByLabel('Password', { exact: true }).fill('user1');
   await login.getByRole('button', { name: 'Login' }).click();
   await expect(login).toHaveCount(0);
@@ -845,7 +857,8 @@ test('additional taxpayers are not blocked by an unapproved 20-person limit', as
 test('own-tax payment hides redundant taxpayer picker and keeps bulk actions beside search', async ({ page }) => {
   await page.goto('/?action=taxpayer_login');
   const login = page.getByRole('dialog', { name: 'Login to your sohojkor account' });
-  await login.getByRole('textbox', { name: 'User ID' }).fill('user1');
+  await login.locator('#taxpayer-login-user-id').fill(testLoginTin('user1'));
+  await expect(login.locator('#taxpayer-login-user-id')).toHaveValue(testLoginTin('user1'));
   await login.getByLabel('Password', { exact: true }).fill('user1');
   await login.getByRole('button', { name: 'Login' }).click();
   await page.goto('/?action=landing');
@@ -1096,7 +1109,7 @@ test('F-039 unified account dashboard: own TIN and saved recipients share the ap
   const own=dialog.getByTestId('unified-account-own').getByRole('checkbox');
   const picker=dialog.getByTestId('saved-beneficiary-picker');
   await expect(dialog.getByTestId('unified-v5-tin-blocks').locator('span')).toHaveCount(12);
-  await expect(picker.getByRole('button',{name:'Manage beneficiaries'})).toBeVisible();
+  await expect(dialog.locator('.unified-account-beneficiaries').getByRole('button',{name:'Manage beneficiaries',exact:true})).toBeVisible();
   await expect(dialog.getByTestId('unified-taxpayer-count')).toHaveText('0');
   await assertAccountDraftFooter(dialog);
   await own.check();

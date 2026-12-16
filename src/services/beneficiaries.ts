@@ -36,6 +36,12 @@ export async function collectBeneficiaryPages<T>(
 export async function loadBeneficiaries(ownerUid: string | null = null, options:{forceFresh?:boolean}={}): Promise<{lists:BeneficiaryList[]; people:Beneficiary[]}> {
   if (!ownerUid) return loadGuestBeneficiaries(options);
   const db=client();
+  // A cross-tab storage event can arrive before React has updated the owner.
+  // Reject stale refreshes before querying, while retaining SQL owner filters and RLS.
+  if(options.forceFresh){
+    const {data,error}=await db.auth.getSession();
+    if(error || data.session?.user.id!==ownerUid)throw new Error('Account changed during beneficiary refresh.');
+  }
   // PostgREST truncates unpaged SELECT results at the project row limit.
   // Read both collections in stable pages; an omitted saved list must never
   // look like an account with no beneficiaries.

@@ -1,3 +1,4 @@
+import { testLoginTin } from '../testLoginTin';
 import { expect, test } from '@playwright/test';
 
 test('the former Office login alias rejects safely to home-2 while Log in opens the Sohojkor taxpayer popup', async ({page}) => {
@@ -8,7 +9,7 @@ test('the former Office login alias rejects safely to home-2 while Log in opens 
   await page.getByRole('banner').getByRole('button', { name: 'Log in', exact: true }).click();
   const dialog=page.getByRole('dialog',{name:'Login to your sohojkor account'});
   await expect(dialog).toBeVisible();
-  await expect(dialog.getByRole('textbox',{name:'User ID'})).toBeVisible();
+  await expect(dialog.getByLabel('TIN',{exact:true})).toBeVisible();
   await expect(dialog.getByLabel('Password',{exact:true})).toHaveAttribute('type','password');
   await expect(page.locator('.office-auth')).toHaveCount(0);
   await dialog.getByRole('button',{name:'Close'}).click();
@@ -20,7 +21,7 @@ test('login popup preserves Bengali interface and returns to taxpayer dashboard'
   await page.goto('/?action=taxpayer_login&lang=bn');
   const dialog=page.getByRole('dialog',{name:/অ্যাকাউন্টে লগইন করুন/});
   await expect(dialog).toBeVisible();
-  await dialog.getByRole('textbox',{name:'ইউজার আইডি'}).fill('user4');
+  await dialog.getByLabel('টিআইএন',{exact:true}).fill(testLoginTin('user4'));
   await dialog.getByLabel('পাসওয়ার্ড',{exact:true}).fill('user4');
   await dialog.getByRole('button',{name:'লগইন'}).click();
   await expect(page).toHaveURL(/action=taxpayer_home/);

@@ -1,3 +1,9 @@
+import {sampleTinForUserNumber} from '../../src/data/sampleTinSuggestions';
+const tinFor=(id:number)=>{
+  const value=sampleTinForUserNumber(id);
+  if(!value)throw Error('Missing synthetic TIN fixture '+id);
+  return value;
+};
 import { expect, test } from '@playwright/test';
 
 test('public Login opens the eTIN-style TaxPay-only popup; invalid credentials stay signed out', async ({page}) => {
@@ -10,26 +16,27 @@ test('public Login opens the eTIN-style TaxPay-only popup; invalid credentials s
   await expect(dialog).toHaveClass(/taxpay-modal/);
   await expect(dialog.locator('.taxpay-modal__footer .tax-service-choice__continue')).toBeVisible();
   await expect(dialog.locator('.taxpay-modal__close')).toBeVisible();
-  await expect(dialog.getByRole('textbox',{name:'User ID'})).toBeFocused();
+  await expect(dialog.getByLabel('TIN',{exact:true})).toBeFocused();
   await expect(dialog.getByLabel('Password', {exact:true})).toHaveAttribute('type','password');
   await expect(dialog.getByText('Forgot your details?')).toBeVisible();
   await dialog.getByRole('button',{name:'Recover account',exact:true}).click();
-  await expect(dialog.getByRole('status')).toContainText('password is the same as the User ID');
+  await expect(dialog.getByRole('status')).toContainText('password is its demo ID');
   await expect(dialog.getByRole('status')).toContainText('user1–user30');
   await dialog.getByRole('button',{name:'Show password'}).click();
   await expect(dialog.getByLabel('Password', {exact:true})).toHaveAttribute('type','text');
   await dialog.getByRole('button',{name:'Hide password'}).click();
   await expect(dialog.getByLabel('Password', {exact:true})).toHaveAttribute('type','password');
   await expect(home2).toBeVisible();
-  await dialog.getByRole('textbox',{name:'User ID'}).fill('user31');
+  await dialog.getByLabel('TIN',{exact:true}).fill('012345678901');
   await dialog.getByLabel('Password',{exact:true}).fill('user31');
   await dialog.getByRole('button',{name:'Login'}).click();
-  await expect(dialog.getByRole('alert')).toContainText('Incorrect User ID or password');
+  await expect(dialog.getByRole('alert')).toContainText('Incorrect TIN or password');
   await expect(page).toHaveURL(/action=taxpayer_login/);
   expect(await page.evaluate(()=>sessionStorage.getItem('taxpay-taxpayer-preview-user'))).toBeNull();
   const userIdInput=dialog.locator('#taxpayer-login-user-id');
-  // An invalid login refocuses User ID and reopens suggestions: first Escape
+  // An invalid login refocuses TIN and reopens suggestions: first Escape
   // closes those choices; second Escape dismisses the existing shared modal.
+  await userIdInput.click();
   await expect(userIdInput).toHaveAttribute('aria-expanded','true');
   await page.keyboard.press('Escape');
   await expect(userIdInput).toHaveAttribute('aria-expanded','false');
@@ -43,7 +50,7 @@ test('public Login opens the eTIN-style TaxPay-only popup; invalid credentials s
 test('user1-user30 selector filters, keyboard-selects, fills only QA credentials and dismisses',async({page})=>{
   await page.goto('/?action=taxpayer_login');
   const dialog=page.getByRole('dialog',{name:'Login to your sohojkor account'});
-  const input=dialog.getByRole('textbox',{name:'User ID'});
+  const input=dialog.getByLabel('TIN',{exact:true});
   await input.focus();
   await expect(input).toHaveAttribute('aria-expanded','true');
   const allAccounts=dialog.getByRole('listbox',{name:'Test accounts'});
@@ -55,12 +62,12 @@ test('user1-user30 selector filters, keyboard-selects, fills only QA credentials
   await expect.poll(()=>allAccounts.evaluate(element=>element.scrollTop)).toBeGreaterThan(0);
   await input.press('ArrowDown');
   await expect(input).toHaveAttribute('aria-activedescendant','taxpayer-login-account-user1');
-  await input.fill('user30');
+  await input.fill(tinFor(30).slice(-6));
   const list=dialog.getByRole('listbox',{name:'Test accounts'});
   await expect(list.getByRole('option')).toHaveCount(1);
   await input.press('ArrowDown');
   await input.press('Enter');
-  await expect(input).toHaveValue('user30');
+  await expect(input).toHaveValue(tinFor(30));
   await expect(dialog.getByLabel('Password',{exact:true})).toHaveValue('user30');
   await expect(input).toHaveAttribute('aria-expanded','false');
   await input.click(); // already focused: explicit user click reopens choices
@@ -68,24 +75,25 @@ test('user1-user30 selector filters, keyboard-selects, fills only QA credentials
   await input.press('Escape');
   await expect(dialog).toBeVisible();
   await expect(input).toHaveAttribute('aria-expanded','false');
-  await input.fill('user31');
+  await input.fill('123456789');
   await expect(dialog.getByRole('listbox',{name:'Test accounts'}).getByText('No test accounts found')).toBeVisible();
   await expect(dialog.getByLabel('Password',{exact:true})).toBeEmpty();
 });
 
-test('Bangla account search matches a Bengali profile name and only fills synthetic QA credentials',async({page})=>{
+test('Bangla account search matches a numeric TIN and only fills synthetic QA credentials',async({page})=>{
   await page.goto('/?action=taxpayer_login&lang=bn');
   const userId=page.locator('#taxpayer-login-user-id');
   await expect(userId).toBeVisible();
   await page.getByRole('button',{name:'অ্যাকাউন্ট পুনরুদ্ধার'}).click();
   await expect(page.locator('#taxpayer-login-recovery')).toContainText('user1–user30');
-  await userId.fill('করদাতা অ্যাকাউন্ট 30');
+  await userId.fill(tinFor(30).slice(-6));
   const options=page.getByRole('listbox',{name:'পরীক্ষামূলক অ্যাকাউন্ট'});
   await expect(options.getByRole('option')).toHaveCount(1);
-  await expect(options.getByRole('option')).toContainText('user30');
+  await expect(options.getByRole('option')).toContainText(tinFor(30));
+  await expect(options.getByRole('option')).toContainText('করদাতা অ্যাকাউন্ট 30');
   await userId.press('ArrowDown');
   await userId.press('Enter');
-  await expect(userId).toHaveValue('user30');
+  await expect(userId).toHaveValue(tinFor(30));
   await expect(page.locator('#taxpayer-login-password')).toHaveValue('user30');
   await expect(userId).toHaveAttribute('aria-expanded','false');
 });
@@ -108,7 +116,7 @@ test('all ten matching ID/password pairs open their own taxpayer dashboard and p
   for(let id=1;id<=10;id++){
     await page.goto('/?action=taxpayer_login');
     const dialog=page.getByRole('dialog',{name:'Login to your sohojkor account'});
-    await dialog.getByRole('textbox',{name:'User ID'}).fill('user'+id);
+    await dialog.getByLabel('TIN',{exact:true}).fill(tinFor(id));
     await dialog.getByLabel('Password',{exact:true}).fill('user'+id);
     await dialog.getByRole('button',{name:'Login'}).click();
     await expect(page).toHaveURL(/action=taxpayer_home/);
@@ -133,7 +141,7 @@ test('refresh keeps selected preview identity without turning URL into authentic
   test.skip(info.project.name!=='desktop-1280','Desktop session persistence check');
   await page.setViewportSize({width:1600,height:900});
   await page.goto('/?action=taxpayer_login');
-  await page.getByRole('textbox',{name:'User ID'}).fill('user8');
+  await page.getByLabel('TIN',{exact:true}).fill(tinFor(8));
   await page.getByLabel('Password',{exact:true}).fill('user8');
   await page.getByTestId('taxpayer-login-submit').click();
   await expect(page).toHaveURL(/action=taxpayer_home/);
@@ -155,7 +163,7 @@ test('refresh keeps selected preview identity without turning URL into authentic
     // its text is not proof of an authenticated profile. Check empty fields,
     // require the matching option only inside the public chooser, then close it.
     const login=page.getByRole('dialog',{name:'Login to your sohojkor account'});
-    const identity=login.getByLabel('User ID',{exact:true});
+    const identity=login.getByLabel('TIN',{exact:true});
     await expect(identity).toBeEmpty();
     await expect(login.getByLabel('Password',{exact:true})).toBeEmpty();
     const options=login.getByRole('listbox',{name:'Test accounts'});
@@ -172,16 +180,16 @@ test('refresh keeps selected preview identity without turning URL into authentic
   expect(await page.evaluate(()=>sessionStorage.getItem('taxpay-taxpayer-preview-user'))).toBeNull();
 });
 
-test('empty and mismatched passwords cannot sign in even with a valid User ID', async ({page},info) => {
+test('empty and mismatched passwords cannot sign in even with a valid TIN', async ({page},info) => {
   test.skip(info.project.name!=='desktop-1280','One password validation case');
   await page.goto('/?action=taxpayer_login');
   const dialog=page.getByRole('dialog',{name:'Login to your sohojkor account'});
-  await dialog.getByLabel('User ID',{exact:true}).fill('user1');
+  await dialog.getByLabel('TIN',{exact:true}).fill(tinFor(1));
   await expect(dialog.getByRole('button',{name:'Login'})).toBeDisabled();
   await dialog.getByLabel('Password',{exact:true}).fill('user2');
   await expect(dialog.getByRole('button',{name:'Login'})).toBeEnabled();
   await dialog.getByRole('button',{name:'Login'}).click();
-  await expect(dialog.getByRole('alert')).toContainText('Incorrect User ID or password');
+  await expect(dialog.getByRole('alert')).toContainText('Incorrect TIN or password');
   await expect(page).toHaveURL(/action=taxpayer_login/);
   expect(await page.evaluate(()=>sessionStorage.getItem('taxpay-taxpayer-preview-user'))).toBeNull();
 });
@@ -198,7 +206,7 @@ for (const language of ['en','bn'] as const) {
     const options=dialog.getByRole('listbox',{name:language==='bn'?'পরীক্ষামূলক অ্যাকাউন্ট':'Test accounts'});
     await expect(options.getByRole('option')).toHaveCount(30);
     await options.locator('#taxpayer-login-account-user2').click();
-    await expect(userId).toHaveValue('user2');
+    await expect(userId).toHaveValue(tinFor(2));
     await expect(password).toHaveValue('user2');
     await expect(password).toHaveAttribute('type','password');
     await expect(userId).toHaveAttribute('aria-expanded','false');
@@ -206,10 +214,10 @@ for (const language of ['en','bn'] as const) {
     // A second explicit click must reopen, replacing (never appending) the
     // previous demo password when the selected user changes.
     await userId.click();
-    await userId.fill('user30');
+    await userId.fill(tinFor(30).slice(-6));
     await expect(password).toBeEmpty();
     await options.locator('#taxpayer-login-account-user30').click();
-    await expect(userId).toHaveValue('user30');
+    await expect(userId).toHaveValue(tinFor(30));
     await expect(password).toHaveValue('user30');
     await expect(password).toHaveAttribute('type','password');
     await expect(userId).toHaveAttribute('aria-expanded','false');
@@ -264,13 +272,13 @@ test('account options float without resizing the login form or footer (desktop a
     expect(optionsBounds!.width).toBeGreaterThanOrEqual(inputBounds!.width-4);
     // Existing recovery must remain a clickable target below the dropdown.
     await dialog.getByRole('button',{name:'Recover account',exact:true}).click();
-    await expect(dialog.getByRole('status')).toContainText('password is the same as the User ID');
+    await expect(dialog.getByRole('status')).toContainText('password is its demo ID');
     await expect(userId).toHaveAttribute('aria-expanded','false');
     await userId.click();
-    await userId.fill('user20');
+    await userId.fill(tinFor(20).slice(-6));
     await expect(options.getByRole('option')).toHaveCount(1);
     await options.getByRole('option').click();
-    await expect(userId).toHaveValue('user20');
+    await expect(userId).toHaveValue(tinFor(20));
     await expect(password).toHaveValue('user20');
     await expect(userId).toHaveAttribute('aria-expanded','false');
   }

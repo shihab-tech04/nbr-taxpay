@@ -793,7 +793,7 @@ test('Travel Tax: receipt Back returns to recorded review with all passengers an
   const combined=modal.getByTestId('payment-certificate-document');
   await expect(combined.locator('tbody tr')).toHaveCount(2);
   await expect(combined).toContainText('SAMPLE PASSENGER TWO');
-  await expect(combined.locator('tfoot')).toContainText('2,000');
+  await expect(combined.getByTestId('payment-certificate-total-row')).toHaveText(/^৳\s*2,000(?:\.00)?$/);
   await modal.getByRole('button',{name:'Back to confirmation',exact:true}).click();
   await expect(modal.getByTestId('travel-payment-result')).toBeVisible();
   await modal.getByRole('button',{name:'Back',exact:true}).click();
@@ -939,7 +939,7 @@ test('Travel Tax: Bangla journey validates, edits and shows the shared receipt w
   const receipt = modal.getByTestId('payment-certificate-document');
   await expect(receipt).toBeVisible();
   await expect(receipt).toContainText('মোট অর্থ');
-  await expect(receipt).toContainText('প্রাপক ও পেমেন্ট বরাদ্দ');
+  await expect(receipt.getByRole('heading', { name: 'যাত্রী ও ভ্রমণ কর বরাদ্দ', exact: true })).toBeVisible();
   await expect(receipt).toContainText('SAMPLE BANGLADESHI PASSENGER');
   await expect(receipt.locator('tbody tr')).toHaveCount(1);
   await expect(modal.getByRole('button', { name: 'ডাউনলোড', exact: true })).toBeVisible();

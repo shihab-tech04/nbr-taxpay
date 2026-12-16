@@ -154,7 +154,8 @@ test('beneficiary in-app notification shows only allocated demo amount, not paye
     await expect(recipientCards).toHaveCount(1);
     await expect(recipientCards).toContainText('৳32.50');
     await expect(recipientCards).not.toContainText('৳1,250.00');
-    await page.getByRole('dialog',{name:'A payment has been made on your behalf.'}).getByRole('button',{name:'Close modal'}).click();
+    await expect(recipientPopup.getByTestId('received-payment-card-summary')).toHaveText('A payment has been made on your behalf.');
+    await page.getByRole('dialog',{name:'Received payments'}).getByRole('button',{name:'Close modal'}).click();
     await expect(recipientPopup).toHaveCount(0);
   }
   await expect(page.getByRole('heading',{name:'Payment updates'})).toBeVisible();

@@ -112,6 +112,7 @@ export function CitizenNavigation() {
   const payPopoverRef = useRef<HTMLDivElement>(null);
   const payButtonRef = useRef<HTMLButtonElement>(null);
   const bottomNavRef = useRef<HTMLElement>(null);
+  const dockClearanceRef = useRef(96);
   const scrollStateRef = useRef(createInitialMobileNavScrollState(0));
   const menuOpenRef = useRef(false);
   const payPopoverOpenRef = useRef(false);
@@ -147,11 +148,13 @@ export function CitizenNavigation() {
   };
   const handleCompactHome = () => {
     setPayPopoverOpen(false);
-    scrollStateRef.current = createInitialMobileNavScrollState(0);
+    // Rebase at the current position: intermediate scroll-to-top events are
+    // upward movement, not a new downward gesture from a fictitious zero.
+    scrollStateRef.current = createInitialMobileNavScrollState(window.scrollY);
     setCompact(false);
     if (resolveCompactHomeAction(currentRoute) === 'scroll-top') {
       const prefersReduced = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      window.scrollTo({ top: 0, behavior: prefersReduced ? 'auto' : 'smooth' });
+      window.scrollTo({ top: 0, behavior: prefersReduced ? 'instant' : 'smooth' });
     } else {
       navigate('taxpayer_home');
     }
@@ -290,17 +293,14 @@ export function CitizenNavigation() {
         shell.style.removeProperty('--taxpay-mobile-dock-clearance');
         return;
       }
-      if (!nav) {
-        // Maintain steady bottom clearance while in scroll-down compact mode to prevent scroll jump.
-        shell.style.setProperty('--taxpay-mobile-dock-clearance', '96px');
-        return;
+      if (nav) {
+        const height = Math.ceil(nav.getBoundingClientRect().height);
+        if (height > 0) dockClearanceRef.current = height + 34;
       }
-      const height = Math.ceil(nav.getBoundingClientRect().height);
-      if (height > 0) {
-        shell.style.setProperty('--taxpay-mobile-dock-clearance', `${height + 34}px`);
-      } else {
-        shell.style.setProperty('--taxpay-mobile-dock-clearance', '96px');
-      }
+      // The expanded pill may be taller at 320px or in Bengali. Preserve its
+      // measured clearance when compact or covered; changing page height here
+      // can create an artificial upward scroll and unmount the corner actions.
+      shell.style.setProperty('--taxpay-mobile-dock-clearance', `${dockClearanceRef.current}px`);
     };
     updateClearance();
     const observer = typeof ResizeObserver === 'function' && nav ? new ResizeObserver(updateClearance) : null;
@@ -356,7 +356,7 @@ export function CitizenNavigation() {
       aria-haspopup="dialog"
       aria-expanded={menuOpen}
       aria-current={isMobileDockSlotActive('more', currentRoute) ? 'page' : undefined}
-      data-mobile-dock-more="true"
+      data-mobile-dock-more={compact ? undefined : "true"}
       className={`taxpayer-mobile-nav__header-btn${isMobileDockSlotActive('more', currentRoute) ? ' taxpayer-mobile-nav__header-btn--active' : ''}`}
     >
       <Menu size={MOBILE_NAV_ICON_SIZE} strokeWidth={MOBILE_NAV_ICON_STROKE} aria-hidden="true" />

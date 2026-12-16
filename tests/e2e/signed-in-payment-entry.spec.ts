@@ -1,10 +1,11 @@
+import { testLoginTin } from '../testLoginTin';
 import { expect, test } from '@playwright/test';
 import { enterTaxPayService, ensureNewPaymentEntry, openLegacyTaxServiceChoice } from './pay-tax-entry-helper';
 
 test('an already signed-in taxpayer starts payment without a second login prompt', async ({ page }) => {
   await page.goto('/?action=taxpayer_login');
   const login = page.getByRole('dialog', { name: 'Login to your sohojkor account' });
-  await login.getByRole('textbox', { name: 'User ID' }).fill('user2');
+  await login.getByLabel('TIN',{exact:true}).fill(testLoginTin('user2'));
   await login.getByLabel('Password', { exact: true }).fill('user2');
   await login.getByRole('button', { name: 'Login' }).click();
   await expect(login).toHaveCount(0);
@@ -31,7 +32,7 @@ test('an already signed-in taxpayer starts payment without a second login prompt
 test('signed-in own-tax payment uses the account TIN read-only and never carries it into someone else’s tax', async ({ page }) => {
   await page.goto('/?action=taxpayer_login');
   const login = page.getByRole('dialog', { name: 'Login to your sohojkor account' });
-  await login.getByRole('textbox', { name: 'User ID' }).fill('user2');
+  await login.getByLabel('TIN',{exact:true}).fill(testLoginTin('user2'));
   await login.getByLabel('Password', { exact: true }).fill('user2');
   await login.getByRole('button', { name: 'Login' }).click();
   await page.goto('/?action=landing');
@@ -85,7 +86,7 @@ for (const language of ['en','bn'] as const) {
     await expect(modal.locator('[data-view="entry"]')).toBeVisible();
     const user=modal.locator('#taxpayer-login-user-id');
     const password=modal.locator('#taxpayer-login-password');
-    await user.fill('user2');
+    await user.fill(testLoginTin('user2'));
     await password.fill('incorrect');
     await modal.getByTestId('taxpayer-login-submit').click();
     await expect(modal.getByRole('alert')).toBeVisible();

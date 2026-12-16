@@ -1,3 +1,7 @@
+.public-guide-page .public-guide-topics button:not([aria-current="true"]) {
+  font-weight: 500;
+}
+
 .public-guide-actions {
   display: flex;
   flex-wrap: wrap;

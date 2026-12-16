@@ -64,7 +64,9 @@ test('interactive service bars and beneficiary categories support keyboard and s
   await expect(tags.getByTestId('dashboard-selected-tag')).toBeVisible();
   await page.getByRole('button',{name:'View all activity'}).click();
   await expect(page.getByRole('heading',{name:'Payments & activity'})).toBeVisible();
-  await page.getByRole('button',{name:'Filter',exact:true}).click();
+  const filter=page.locator('.taxpayer-transaction-panel').getByRole('button',{name:'Filter',exact:true});
+  if(await filter.getAttribute('aria-expanded')==='false') await filter.click();
+  await expect(filter).toHaveAttribute('aria-expanded','true');
   await expect(page.getByRole('combobox',{name:'Assessment year'})).toHaveValue('2025-2026');
 });
 

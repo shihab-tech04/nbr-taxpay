@@ -11,13 +11,13 @@ test('two genuine synthetic app accounts retain separated drafts across browser 
   if (url.protocol !== 'http:' || !['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname)) {
     throw new Error('Refusing to use a hosted or non-loopback Supabase endpoint');
   }
-  const createOwner = async () => {
+  const createOwner = async (displayName?:string) => {
     const email = 'taxpay-synthetic-' + randomUUID() + '@example.invalid';
     const password = randomBytes(32).toString('base64url');
     const response = await fetch(new URL('/auth/v1/signup', url.origin), {
       method: 'POST',
       headers: { apikey: anonKey, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, password }),
+      body: JSON.stringify({ email, password, data: displayName ? {taxpay_display_name:displayName} : undefined }),
     });
     expect(response.status).toBe(200);
     const body = await response.json();
@@ -25,7 +25,7 @@ test('two genuine synthetic app accounts retain separated drafts across browser 
     expect(body.access_token || body.session?.access_token).toBeTruthy();
     return { id: body.user.id as string, email, session: body.session ?? body };
   };
-  const ownerA = await createOwner();
+  const ownerA = await createOwner('Synthetic test account A');
   const ownerB = await createOwner();
   const contextA = await browser.newContext({ baseURL: 'http://127.0.0.1:4173', viewport: { width: 375, height: 812 } });
   const pageA = await contextA.newPage();
@@ -71,6 +71,13 @@ test('two genuine synthetic app accounts retain separated drafts across browser 
   await expect(accountTab.getByRole('status').filter({ hasText: 'Notification viewing status saved' })).toBeVisible();
   await accountTab.getByRole('navigation', { name: 'Account pages' }).getByRole('button', { name: 'Profile', exact: true }).click();
   await expect(accountTab.getByRole('heading', { name: 'Account details' })).toBeVisible();
+  // ZIP47 profile metadata is read-only. The real Auth fixture supplies the
+  // name; verify owner-scoped presentation and persistence without restoring the retired form.
+  const details=accountTab.getByTestId('profile-integrated-account-details');
+  await expect(details).toContainText('Synthetic test account A');
+  await expect(accountTab.getByRole('button',{name:'Save preferences'})).toHaveCount(0);
+  await accountTab.reload();
+  await expect(details).toContainText('Synthetic test account A');
   const metadataRead = await fetch(new URL('/auth/v1/user', url.origin), {
     headers: { apikey: anonKey, Authorization: 'Bearer ' + s.access_token },
   });
@@ -144,8 +151,10 @@ test('two genuine synthetic app accounts retain separated drafts across browser 
   // Mobile profile menu must execute actual local Auth sign-out, not a demo role switch.
   await pageB.goto('/?action=account_profile');
   await expect(pageB.getByRole('heading', { name: 'Profile', exact: true, level: 1 })).toBeVisible();
-  // Approved unified mobile chrome retired the header Open menu button in favor of the bottom-dock More trigger.
-  await pageB.getByRole('navigation', { name: 'Mobile primary navigation' }).getByRole('button', { name: 'More', exact: true }).click();
+  // The approved mobile chrome exposes the menu at the top-left in both normal and compact layouts.
+  const menuTrigger = pageB.getByRole('button', { name: 'Open menu', exact: true });
+  await expect(menuTrigger).toBeVisible();
+  await menuTrigger.click();
   await pageB.getByRole('dialog', { name: 'Services & menu' }).getByRole('button', { name: 'Log out' }).click();
   await expect(pageB.getByTestId('home2-root')).toBeVisible();
   await pageB.goto('/?action=account_profile');

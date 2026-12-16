@@ -1,3 +1,4 @@
+import { testLoginTin } from '../testLoginTin';
 import { expect, test } from '@playwright/test';
 import { enterTaxPayService, openLegacyTaxServiceChoice } from './pay-tax-entry-helper';
 import { assertAccountDraftFooter } from './account-draft-footer-assertion';
@@ -10,7 +11,7 @@ for (const width of [320, 375, 1280]) {
     await page.setViewportSize({ width, height: 850 });
     await page.goto('/?action=taxpayer_login');
     const login = page.getByRole('dialog', { name: 'Login to your sohojkor account' });
-    await login.getByRole('textbox', { name: 'User ID' }).fill('user2');
+    await login.getByLabel('TIN',{exact:true}).fill(testLoginTin('user2'));
     await login.getByLabel('Password', { exact: true }).fill('user2');
     await login.getByRole('button', { name: 'Login' }).click();
     await expect(login).toHaveCount(0);
@@ -136,7 +137,7 @@ test('draft-eligible account payment protects backdrop, Escape and X at every pa
   // No hosted writes: this suite explicitly runs with the backend disabled.
   await page.goto('/?action=taxpayer_login');
   const login = page.getByRole('dialog', { name: 'Login to your sohojkor account' });
-  await login.getByRole('textbox', { name: 'User ID' }).fill('user2');
+  await login.getByLabel('TIN',{exact:true}).fill(testLoginTin('user2'));
   await login.getByLabel('Password', { exact: true }).fill('user2');
   await login.getByRole('button', { name: 'Login' }).click();
   await expect(login).toHaveCount(0);

@@ -60,12 +60,18 @@ test('logged-out and signed-in mobile headers share the approved white shell wit
  expect(taxpayerColor).toMatch(/^(?:rgb\(255,\s*255,\s*255\)|oklab\(0\.99999)/);
  expect(guestLogoBackground).toBe('rgba(0, 0, 0, 0)');
  await expect(taxpayerHeader.getByRole('button',{name:'Notifications'})).toBeVisible();
- await expect(taxpayerHeader.getByRole('button',{name:'Profile',exact:true})).toBeVisible();
+ await expect(taxpayerHeader.getByRole('button',{name:'Profile',exact:true})).toHaveCount(0);
  const bottomNav=page.getByRole('navigation',{name:'Mobile primary navigation'});
  await expect(bottomNav).toBeVisible();
  await taxpayerHeader.locator('[data-mobile-dock-more="true"]').click();
  const accountMenu=page.getByRole('dialog',{name:'Services & menu'});
  await expect(accountMenu.getByRole('button',{name:'Overview',exact:true})).toBeVisible();
+ const profile=accountMenu.getByRole('button',{name:'Profile',exact:true});
+ await expect(profile).toBeVisible();
+ const profileBounds=await profile.boundingBox();
+ expect(profileBounds).not.toBeNull();
+ expect(profileBounds!.width).toBeGreaterThanOrEqual(44);
+ expect(profileBounds!.height).toBeGreaterThanOrEqual(44);
 });
 
 test('public mobile navigation keeps floating pill tabs and EN/BN without account-only items',async({page})=>{
@@ -117,7 +123,10 @@ test('public information header and sections fit all requested widths',async({pa
   const overflow=await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);
   expect(overflow,'horizontal overflow at '+width).toBeLessThanOrEqual(2);
   if(width<960){
-    await expect(page.getByTestId('home2-root').getByRole('navigation',{name:'Home'})).toBeVisible();
+    const nav=page.getByTestId('home2-root').getByRole('navigation',{name:'Mobile primary navigation'});
+    await expect(nav).toBeVisible();
+    await expect(nav.getByRole('button',{name:'Home',exact:true})).toHaveAttribute('aria-current','page');
+    for(const label of ['Guide','Report','Pay tax'])await expect(nav.getByRole('button',{name:label,exact:true})).toBeVisible();
   }else{
     await expect(page.getByTestId('home2-card-guide-action')).toBeVisible();
   }
@@ -143,11 +152,10 @@ test('citizen navigation has no automated serious accessibility violations',asyn
 
 test('public guide remains reachable through the active desktop or mobile navigation',async({page})=>{
  await page.goto('/?action=landing');
- if(page.viewportSize()!.width<960) {
-   await page.getByTestId('home2-root').getByRole('navigation',{name:'Home'}).getByRole('button',{name:'Guide'}).click();
- } else {
-   await page.getByTestId('home2-card-guide-action').click();
- }
+ const guide=page.getByTestId('home2-root').getByTestId('home2-card-guide-action');
+ await expect(guide).toBeVisible();
+ await guide.click();
+ await expect(page).toHaveURL(/action=user_guide/);
  await expect(page.getByRole('heading',{name:'Sohojkor user guide'})).toBeVisible();
  await expect(page.locator('.citizen-public-hero__actions').getByRole('link',{name:'Log in'})).toHaveCount(0);
 });
@@ -189,34 +197,52 @@ test('taxpayer persistent mobile navigation remains usable at audited phone, tab
       const more=page.locator('[data-mobile-dock-more="true"]');
       await expect(more).toBeVisible();
       await more.click();
-      await expect(page.locator('#citizen-menu-dialog').getByRole('button',{name:'Travel tax',exact:true})).toBeVisible();
-      await page.locator('#citizen-menu-dialog').getByRole('button',{name:'Close'}).click();
+      const servicesMenu=page.locator('#citizen-menu-dialog');
+      await expect(servicesMenu.getByRole('button',{name:'Travel tax',exact:true})).toBeVisible();
+      const profile=servicesMenu.getByRole('button',{name:'Profile',exact:true});
+      await expect(profile).toBeVisible();
+      const profileBox=await profile.boundingBox();
+      expect(profileBox).not.toBeNull();
+      expect(profileBox!.width).toBeGreaterThanOrEqual(44);
+      expect(profileBox!.height).toBeGreaterThanOrEqual(44);
+      await servicesMenu.getByRole('button',{name:'Close'}).click();
 
       const headerMetrics=await page.evaluate(()=>{
         const header=document.querySelector<HTMLElement>('[data-testid="unified-top-nav"]');
         const brand=header?.querySelector<HTMLElement>('[data-testid="home2-header-brand"]');
         const notifications=header?.querySelector<HTMLElement>('[data-testid="unified-nav-notifications"]');
-        const profile=header?.querySelector<HTMLElement>('[data-testid="unified-nav-profile"]');
-        if(!header||!brand||!notifications||!profile)return null;
+        const menu=header?.querySelector<HTMLElement>('[data-mobile-dock-more="true"]');
+        if(!header||!brand||!notifications||!menu)return null;
         const hr=header.getBoundingClientRect();
         const br=brand.getBoundingClientRect();
         const nr=notifications.getBoundingClientRect();
-        const pr=profile.getBoundingClientRect();
-        const touchRects=[notifications,profile].map(b=>{
+        const mr=menu.getBoundingClientRect();
+        const touchRects=[menu,notifications].map(b=>{
           const r=b.getBoundingClientRect();
           return {label:b.getAttribute('aria-label')||b.textContent?.trim()||'',w:r.width,h:r.height};
         });
         const dockItems=[...document.querySelectorAll<HTMLElement>('.citizen-bottom-nav__item')];
-        const dockIcons=dockItems.map(i=>i.querySelector('svg')?.getBoundingClientRect().top??0);
+        const tabs=dockItems.filter(i=>i.classList.contains('taxpayer-mobile-dock__tab'));
+        const dockIcons=tabs.map(i=>i.querySelector('svg')?.getBoundingClientRect().top??0);
+        const payButton=dockItems.find(i=>i.classList.contains('taxpayer-mobile-dock__pay'));
+        const payIcon=payButton?.querySelector('svg');
+        const payRect=payButton?.getBoundingClientRect();
+        const payIconRect=payIcon?.getBoundingClientRect();
+        const centers=dockItems.map(i=>{const r=i.getBoundingClientRect();return r.top+r.height/2;});
+        const payAligned=Boolean(payButton&&payRect&&payIconRect&&(getComputedStyle(payButton).flexDirection==='column'
+          ? Math.abs(payIconRect.top-dockIcons[0])<=2
+          : Math.abs(payIconRect.top+payIconRect.height/2-(payRect.top+payRect.height/2))<=2));
         const dockClipped=dockItems.some(i=>{
           const s=i.querySelector('span');
           return s ? s.scrollWidth>s.clientWidth+1 : false;
         });
         const dockHeights=dockItems.map(i=>{const r=i.getBoundingClientRect();return {w:r.width,h:r.height};});
         return {
-          noOverlap:hr.left-1<=br.left && br.right<=nr.left+1 && nr.right<=pr.left+1 && pr.right<=hr.right+1,
+          noOverlap:hr.left-1<=mr.left && mr.right<=br.left+1 && br.right<=nr.left+1 && nr.right<=hr.right+1,
           touchRects,
-          dockIconSpread:dockIcons.length?Math.max(...dockIcons)-Math.min(...dockIcons):0,
+          dockIconSpread:dockIcons.length===3?Math.max(...dockIcons)-Math.min(...dockIcons):Infinity,
+          dockCenterSpread:centers.length===4?Math.max(...centers)-Math.min(...centers):Infinity,
+          payAligned,
           dockClipped,
           dockHeights,
         };
@@ -227,7 +253,9 @@ test('taxpayer persistent mobile navigation remains usable at audited phone, tab
         expect(t.w,'Control width >=44 at '+width+': '+t.label).toBeGreaterThanOrEqual(44);
         expect(t.h,'Control height >=44 at '+width+': '+t.label).toBeGreaterThanOrEqual(44);
       }
-      expect(headerMetrics!.dockIconSpread,'Bottom dock icons align on one horizontal row at '+width).toBeLessThanOrEqual(2);
+      expect(headerMetrics!.dockIconSpread,'Navigation tab icons align on one horizontal row at '+width).toBeLessThanOrEqual(2);
+      expect(headerMetrics!.dockCenterSpread,'All four dock hit targets share a centerline at '+width).toBeLessThanOrEqual(2);
+      expect(headerMetrics!.payAligned,'Pay icon follows the approved row/column layout at '+width).toBe(true);
       expect(headerMetrics!.dockClipped,'Bottom dock labels must wrap without horizontal clipping at '+width).toBe(false);
       for(const d of headerMetrics!.dockHeights){
         expect(d.w).toBeGreaterThanOrEqual(44);
@@ -238,17 +266,38 @@ test('taxpayer persistent mobile navigation remains usable at audited phone, tab
     }
     if(width<=900) {
       const header=page.locator('.citizen-header');
-      await page.evaluate(()=>window.scrollTo(0,450));
-      await expect(header).not.toHaveClass(/citizen-header--hidden/);
-      await expect(header).not.toHaveAttribute('inert','');
-      await expect(header).toBeVisible();
       const bottomNav=page.locator('.citizen-bottom-nav');
       await expect(bottomNav).toBeVisible();
-      for(const name of ['Home','Beneficiaries','Activity']) await expect(bottomNav.getByRole('button',{name})).toBeVisible();
-      await expect(header.locator('[data-mobile-dock-more="true"]')).toBeVisible();
+      for(const name of ['Home','Beneficiaries','Activity']) await expect(bottomNav.getByRole('button',{name,exact:true})).toBeVisible();
       await expect(bottomNav.getByRole('button',{name:'Pay — select payment type'})).toHaveText('Pay tax');
-      await expect(page.locator('.citizen-corners')).toHaveCount(0);
-      await page.screenshot({path:'test-results/screenshots/taxpayer-persistent-'+width+'.png',fullPage:false});
+      await page.emulateMedia({reducedMotion:'reduce'});
+      await page.evaluate(()=>{
+        const spacer=document.createElement('div');
+        spacer.style.height='1000px';spacer.setAttribute('aria-hidden','true');
+        document.querySelector('main#main-content')!.append(spacer);
+        window.scrollTo(0,450);
+      });
+      await expect.poll(()=>page.evaluate(()=>window.scrollY)).toBeGreaterThan(145);
+      const compact=page.getByTestId('mobile-compact-nav');
+      await expect(compact).toBeVisible();
+      await expect(header).toHaveAttribute('inert','');
+      await expect(header).toBeHidden();
+      await expect(bottomNav).toHaveCount(0);
+      for(const name of ['Open menu','Notifications','Home','Pay — select payment type']){
+        const control=compact.getByRole('button',{name,exact:true});
+        await expect(control).toBeVisible();
+        const box=await control.boundingBox();
+        expect(box).not.toBeNull();
+        expect(box!.width).toBeGreaterThanOrEqual(44);
+        expect(box!.height).toBeGreaterThanOrEqual(44);
+      }
+      await page.screenshot({path:'test-results/screenshots/taxpayer-compact-'+width+'.png',fullPage:false});
+      await compact.getByRole('button',{name:'Home',exact:true}).click();
+      await expect.poll(()=>page.evaluate(()=>window.scrollY)).toBeLessThan(64);
+      await expect(header).toBeVisible();
+      await expect(header).not.toHaveAttribute('inert','');
+      await expect(bottomNav).toBeVisible();
+      await expect(compact).toHaveCount(0);
     } else if (width >= 1440) {
       await expect(page.getByRole('complementary',{name:'Taxpayer desktop navigation'})).toBeVisible();
       await expect(page.getByRole('navigation',{name:'Main navigation'})).toBeHidden();
@@ -316,19 +365,20 @@ test('taxpayer mobile header, persistent dock and two-tier full-width menu are a
  await page.getByRole('button',{name:'Explore taxpayer workspace'}).click();
  const header=page.getByTestId('unified-top-nav');
  await expect(header.getByRole('button',{name:'Notifications'})).toBeVisible();
- await expect(header.getByRole('button',{name:'Profile',exact:true})).toBeVisible();
+ await expect(header.getByRole('button',{name:'Profile',exact:true})).toHaveCount(0);
  const bounds=await page.evaluate(()=>{
    const bar=document.querySelector('[data-testid="unified-top-nav"]')!.getBoundingClientRect();
    const brand=document.querySelector('[data-testid="unified-top-nav"] [data-testid="home2-header-brand"]')!.getBoundingClientRect();
    const notice=document.querySelector('[data-testid="unified-nav-notifications"]')!.getBoundingClientRect();
-   const profile=document.querySelector('[data-testid="unified-nav-profile"]')!.getBoundingClientRect();
-   return {barHeight:bar.height,barRight:bar.right,brand,notice,profile};
+   const menu=document.querySelector('[data-testid="unified-top-nav"] [data-mobile-dock-more="true"]')!.getBoundingClientRect();
+   return {barHeight:bar.height,barLeft:bar.left,barRight:bar.right,brand,notice,menu};
  });
  expect(bounds.barHeight).toBeGreaterThanOrEqual(60);
+ expect(bounds.menu.left).toBeGreaterThanOrEqual(bounds.barLeft-1);
+ expect(bounds.menu.right).toBeLessThanOrEqual(bounds.brand.left+1);
  expect(bounds.brand.right).toBeLessThanOrEqual(bounds.notice.left+1);
- expect(bounds.notice.right).toBeLessThanOrEqual(bounds.profile.left+1);
- expect(bounds.profile.right).toBeLessThanOrEqual(bounds.barRight+1);
- for (const rect of [bounds.notice, bounds.profile]) {
+ expect(bounds.notice.right).toBeLessThanOrEqual(bounds.barRight+1);
+ for (const rect of [bounds.notice, bounds.menu]) {
    expect(rect.width).toBeGreaterThanOrEqual(44);
    expect(rect.height).toBeGreaterThanOrEqual(44);
  }
@@ -338,6 +388,12 @@ test('taxpayer mobile header, persistent dock and two-tier full-width menu are a
  await expect(dialog.getByRole('navigation',{name:'Services navigation'})).toBeVisible();
  await expect(dialog.getByRole('region',{name:'Language and account'})).toBeVisible();
  await expect(dialog.getByRole('button',{name:'Exit workspace'})).toBeVisible();
+ const profile=dialog.getByRole('button',{name:'Profile',exact:true});
+ await expect(profile).toBeVisible();
+ const profileBounds=await profile.boundingBox();
+ expect(profileBounds).not.toBeNull();
+ expect(profileBounds!.height).toBeGreaterThanOrEqual(44);
+ expect(profileBounds!.width).toBeGreaterThanOrEqual(44);
  const edge=await dialog.boundingBox();
  expect(edge).not.toBeNull();
  expect(Math.abs(edge!.x)).toBeLessThanOrEqual(1);
@@ -347,15 +403,26 @@ test('taxpayer mobile header, persistent dock and two-tier full-width menu are a
  await expect(page.getByRole('dialog',{name:'সেবা ও মেনু'}).getByRole('navigation',{name:'সেবার নেভিগেশন'})).toBeVisible();
  await page.getByRole('dialog',{name:'সেবা ও মেনু'}).getByRole('button',{name:'English'}).click();
  await dialog.getByRole('button',{name:'Close'}).click();
- await page.evaluate(()=>window.scrollTo(0,500));
- await expect(header).not.toHaveClass(/citizen-header--hidden/);
- await expect(header).not.toHaveAttribute('inert','');
  const bottomNav=page.locator('.citizen-bottom-nav');
  await expect(bottomNav).toBeVisible();
- for(const name of ['Home','Beneficiaries','Activity'])await expect(bottomNav.getByRole('button',{name})).toBeVisible();
- await expect(header.locator('[data-mobile-dock-more="true"]')).toBeVisible();
+ for(const name of ['Home','Beneficiaries','Activity'])await expect(bottomNav.getByRole('button',{name,exact:true})).toBeVisible();
  await expect(bottomNav.getByRole('button',{name:'Pay — select payment type'})).toHaveText('Pay tax');
- await expect(page.locator('.citizen-corners')).toHaveCount(0);
+ await page.emulateMedia({reducedMotion:'reduce'});
+ await page.evaluate(()=>{
+   const spacer=document.createElement('div');spacer.style.height='1000px';spacer.setAttribute('aria-hidden','true');
+   document.querySelector('main#main-content')!.append(spacer);window.scrollTo(0,500);
+ });
+ await expect.poll(()=>page.evaluate(()=>window.scrollY)).toBeGreaterThan(145);
+ const compact=page.getByTestId('mobile-compact-nav');
+ await expect(compact).toBeVisible();
+ await expect(header).toHaveAttribute('inert','');
+ await expect(header).toBeHidden();
+ await expect(bottomNav).toHaveCount(0);
+ for(const name of ['Open menu','Notifications','Home','Pay — select payment type'])await expect(compact.getByRole('button',{name,exact:true})).toBeVisible();
+ await compact.getByRole('button',{name:'Home',exact:true}).click();
+ await expect(header).toBeVisible();
+ await expect(bottomNav).toBeVisible();
+ await expect(compact).toHaveCount(0);
  await expect(bottomNav.locator('.citizen-bottom-nav__item--pay')).toBeVisible();
 });
 

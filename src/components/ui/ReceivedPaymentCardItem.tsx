@@ -10,7 +10,7 @@ export interface ReceivedPaymentCardItemProps {
   facilitatedByLabel: string;
   assessmentYearLabel: string;
   dateTimeLabel: string;
-  createdAt?: string;
+  dateTime: string;
   language: Language;
   canReport?: boolean;
   busy?: boolean;
@@ -27,7 +27,7 @@ export function ReceivedPaymentCardItem({
   facilitatedByLabel,
   assessmentYearLabel,
   dateTimeLabel,
-  createdAt,
+  dateTime,
   language,
   canReport = false,
   busy = false,
@@ -43,7 +43,8 @@ export function ReceivedPaymentCardItem({
     <article
       data-testid="received-payment-card"
       data-payment-id={paymentId}
-      className="space-y-2 rounded-2xl border border-taxpay-border bg-white p-3"
+      data-received-payment-id={paymentId}
+      className="space-y-3 rounded-2xl border border-taxpay-border bg-white p-4"
     >
       <div className="flex flex-wrap items-start justify-between gap-2">
         <h3 className="text-[15px] font-semibold text-taxpay-text">{title}</h3>
@@ -60,12 +61,10 @@ export function ReceivedPaymentCardItem({
         </div>
         <div>
           <dt className="text-taxpay-muted">{tr('Date & time', 'তারিখ ও সময়')}</dt>
-          <dd className="font-normal text-taxpay-text">
-            {createdAt ? <time dateTime={createdAt}>{dateTimeLabel}</time> : dateTimeLabel}
-          </dd>
+          <dd className="font-normal text-taxpay-text"><time dateTime={dateTime}>{dateTimeLabel}</time></dd>
         </div>
       </dl>
-      <div className="received-payment-card__actions flex flex-nowrap items-center justify-end gap-2">
+      <div className="received-payment-card__actions flex flex-nowrap items-stretch justify-end gap-2 pt-1">
         {canReport && onReport && (
           <UiButton
             ref={reportButtonRef}
@@ -73,10 +72,11 @@ export function ReceivedPaymentCardItem({
             variant="outline"
             disabled={busy}
             onClick={onReport}
+            aria-label={tr('Report payment', 'পেমেন্ট রিপোর্ট করুন')}
             className="receipt-view__action receipt-view__action--secondary"
           >
             <Flag size={16} aria-hidden="true" />
-            <span>{tr('Report payment', 'পেমেন্ট রিপোর্ট করুন')}</span>
+            <span>{tr('Report', 'রিপোর্ট করুন')}</span>
           </UiButton>
         )}
         <UiButton

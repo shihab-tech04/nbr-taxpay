@@ -16,7 +16,7 @@ test('All Tax Payments benefit opens the approved parallel chooser', async ({ pa
   await root.locator('[data-benefit="payments"]').click();
   const dialog = page.getByRole('dialog', { name: 'Pay Tax' });
   await expect(dialog).toBeVisible();
-  await expect(dialog.getByText('User ID')).toBeVisible();
+  await expect(dialog.getByLabel('TIN',{exact:true})).toBeVisible();
   await expect(dialog.getByText('Password', { exact: true })).toBeVisible();
   await expect(dialog.getByRole('button', { name: 'Walk-in Payment' })).toBeVisible();
   await expect(dialog.getByRole('button', { name: 'Login' })).toBeDisabled();
@@ -459,7 +459,9 @@ test('benefit cards adapt to mobile and keep Bengali mobile bottom navigation in
   await expect(root.locator('[data-benefit]')).toHaveCount(7);
   await expect(root.locator('[data-benefit="certificates"] h3')).toHaveText('কর সনদ');
   await expect(root.locator('[data-benefit="saved-drafts"] h3')).toHaveText('সংরক্ষিত খসড়া');
-  await expect(root.getByRole('navigation', { name: 'হোম' })).toBeVisible();
+  const dock = root.getByRole('navigation', { name: 'মোবাইল প্রধান নেভিগেশন', exact: true });
+  await expect(dock).toBeVisible();
+  await expect(dock.getByRole('button', {name:'হোম', exact:true})).toHaveAttribute('aria-current','page');
   await expect(root.getByTestId('home2-record-heading').getByRole('heading', { name: 'পেমেন্ট রেকর্ড খুঁজুন' })).toBeVisible();
   const sizes = await page.evaluate(() => ({
     document: document.documentElement.scrollWidth,

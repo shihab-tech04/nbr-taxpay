@@ -1,3 +1,4 @@
+import { testLoginTin } from '../testLoginTin';
 import { expect, test } from '@playwright/test';
 import { openPublicInformationFromDefaultHome } from './public-default-shell';
 
@@ -157,9 +158,21 @@ test('mobile Pay Tax sheet stays bottom-fixed and grows with each existing choic
 test('mobile Help bottom sheet closes by Escape and backdrop without changing navigation', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto('/?action=home-2');
-  const dock = page.getByTestId('public-unified-bottom-nav');
+  const home = page.getByTestId('home2-root');
+  const dock = home.getByTestId('public-unified-bottom-nav');
   await expect(dock).toBeVisible();
-  await page.getByTestId('home2-card-chat-action').click();
+  const chat = home.getByTestId('home2-card-chat-action');
+  // Opening the below-fold help card scrolls the approved dock into its
+  // compact corner state. Both states retain Home and Pay tax.
+  const activeNav = home.locator('[data-testid="public-unified-bottom-nav"]:visible, [data-testid="public-mobile-compact-nav"]:visible');
+  const verifyNavigation = async () => {
+    await expect(page).toHaveURL(/action=home-2/);
+    await expect(activeNav).toHaveCount(1);
+    await expect(activeNav.getByRole('button', { name: 'Home', exact: true })).toHaveAttribute('aria-current', 'page');
+    await expect(activeNav.getByRole('button', { name: 'Pay tax', exact: true })).toBeVisible();
+    await expect(chat).toBeFocused();
+  };
+  await chat.click();
   const dialog = page.locator('#public-help-panel');
   await expect(dialog).toBeVisible();
   const rect = await dialog.boundingBox();
@@ -171,12 +184,15 @@ test('mobile Help bottom sheet closes by Escape and backdrop without changing na
   await expect(dialog.getByRole('button', { name: 'Close chat' })).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(dialog).toHaveCount(0);
-  await expect(dock).toBeVisible();
-  await page.getByTestId('home2-card-chat-action').click();
+  await verifyNavigation();
+  await chat.click();
   await expect(dialog).toBeVisible();
   await page.locator('.public-help-backdrop').click({ position: { x: 5, y: 5 } });
   await expect(dialog).toHaveCount(0);
-  await expect(dock.getByRole('button', { name: 'Pay tax', exact: true })).toBeVisible();
+  await verifyNavigation();
+  await activeNav.getByRole('button', { name: 'Pay tax', exact: true }).click();
+  await expect(page.getByRole('dialog', { name: 'Pay Tax' })).toBeVisible();
+  await expect(page).toHaveURL(/action=home-2/);
 });
 
 test('public desktop header is unchanged, with no mobile navigation duplication', async ({ page }) => {
@@ -198,7 +214,7 @@ test('signed-in mobile continues to use its existing private shell after login',
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto('/?action=taxpayer_login');
   const login = page.getByRole('dialog', { name: 'Login to your sohojkor account' });
-  await login.getByRole('textbox', { name: 'User ID' }).fill('user1');
+  await login.locator('#taxpayer-login-user-id').fill(testLoginTin('user1'));
   await login.getByLabel('Password', { exact: true }).fill('user1');
   await login.getByRole('button', { name: 'Login' }).click();
   await expect(page).toHaveURL(/action=taxpayer_home/);

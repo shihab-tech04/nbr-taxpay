@@ -1,3 +1,4 @@
+import { testLoginTin } from '../testLoginTin';
 import { mockPublishedBannerCms } from './mock-published-banners';
 import { expect, test } from '@playwright/test';
 import {openPublicInformationFromDefaultHome} from './public-default-shell';
@@ -75,7 +76,7 @@ test('a signed-in account returning to public home sees notification and profile
   test.skip(info.project.name!=='desktop-1280','One desktop journey covers the shared session transition');
   await page.setViewportSize({width:1600,height:900});
   await page.goto('/?action=taxpayer_login');
-  await page.getByLabel('User ID').fill('user1');
+  await page.getByLabel('TIN',{exact:true}).fill(testLoginTin('user1'));
   await page.getByLabel('Password',{exact:true}).fill('user1');
   await page.getByRole('dialog').getByRole('button',{name:'Login'}).click();
   await expect(page.getByRole('heading',{name:'Overview'})).toBeVisible();
@@ -115,7 +116,7 @@ test('a signed-in account returning to public home sees notification and profile
 test('signed-in public mobile uses the existing private-style header, shared sheet and account actions',async({page},info)=>{
   test.skip(info.project.name!=='mobile-320','One runner tests the tightest mobile layout');
   await page.goto('/?action=taxpayer_login');
-  await page.getByLabel('User ID').fill('user1');
+  await page.getByLabel('TIN',{exact:true}).fill(testLoginTin('user1'));
   await page.getByLabel('Password',{exact:true}).fill('user1');
   await page.getByRole('dialog').getByRole('button',{name:'Login'}).click();
   await page.getByTestId('home2-header-brand').click();
@@ -129,13 +130,22 @@ test('signed-in public mobile uses the existing private-style header, shared she
     await page.setViewportSize({width,height:812});
     await openPublicInformationFromDefaultHome(page);
     const header=page.getByTestId('unified-top-nav');
-    await expect(header.getByRole('button',{name:'Notifications'})).toBeVisible();
+    await expect(header.getByRole('button',{name:'Notifications'})).toHaveCount(0);
+    await expect(header.getByRole('button',{name:'Profile',exact:true})).toHaveCount(0);
     await expect(header.getByTestId('home2-header-brand')).toBeVisible();
+    await expect(header.getByRole('button',{name:'Dashboard',exact:true})).toBeVisible();
     const overflowPublic=await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);
     expect(overflowPublic,'public user guide horizontal overflow at '+width).toBeLessThanOrEqual(2);
-    await header.getByRole('button',{name:'Profile'}).click();
-    await page.locator('[data-mobile-dock-more="true"]').click();
+    await header.getByRole('button',{name:'Open menu',exact:true}).click();
     const menu=page.getByRole('dialog',{name:'Services & menu'});
+    await expect(menu.getByRole('button',{name:'Notifications',exact:true})).toBeVisible();
+    await expect(menu.getByRole('button',{name:'Profile',exact:true})).toBeVisible();
+    await menu.getByRole('button',{name:'Profile',exact:true}).click();
+    await expect(page).toHaveURL(/action=account_profile/);
+    await expect(page.locator('.taxpay-taxpayer-reference')).toBeVisible();
+    await openPublicInformationFromDefaultHome(page);
+    await page.getByTestId('unified-top-nav').getByRole('button',{name:'Open menu',exact:true}).click();
+    await expect(menu).toBeVisible();
     await expect(menu.getByRole('button',{name:'Beneficiaries'})).toBeVisible();
     await expect(menu.getByRole('button',{name:'Log out'})).toBeVisible();
     await menu.getByRole('button',{name:'Close'}).click();
@@ -171,7 +181,7 @@ test.beforeEach(async ({ page }) => { await mockPublishedBannerCms(page); });
 test('mobile Services & menu sign-out is readable and actually ends the preview session', async ({ page }, info) => {
   test.skip(!['mobile-320','mobile-375'].includes(info.project.name), 'Mobile signed-in menu regression');
   await page.goto('/?action=taxpayer_login');
-  await page.getByLabel('User ID').fill('user1');
+  await page.getByLabel('TIN',{exact:true}).fill(testLoginTin('user1'));
   await page.getByLabel('Password', { exact: true }).fill('user1');
   await page.getByRole('dialog').getByRole('button', { name: 'Login' }).click();
   await expect(page.getByRole('heading', { name: 'Overview' })).toBeVisible();

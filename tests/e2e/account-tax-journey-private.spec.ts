@@ -119,7 +119,11 @@ test('verified account sees only real owner review events and correct chronologi
   await expect(timeline).not.toContainText('Tax credit recognized');
   await items.nth(1).getByText('View event details').click();
   await expect(items.nth(1)).toContainText('OFFICER INFO REQUESTED');
-  await page.getByRole('combobox',{name:'Journey assessment year'}).selectOption('all');
+  await timeline.getByRole('button',{name:'Filter',exact:true}).click();
+  const yearFilter=timeline.getByRole('combobox',{name:'Journey assessment year'});
+  await expect(yearFilter).toBeVisible();
+  await yearFilter.selectOption('all');
+  await expect(yearFilter).toHaveValue('all');
   await page.reload();
   await expect(page.getByTestId('account-tax-journey').getByRole('listitem')).toHaveCount(2);
 });
@@ -130,7 +134,10 @@ test('signed-in account with no records never invents financial events',async({p
   const timeline=page.getByTestId('account-tax-journey');
   await expect(timeline).toBeVisible();
   await expect(timeline.getByRole('list',{name:'অ্যাকাউন্টের পর্যালোচনা ঘটনাক্রম'})).toHaveCount(0);
-  await expect(timeline.getByRole('status')).toContainText('কোনো নথিভুক্ত');
+  const emptyReviewState=timeline.getByRole('status').filter({hasText:'এই নির্বাচনের জন্য কোনো নথিভুক্ত পর্যালোচনা কার্যক্রম নেই।'});
+  await expect(emptyReviewState).toHaveCount(1);
+  await expect(emptyReviewState).toBeVisible();
+  await expect(timeline.getByRole('alert')).toHaveCount(0);
   await expect(page.getByRole('heading',{name:'সংশ্লিষ্ট সেবা',exact:true})).toHaveCount(0);
   await expect(page.getByRole('navigation',{name:'করসেবা'})).toHaveCount(0);
 });
@@ -326,12 +333,12 @@ for(const language of ['en','bn'] as const){
       await page.goto('/?action=history&lang='+language);
       const history=page.getByTestId('beneficiary-payment-history');
       await expect(history).toBeVisible();
-      await expect(history).toContainText(travelHistoryId);
+      await history.getByRole('searchbox').fill(travelHistoryId);
       await expect(claimedSessionIds).toEqual([guestSessionId]);
       const mobile=(page.viewportSize()?.width??1280)<768;
       const record=mobile
-        ?history.getByTestId('beneficiary-payment-mobile-cards').locator(':scope > li').filter({hasText:travelHistoryId})
-        :history.getByRole('row').filter({hasText:travelHistoryId});
+        ?history.getByTestId('beneficiary-payment-mobile-cards').locator(':scope > li')
+        :history.locator('tbody tr[data-clickable-row="true"]:visible');
       await expect(record).toHaveCount(1);
       await record.click();
       const dialog=page.getByRole('dialog');
@@ -354,11 +361,11 @@ for(const language of ['en','bn'] as const){
       await page.reload();
       const recovered=page.getByTestId('beneficiary-payment-history');
       await expect(recovered).toBeVisible();
-      await expect(recovered).toContainText(travelHistoryId);
+      await recovered.getByRole('searchbox').fill(travelHistoryId);
       const recoveredRecord=mobile
         ?recovered.getByTestId('beneficiary-payment-mobile-cards').locator(':scope > li')
-          .filter({hasText:travelHistoryId})
-        :recovered.getByRole('row').filter({hasText:travelHistoryId});
+          
+        :recovered.locator('tbody tr[data-clickable-row="true"]:visible');
       await expect(recoveredRecord).toHaveCount(1);
       await recoveredRecord.click();
       const recoveredDialog=page.getByRole('dialog');
@@ -371,7 +378,8 @@ for(const language of ['en','bn'] as const){
       // Sign out through the existing account screen, then re-enter the same owner
       // session while keeping the opaque guest session that was claimed above.
       await page.goto('/?action=account_profile&lang='+language);
-      const signOut=page.locator('#main-content').getByRole('button',{name:language==='bn'?'লগআউট':'Log out',exact:true});
+      if(mobile)await page.getByRole('button',{name:language==='bn'?'মেনু খুলুন':'Open menu',exact:true}).click();
+      const signOut=(mobile?page.locator('#citizen-menu-dialog'):page.locator('.taxpayer-reference-rail-bottom')).getByRole('button',{name:language==='bn'?'লগআউট':'Log out',exact:true});
       await expect(signOut).toBeVisible();
       await signOut.click();
       await expect(page).toHaveURL(/(?:[?&]action=home-2|\/$)/);
@@ -383,7 +391,7 @@ for(const language of ['en','bn'] as const){
       await page.goto('/?action=history&lang='+language);
       await expect.poll(()=>page.evaluate(()=>localStorage.getItem('sb-nbr-taxpay-test-auth-token'))).toBeNull();
       await expect(page.locator('#public-home-title')).toBeVisible();
-      await expect(page.getByRole('button',{name:language==='bn'?'ইউজার আইডি দিয়ে নমুনা অ্যাকাউন্ট দেখুন':'Use User ID (sample account)'})).toBeVisible();
+      await expect(page.getByRole('button',{name:language==='bn'?'টিআইএন দিয়ে নমুনা অ্যাকাউন্ট দেখুন':'Use TIN (sample account)'})).toBeVisible();
       await expect(page.locator('.taxpayer-reference-rail')).toHaveCount(0);
       await expect(page.getByTestId('beneficiary-payment-history')).toHaveCount(0);
       await expect(page.getByTestId('payment-certificate-document')).toHaveCount(0);
@@ -395,12 +403,12 @@ for(const language of ['en','bn'] as const){
       await page.goto('/?action=history&lang='+language);
       const relogged=page.getByTestId('beneficiary-payment-history');
       await expect(relogged).toBeVisible();
-      await expect(relogged).toContainText(travelHistoryId);
+      await relogged.getByRole('searchbox').fill(travelHistoryId);
       await expect(claimedSessionIds).toEqual([guestSessionId,guestSessionId,guestSessionId]);
       const restoredRecord=mobile
         ?relogged.getByTestId('beneficiary-payment-mobile-cards').locator(':scope > li')
-          .filter({hasText:travelHistoryId})
-        :relogged.getByRole('row').filter({hasText:travelHistoryId});
+          
+        :relogged.locator('tbody tr[data-clickable-row="true"]:visible');
       await expect(restoredRecord).toHaveCount(1);
       await restoredRecord.click();
       const restoredDialog=page.getByRole('dialog');
@@ -471,11 +479,17 @@ for(const language of ['en','bn'] as const){
       await expect(history).toBeVisible();
       const mobile=(page.viewportSize()?.width??1280)<768;
       await expect(history.getByTestId(mobile?'account-pay-again-mobile':'account-pay-again-desktop')).toHaveCount(0);
-      const entry=mobile?history.getByTestId('beneficiary-payment-mobile-cards').locator('li').filter({hasText:repeatableAdvancePayment.id}):history.getByRole('row').filter({hasText:repeatableAdvancePayment.id});
+      // The compact six-column grid is searchable by exact SQL payment ID.
+      await history.getByRole('searchbox').fill(repeatableAdvancePayment.id);
+      const entry=mobile?history.getByTestId('beneficiary-payment-mobile-cards').locator(':scope > li[role="button"]'):history.locator('tbody tr[data-clickable-row="true"]:visible');
+      await expect(entry).toHaveCount(1);
       await expect(entry).toBeVisible();
       await expect(entry.locator('button')).toHaveCount(0);
       await entry.click();
-      const repeat=page.getByRole('dialog').getByTestId('account-pay-again-receipt');
+      const receiptDialog=page.getByRole('dialog');
+      await expect(receiptDialog.getByTestId('payment-certificate-document')).toBeVisible();
+      await expect(receiptDialog).toContainText(repeatableAdvancePayment.id);
+      const repeat=receiptDialog.getByTestId('account-pay-again-receipt');
       await expect(repeat).toBeEnabled();
       await repeat.click();
       const copied=page.getByTestId('pay-again-reuse-notice');
@@ -500,7 +514,8 @@ for(const language of ['en','bn'] as const){
     const desktop=info.project.name==='desktop-1280';
     const reviews=page.getByTestId(desktop?'authenticated-review-notification-register':'authenticated-review-notification-cards');
     const drafts=page.getByTestId(desktop?'authenticated-draft-notification-register':'authenticated-draft-notification-cards');
-    const reviewRows=desktop?reviews.locator('tbody tr'):reviews.getByRole('listitem');
+    // Interactive mobile review cards expose role=button; saved drafts remain list items.
+    const reviewRows=desktop?reviews.locator('tbody tr[data-clickable-row="true"]'):reviews.locator(':scope > li[role="button"]');
     await expect(reviewRows).toHaveCount(2);
     await expect(desktop?drafts.locator('tbody tr'):drafts.getByRole('listitem')).toHaveCount(1);
     await expect(reviews).toContainText(request.id);
@@ -525,7 +540,8 @@ for(const language of ['en','bn'] as const){
     await page.screenshot({path:'test-results/screenshots/taxpay-auth-notifications-'+language+'-'+info.project.name+'.png',
       animations:'disabled'});
     const correctionLink=reviews.getByRole('button',{name:language==='bn'
-      ?'সংশোধন মামলা খুলুন: SYN-OWNER-REF-001':'Open correction case: SYN-OWNER-REF-001'});
+      ?'সংশোধন মামলা খুলুন: SYN-OWNER-REF-001':'Open correction case: SYN-OWNER-REF-001',exact:true});
+    await expect(correctionLink).toHaveCount(1);
     await expect(correctionLink).toBeVisible();
     await correctionLink.click();
     await expect(page).toHaveURL(/action=corrections/);
@@ -541,8 +557,14 @@ for(const language of ['en','bn'] as const){
     const allCaseRows=desktop?allCorrections.locator('tbody tr'):allCorrections.locator(':scope > li');
     await expect(allCaseRows).toHaveCount(2);
     await expect(allCorrections).toContainText('SYN-OTHER-REF-002');
-    await allCaseRows.first().click();
-    await expect(page.getByRole('dialog')).toContainText('Review supplied evidence');
+    const ownerCase=allCaseRows.filter({hasText:'SYN-OWNER-REF-001'});
+    await expect(ownerCase).toHaveCount(1);
+    await ownerCase.click();
+    const caseDialog=page.getByRole('dialog');
+    await expect(caseDialog).toContainText(correctionInquiryId);
+    await expect(caseDialog).toContainText('SYN-OWNER-REF-001');
+    await expect(caseDialog).toContainText('Review supplied evidence');
+    await expect(caseDialog).not.toContainText('SYN-OTHER-REF-002');
     await page.keyboard.press('Escape');
     await page.getByRole('searchbox',{name:language==='bn'?'অনুসন্ধান খুঁজুন':'Search review inquiries'})
       .fill('not-the-reference');

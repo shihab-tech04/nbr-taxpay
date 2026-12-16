@@ -1,3 +1,4 @@
+import { testLoginTin } from '../testLoginTin';
 import {expect,test} from '@playwright/test';
 
 const capability='A'.repeat(43);
@@ -33,7 +34,7 @@ async function mockAccount(page:import('@playwright/test').Page, userId:PreviewU
       body:JSON.stringify({success:true,simulationOnly:true,data:items})});
   });
   await page.goto('/?action=taxpayer_login');
-  await page.getByRole('textbox',{name:'User ID'}).fill(userId);
+  await page.getByLabel('TIN',{exact:true}).fill(testLoginTin(userId));
   await page.getByLabel('Password',{exact:true}).fill(userId);
   await page.getByTestId('taxpayer-login-submit').click();
   const otp=page.getByTestId('demo-otp-input');
@@ -293,7 +294,7 @@ async function installScopedMultiAccountMock(
 
 async function loginAsPreviewUser(page: import('@playwright/test').Page, userId: string) {
   await page.goto('/?action=taxpayer_login');
-  await page.getByRole('textbox', { name: 'User ID' }).fill(userId);
+  await page.getByLabel('TIN',{exact:true}).fill(testLoginTin(userId));
   await page.getByLabel('Password', { exact: true }).fill(userId);
   await page.getByTestId('taxpayer-login-submit').click();
   const otp = page.getByTestId('demo-otp-input');
@@ -529,7 +530,7 @@ test('DASH-01: real UI payment submission reconciles Dashboard, History, Receive
   if (await langBtnDesktop.isVisible()) {
     await langBtnDesktop.click();
   } else {
-    await page.locator('[data-mobile-dock-more="true"]').click();
+    await page.locator('[data-mobile-dock-more="true"]:visible:not([inert] *)').click();
     await page.getByRole('dialog', { name: 'Services & menu' }).getByRole('button', { name: 'বাংলা', exact: true }).click();
     await page.getByRole('dialog', { name: 'সেবা ও মেনু' }).getByRole('button', { name: 'বন্ধ করুন' }).click();
   }

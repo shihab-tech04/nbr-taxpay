@@ -259,8 +259,7 @@ export const GuestPayment: React.FC<GuestPaymentProps> = ({
   ];
   const batchTaxpayers: OtherTaxTaxpayer[] = forSelf === false && oneTimeTaxpayer
     ? [...savedBatchTaxpayers, oneTimeTaxpayer] : savedBatchTaxpayers;
-  const entityTypeForTin = (value: string) =>
-    demoIncomeTaxTypeForTin(value) ?? (unifiedAccountSelection && availableSavedTins?.includes(value) ? 'NON_COMPANY' : null);
+  const entityTypeForTin = demoIncomeTaxTypeForTin;
   const primaryOneTimeRecipient: OtherTaxTaxpayer | null =
     signedInBeneficiarySelection && activeOneTimeRecipient?.tin === taxpayerTin && !oneTimeTaxpayer
       ? { id: 'primary', tin: taxpayerTin, name: activeOneTimeRecipient.nameEn } : null;

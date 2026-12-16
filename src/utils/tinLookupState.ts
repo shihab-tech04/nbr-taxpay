@@ -69,7 +69,7 @@ export function resolveUnifiedTaxpayerSearch(params: {
       nameEn,
       nameBn,
       source: 'beneficiary',
-      classification: resolveClassification(trimmed) ?? 'NON_COMPANY',
+      classification: resolveClassification(trimmed),
       listName: savedMatch.listName ?? null,
     };
   }
@@ -80,7 +80,7 @@ export function resolveUnifiedTaxpayerSearch(params: {
       nameEn: dbMatch?.nameEn || ownProfile.name,
       nameBn: dbMatch?.nameBn || ownProfile.name,
       source: 'self',
-      classification: resolveClassification(trimmed) ?? 'NON_COMPANY',
+      classification: resolveClassification(trimmed),
     };
   }
 

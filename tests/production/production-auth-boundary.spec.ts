@@ -1,3 +1,4 @@
+import { testLoginTin } from '../testLoginTin';
 import { expect, test } from '@playwright/test';
 
 // CI route/auth checks must not download large live CMS artworks; app fallback stays intact.
@@ -11,18 +12,18 @@ test.beforeEach(async ({ page }) => {
 const site = '/nbr-taxpay/';
 const privateRoutes = ['taxpayer_home', 'dashboard', 'history', 'ledger', 'account_profile', 'account_notifications', 'beneficiaries', 'services'];
 
-test('the public TaxPay login restores the approved User ID/password modal', async ({ page }) => {
+test('the public TaxPay login restores the approved TIN/password modal', async ({ page }) => {
   await page.goto(site + '?action=taxpayer_login');
   const dialog = page.getByRole('dialog', { name: 'Login to your sohojkor account' });
   await expect(dialog).toBeVisible();
-  await expect(dialog.getByLabel('User ID',{exact:true})).toBeVisible();
+  await expect(dialog.getByLabel('TIN',{exact:true})).toBeVisible();
   await expect(dialog.getByLabel('Password',{exact:true})).toBeVisible();
   await expect(dialog.getByRole('textbox',{name:'Email address'})).toHaveCount(0);
   await expect(dialog.getByRole('button',{name:'Login',exact:true})).toBeDisabled();
-  await dialog.getByLabel('User ID',{exact:true}).fill('invalid-user');
+  await dialog.getByLabel('TIN',{exact:true}).fill('012345678901');
   await dialog.getByLabel('Password',{exact:true}).fill('invalid-password');
   await dialog.getByRole('button',{name:'Login',exact:true}).click();
-  await expect(dialog.getByRole('alert')).toContainText('Incorrect User ID or password');
+  await expect(dialog.getByRole('alert')).toContainText('Incorrect TIN or password');
 });
 
 test('query strings cannot sign in a taxpayer or reveal private Beneficiaries',async({page})=>{
@@ -34,13 +35,21 @@ test('query strings cannot sign in a taxpayer or reveal private Beneficiaries',a
     await expect(page.getByTestId('beneficiaries-page')).toHaveCount(0);
     await expect(page.getByTestId('user1-synthetic-workspace')).toHaveCount(0);
   }
+  for(const route of ['account_settings','manage_authorization']){
+    await page.goto(site+'?action='+route+'&demoUser=user1');
+    await expect(page).toHaveURL(url=>url.searchParams.get('action')==='home-2');
+    await expect(page.locator('#public-home-title')).toBeVisible();
+    await expect(page.getByTestId('beneficiaries-page')).toHaveCount(0);
+    await expect(page.getByTestId('user1-synthetic-workspace')).toHaveCount(0);
+    await expect(page.getByRole('dialog',{name:'Login to your sohojkor account'})).toHaveCount(0);
+  }
   await page.evaluate(()=>history.replaceState({taxpayRoute:'taxpayer_home',taxpaySampleRole:'TAXPAYER_INDIVIDUAL'},'','?action=taxpayer_home'));
   await page.reload();
   await expect(page.locator('#public-home-title')).toBeVisible();
   await expect(page.getByRole('dialog',{name:'Login to your sohojkor account'})).toBeVisible();
 });
 
-test('User ID login continues into the taxpayer workspace and survives refresh',async({page})=>{
+test('TIN login continues into the taxpayer workspace and survives refresh',async({page})=>{
   // The activated recipient modal correctly blocks unrelated background clicks.
   // Isolate only the unread overlay in this beneficiary/auth journey; all
   // login, capability, list, navigation and beneficiary checks remain real.
@@ -54,7 +63,7 @@ test('User ID login continues into the taxpayer workspace and survives refresh',
   });
   await page.goto(site+'?action=taxpayer_login');
   const dialog=page.getByRole('dialog',{name:'Login to your sohojkor account'});
-  await dialog.getByLabel('User ID',{exact:true}).fill('user1');
+  await dialog.getByLabel('TIN',{exact:true}).fill(testLoginTin('user1'));
   await dialog.getByLabel('Password',{exact:true}).fill('user1');
   await dialog.getByRole('button',{name:'Login',exact:true}).click();
   const demoOtp=dialog.getByTestId('demo-otp-input');
@@ -102,7 +111,7 @@ test('User ID login continues into the taxpayer workspace and survives refresh',
 test('Bengali login retains its existing fields and language',async({page})=>{
   await page.goto(site+'?action=taxpayer_login&lang=bn');
   const dialog=page.getByRole('dialog');
-  await expect(dialog.getByLabel('ইউজার আইডি',{exact:true})).toBeVisible();
+  await expect(dialog.getByLabel('টিআইএন',{exact:true})).toBeVisible();
   await expect(dialog.getByLabel('পাসওয়ার্ড',{exact:true})).toBeVisible();
   await expect(page).toHaveURL(/lang=bn/);
 });

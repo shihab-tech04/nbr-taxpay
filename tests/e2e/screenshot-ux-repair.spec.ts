@@ -1,3 +1,4 @@
+import { testLoginTin } from '../testLoginTin';
 import {mockActivitySql} from './mock-activity-sql';
 import { fillTravelDetails } from './travel-tax-test-helper';
 import { openTravelTaxFromBanner } from './public-travel-tax-entry';
@@ -11,7 +12,7 @@ async function enterUser1(page:Page,disconnected=false){
     status:200,contentType:'application/json',body:'{"success":true,"data":[]}'
   }));
   await page.goto('/?action=taxpayer_login');
-  await page.getByRole('textbox',{name:'User ID'}).fill('user1');
+  await page.locator('#taxpayer-login-user-id').fill(testLoginTin('user1'));
   await page.getByLabel('Password',{exact:true}).fill('user1');
   await page.getByTestId('taxpayer-login-submit').click();
   await expect(page).toHaveURL(/action=taxpayer_home/);
@@ -188,18 +189,36 @@ test('mobile public navigation clears the footer identity area',async({page},inf
   await page.evaluate(async()=>{
     await document.fonts.ready;
     await new Promise<void>(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve())));
-    window.scrollTo(0,document.documentElement.scrollHeight);
+    window.scrollTo({top:document.documentElement.scrollHeight,behavior:'instant'});
   });
   const footerBrand=page.getByTestId('public-footer-brand-box');
   await expect(footerBrand).toBeVisible();
-  const activeNav=page.locator('[data-testid="public-unified-bottom-nav"], [data-testid="public-mobile-compact-nav"]').first();
+  await expect(footerBrand).toBeInViewport({ratio:1});
+  // The trace showed the expanded dock being replaced between getAttribute
+  // and boundingBox. Wait for the expected compact mode at the end of the
+  // long Guide page, then bind to that exact mode, never a union locator.
+  const activeNav=page.getByTestId('public-mobile-compact-nav');
   await expect(activeNav).toBeVisible();
-  const navBox=await activeNav.boundingBox();
+  await expect(page.getByTestId('public-unified-bottom-nav')).toHaveCount(0);
+  await expect(activeNav).toHaveCSS('pointer-events','none');
+  const controls=activeNav.getByRole('button');
+  await expect(controls).toHaveCount(3);
+  for(const control of await controls.all()){
+    await expect(control).toBeVisible();
+    await expect(control).toHaveCSS('pointer-events','auto');
+  }
+  await activeNav.evaluate(async element=>{
+    await Promise.all(element.getAnimations({subtree:true}).map(animation=>animation.finished.catch(()=>undefined)));
+  });
   const identity=await footerBrand.boundingBox();
-  expect(navBox).not.toBeNull();expect(identity).not.toBeNull();
-  const overlap=navBox!.x < identity!.x+identity!.width && navBox!.x+navBox!.width > identity!.x &&
-    navBox!.y < identity!.y+identity!.height && navBox!.y+navBox!.height > identity!.y;
-  expect(overlap).toBe(false);
+  expect(identity).not.toBeNull();
+  for(const control of await controls.all()){
+    const navBox=await control.boundingBox();
+    expect(navBox).not.toBeNull();
+    const overlap=navBox!.x < identity!.x+identity!.width && navBox!.x+navBox!.width > identity!.x &&
+      navBox!.y < identity!.y+identity!.height && navBox!.y+navBox!.height > identity!.y;
+    expect(overlap).toBe(false);
+  }
 });
 
 test('signed-in Transactions provides payment reference search without a separate Track payment tab',async({page})=>{

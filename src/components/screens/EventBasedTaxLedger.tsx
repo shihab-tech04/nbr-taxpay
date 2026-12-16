@@ -19,7 +19,7 @@ import {FactSummaryGrid, FactSummaryItem} from '../ui/FactSummaryGrid';
 import {EXTERNAL_LEDGER_SOURCES, type TaxAccountEvent} from '../../services/externalLedgerRecords';
 import {formatSourceHeadSection} from '../../data/v11SourceHeads';
 import {formatUiDateOnly, formatUiDateTime, formatUiTimeOnly} from '../../utils/timeFormat';
-import {collectAssessmentYearOptions, countActiveTableFilters, downloadTableCsv} from '../../utils/unifiedTableHelpers';
+import {normalizeAssessmentYearValue, collectAssessmentYearOptions, countActiveTableFilters, downloadTableCsv} from '../../utils/unifiedTableHelpers';
 import {UiButton, UiInput, UiSelect} from '../ui/Controls';
 
 export type {TaxAccountEvent};
@@ -223,7 +223,7 @@ export function EventBasedTaxLedger({events,language,year,onYearChange,financial
   const taxHeads=[...new Set(events.map(e=>e.component).filter(Boolean))].sort();
   const [selected,setSelected]=useState<TaxAccountEvent|null>(null);
   const allYears=useMemo(()=>collectAssessmentYearOptions(events.map(e=>e.assessmentYear),ASSESSMENT_YEARS,true),[events]);
-  const currentYear=year??selectedYear;
+  const currentYear=normalizeAssessmentYearValue(year??selectedYear);
   // The existing projection grants a monetary effect only for explicit postings.
   // Recorded-only evidence and attempts stay accessible through the lifecycle tab.
   const financialRows=useMemo(()=>events.filter(e=>
@@ -235,7 +235,7 @@ export function EventBasedTaxLedger({events,language,year,onYearChange,financial
   const displayedEvents=useMemo(()=>financialPresentation
     ? type==='payments'?events.filter(e=>!financialIds.has(e.id)):financialRows
     : events,[financialPresentation,type,events,financialRows,financialIds]);
-  const visible=useMemo(()=>displayedEvents.filter(e=>(currentYear==='all'||e.assessmentYear===currentYear)
+  const visible=useMemo(()=>displayedEvents.filter(e=>(currentYear==='all'||normalizeAssessmentYearValue(e.assessmentYear)===currentYear)
     &&(financialPresentation?matchesFinancialFilter(e,type):type==='all'||ledgerEventClass(e.code)===type)
     &&(sourceFilter==='all'||(sourceFilter==='SOHOJKOR'?!e.sourceCode:e.sourceCode===sourceFilter))
     &&(!financialPresentation||((taxTypeFilter==='all'||e.taxType===taxTypeFilter)
@@ -250,7 +250,7 @@ export function EventBasedTaxLedger({events,language,year,onYearChange,financial
   const pageRows=visible.slice((currentLedgerPage-1)*ledgerPerPage,currentLedgerPage*ledgerPerPage);
   const canShowBalance=financialBalanceVerified||showRecordedScenarioBalance||simulationPresentation;
   const balance=canShowBalance&&(!financialPresentation||simulationPresentation)&&currentYear!=='all'
-    ? events.filter(e=>e.assessmentYear===currentYear&&e.balanceAfterMinor!==null&&(!simulationPresentation||financialIds.has(e.id)))
+    ? events.filter(e=>normalizeAssessmentYearValue(e.assessmentYear)===currentYear&&e.balanceAfterMinor!==null&&(!simulationPresentation||financialIds.has(e.id)))
       .sort((a,b)=>b.occurredAt.localeCompare(a.occurredAt)||b.id.localeCompare(a.id))[0]?.balanceAfterMinor??null
     : null;
   const availableFilters=financialPresentation?financialFilters.map(([key,en,bn])=>({key,label:t(en,bn)})):filters.map(([key,en])=>({key,label:language==='bn'?({all:'সব',liabilities:'দায়',credits:'ক্রেডিট',payments:'পেমেন্টের ধাপ',corrections:'সংশোধন',refunds:'ফেরত'} as Record<string,string>)[key]:en}));
@@ -365,7 +365,7 @@ export function EventBasedTaxLedger({events,language,year,onYearChange,financial
     {visible.length>0&&<TaxPayTransactionGrid language={language} rows={pageRows} getRowKey={e=>e.id}
       testId={financialPresentation&&type!=='payments'?'financial-ledger-table':'event-ledger-table'} ariaLabel={financialPresentation&&type!=='payments'?t('Financial tax ledger','আর্থিক কর লেজার'):t('Tax event ledger','কর ঘটনার লেজার')}
       onViewRow={setSelected} cells={{
-        head:e=><TransactionSummaryCell language={language} values={[e.component||e.title]} secondary={[e.taxType,e.dhara?formatSourceHeadSection(e.dhara,'source-section'):'',e.title&&e.title!==e.component?e.title:''].filter(Boolean).join(' · ')||undefined}/>,
+        head:e=><TransactionSummaryCell language={language} reference={e.reference || e.challanNo || undefined} values={[e.component||e.title]} secondary={[e.taxType,e.dhara?formatSourceHeadSection(e.dhara,'source-section'):'',e.title&&e.title!==e.component?e.title:''].filter(Boolean).join(' · ')||undefined}/>,
         date:e=><div className="space-y-0.5"><p className="font-semibold text-taxpay-text">{e.assessmentYear||unavailable(language)}</p><div className="text-sm text-taxpay-muted"><LedgerDateTime value={e.occurredAt} language={language}/></div></div>,
         by:e=><TransactionPartyCell language={language} parties={ledgerDisplayParties(e,language).by}/>,
         for:e=><TransactionPartyCell language={language} parties={ledgerDisplayParties(e,language).for}/>,

@@ -1,3 +1,4 @@
+import { testLoginTin } from '../testLoginTin';
 import {expect,test,type Page} from '@playwright/test';
 import {readFile} from 'node:fs/promises';
 import {DEMO_USERS} from '../../src/data/demoUsers';
@@ -106,7 +107,7 @@ for(const sample of [
     if(signedIn){
       await page.goto('/?action=taxpayer_login&lang='+sample.lang);
       const login=page.getByRole('dialog');
-      await login.locator('#taxpayer-login-user-id').fill('user1');
+      await login.locator('#taxpayer-login-user-id').fill(testLoginTin('user1'));
       await login.locator('#taxpayer-login-password').fill('user1');
       await login.getByTestId('taxpayer-login-submit').click();
       await expect(page).toHaveURL(/action=taxpayer_home/);
@@ -595,7 +596,7 @@ for(const language of ['en','bn'] as const) for(const role of ['donor','facilita
   const fixture=await mockGiftSql(page,language,verifiedContact);
   await page.goto('/?action=taxpayer_login&lang='+language);
   const login=page.getByRole('dialog');
-  await login.locator('#taxpayer-login-user-id').fill('user1');
+  await login.locator('#taxpayer-login-user-id').fill(testLoginTin('user1'));
   await login.locator('#taxpayer-login-password').fill('user1');
   await login.getByTestId('taxpayer-login-submit').click();
   await expect(page).toHaveURL(/action=taxpayer_home/);

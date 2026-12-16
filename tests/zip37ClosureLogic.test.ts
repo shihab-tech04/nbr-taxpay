@@ -102,12 +102,13 @@ test('filterUser1HistoryRows prevents cross-allocation false positives across mu
     tagLoadState: 'ready' as const,
     savedTagPeople: [],
     query: '',
+    language: 'en' as const,
+    resolveStatus: () => 'RECORDED' as const,
     transactionBeneficiaries: () => [
       { name: 'Person A', tin: beneficiaryA, tag: null, heads: ['Other Tax'], assessmentYears: ['2026-2027'] },
       { name: 'Person B', tin: beneficiaryB, tag: null, heads: ['Other Tax'], assessmentYears: ['2025-2026'] },
     ],
     payerName: () => 'User 1',
-    resolveStatus: () => 'RECORDED' as const,
   };
 
   // Person B's allocation belongs only to 2025-2026, not 2026-2027.
@@ -116,6 +117,8 @@ test('filterUser1HistoryRows prevents cross-allocation false positives across mu
   assert.equal(filterUser1HistoryRows({ ...baseParams, historyYear: '2025-2026' }).length, 1);
   // In 2026-2027, Person A matches accurately.
   assert.equal(filterUser1HistoryRows({ ...baseParams, beneficiaryFilter: beneficiaryA }).length, 1);
+  assert.equal(filterUser1HistoryRows({ ...baseParams, beneficiaryFilter: beneficiaryA, status: 'RECORDED' }).length, 1);
+  assert.equal(filterUser1HistoryRows({ ...baseParams, beneficiaryFilter: beneficiaryA, status: 'REPORTED' }).length, 0);
 });
 
 test('REV38 B00: package.json and package-lock.json stay reconciled with no competing lockfiles', () => {

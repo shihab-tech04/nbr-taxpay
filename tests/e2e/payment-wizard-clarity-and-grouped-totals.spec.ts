@@ -1,3 +1,4 @@
+import { testLoginTin } from '../testLoginTin';
 import { expect, test } from '@playwright/test';
 import { enterTaxPayService, openLegacyTaxServiceChoice } from './pay-tax-entry-helper';
 
@@ -80,7 +81,8 @@ test('guest Other Tax shows one collapsible calculation group per beneficiary an
 
 test('account taxpayer data is flat and recommendations do not claim liabilities from a historical record', async ({ page }) => {
   await page.goto('/?action=taxpayer_login');
-  await page.getByRole('textbox', { name: 'User ID' }).fill('user1');
+  await page.locator('#taxpayer-login-user-id').fill(testLoginTin('user1'));
+  await expect(page.locator('#taxpayer-login-user-id')).toHaveValue(testLoginTin('user1'));
   await page.getByRole('textbox', { name: 'Password' }).fill('user1');
   await page.getByTestId('taxpayer-login-submit').click();
   await page.goto('/?action=landing');
@@ -133,7 +135,8 @@ test('account beneficiary lists keep selection separate from taxpayer consent', 
     await route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({success:true,data:records})});
   });
   await page.goto('/?action=taxpayer_login');
-  await page.getByRole('textbox',{name:'User ID'}).fill('user1');
+  await page.locator('#taxpayer-login-user-id').fill(testLoginTin('user1'));
+  await expect(page.locator('#taxpayer-login-user-id')).toHaveValue(testLoginTin('user1'));
   await page.getByRole('textbox',{name:'Password'}).fill('user1');
   await page.getByTestId('taxpayer-login-submit').click();
   await page.goto('/?action=landing');

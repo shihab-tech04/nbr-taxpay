@@ -205,6 +205,8 @@ for (const locale of ['en', 'bn'] as const) {
     await search.click();
     await donor.getByRole('button', {name: bn ? 'দাতা যোগ করুন' : 'Add Donor'}).click();
     await expect(gift.getByTestId('gift-tax-undo')).toHaveCount(0);
+    await expect(donee.locator('#gift-donee-tin')).toHaveValue('');
+    await expect(donee.getByTestId('gift-donee-result')).toHaveCount(0);
     await donee.locator('#gift-donee-tin').fill('111111111111');
     await donee.getByRole('button', {name: bn ? /খুঁজুন:/ : /Search Donee/i}).click();
     await donee.locator('#gift-donee-relationship').click();

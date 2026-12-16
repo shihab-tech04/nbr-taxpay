@@ -67,9 +67,9 @@ for(const language of ['en','bn'] as const){
   await expect(page).toHaveURL(/activityView=received/);
   const activity=page.getByTestId('recipient-activity-payments');
   await expect(activity).toBeVisible();
-  await expect(activity).toContainText(reference);
-
-  const recipientRow=activity.locator(rowSelector).filter({visible:true}).filter({hasText:reference}).first();
+  await activity.getByRole('searchbox').fill(reference);
+  const recipientRow=activity.locator(rowSelector).filter({visible:true});
+  await expect(recipientRow).toHaveCount(1);
   await expect(recipientRow).toBeVisible();
   await recipientRow.click();
   const detail=page.getByRole('dialog').filter({hasText:reference});
@@ -82,7 +82,9 @@ for(const language of ['en','bn'] as const){
   await page.reload();
   const activityAfterRead=page.getByTestId('recipient-activity-payments');
   await expect(page.getByTestId('received-payment-card')).toHaveCount(0);
-  const rowAfterRead=activityAfterRead.locator(rowSelector).filter({visible:true}).filter({hasText:reference}).first();
+  await activityAfterRead.getByRole('searchbox').fill(reference);
+  const rowAfterRead=activityAfterRead.locator(rowSelector).filter({visible:true});
+  await expect(rowAfterRead).toHaveCount(1);
   await expect(rowAfterRead).toBeVisible();
   await rowAfterRead.click();
   const readDetail=page.getByRole('dialog').filter({hasText:reference});
@@ -96,7 +98,9 @@ for(const language of ['en','bn'] as const){
   await page.reload();
   const activityAfterUnread=page.getByTestId('recipient-activity-payments');
   await expect(page.getByTestId('received-payment-card')).toHaveCount(0);
-  const rowAfterUnread=activityAfterUnread.locator(rowSelector).filter({visible:true}).filter({hasText:reference}).first();
+  await activityAfterUnread.getByRole('searchbox').fill(reference);
+  const rowAfterUnread=activityAfterUnread.locator(rowSelector).filter({visible:true});
+  await expect(rowAfterUnread).toHaveCount(1);
   await expect(rowAfterUnread).toBeVisible();
   const unreadStateAfterReload=await storedNotice();
   expect(unreadStateAfterReload?.isRead).toBe(false);
@@ -108,7 +112,8 @@ for(const language of ['en','bn'] as const){
   await page.goto('/?action=history&activityView=received&lang='+language);
   const payerActivity=page.getByTestId('recipient-activity-payments');
   await expect(payerActivity).toBeVisible();
-  await expect(payerActivity).not.toContainText(reference);
+  await payerActivity.getByRole('searchbox').fill(reference);
+  await expect(payerActivity.locator(rowSelector).filter({visible:true})).toHaveCount(0);
   expect(apiRequests).toEqual([]);
  });
 }

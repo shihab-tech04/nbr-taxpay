@@ -90,7 +90,7 @@ for(const language of ['en','bn'] as const){
   await expect(list).toBeVisible();
   const card=page.locator(`[data-testid="received-payment-card"][data-payment-id="${paymentId}"]`);
   await expect(list.getByTestId('received-payment-card')).toHaveCount(1);
-  await expect(card).toContainText('2026-27');
+  await expect(card).toContainText('2026-2027');
   await expect(card).toContainText(formatRecipientCompletedMinor(12345n,language));
   // Transaction names remain as recorded while labels and numerals follow the selected language.
   await expect(card).toContainText(getDemoUser('user1')!.nameEn);
@@ -136,7 +136,9 @@ for(const language of ['en','bn'] as const){
   await reason.selectOption(reasonValue);
   await report.getByLabel(bn?'অতিরিক্ত বিবরণ (ঐচ্ছিক)':'Additional details (optional)').fill(caseReason);
   await report.getByRole('button',{name:bn?'রিপোর্ট জমা দিন':'Submit report',exact:true}).click();
-  await expect(report.getByRole('status')).toContainText(bn?'স্থানীয়ভাবে জমা হয়েছে':'Submitted locally');
+  await expect(report.getByTestId('recipient-report-current-status')).toHaveText(bn?'রিপোর্টকৃত':'Reported');
+  await expect(report.getByTestId('recipient-report-confirmation')).toContainText(bn?'শুধু এই ব্রাউজারে সংরক্ষিত; অফিসে পাঠানো হয়নি।':'Saved in this browser only; not sent to Office.');
+  await expect(report.getByText(bn?'পেমেন্টের অবস্থা':'Payment status',{exact:false})).toHaveCount(0);
   const savedStore=await page.evaluate(key=>localStorage.getItem(key),storageKey);
   if(!savedStore)throw Error('Submitted report was not stored');
   const savedMap=new Map([[storageKey,savedStore]]);
@@ -147,6 +149,7 @@ for(const language of ['en','bn'] as const){
   expect(savedCases).toHaveLength(1);
   expect(savedCases[0]).toMatchObject({transactionId:paymentId,allocationId,reference,recipient:'user2',kind:'UNSOLICITED_PAYMENT_REPORT'});
   expect(savedCases[0].note).toContain(caseReason);
+  await expect(report.getByTestId('recipient-report-confirmation')).toContainText(savedCases[0].id);
 
   // Popup dismissal and Activity acknowledgement persist as separate state.
   await page.goto('/?action=taxpayer_home&lang='+language);
@@ -176,12 +179,12 @@ for(const language of ['en','bn'] as const){
   await page.getByRole('button',{name:bn?'প্রাপ্ত পেমেন্ট':'Received payments',exact:true}).click();
   await expect(page).toHaveURL(/action=history.*activityView=received/);
   const activity=page.getByTestId('recipient-activity-payments');
-  const activityRows=activity.locator('tbody tr[data-clickable-row="true"]:visible, li.taxpay-mobile-table-card[role="button"]:visible')
-    .filter({hasText:reference});
+  await activity.getByRole('searchbox').fill(reference);
+  const activityRows=activity.locator('tbody tr[data-clickable-row="true"]:visible, li.taxpay-mobile-table-card[role="button"]:visible');
   await expect(activityRows).toHaveCount(1);
   await expect(activityRows).toBeVisible();
   await activityRows.click();
-  await expect(page.getByRole('dialog',{name:bn?'পেমেন্টের বিস্তারিত':'Payment details'})).toBeVisible();
+  await expect(page.getByRole('dialog',{name:bn?'পেমেন্টের বিস্তারিত':'Payment details'})).toContainText(reference);
   await expect.poll(async()=>{
     const state=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)??'{}').notices?.[0]??null,storageKey);
     return state?.isRead===true&&typeof state?.acknowledgedAt==='string';
@@ -191,7 +194,10 @@ for(const language of ['en','bn'] as const){
   expect(storedNotice.dismissedAt).toBeTruthy();
   expect(storedNotice.acknowledgedAt).not.toBe(storedNotice.dismissedAt);
   await page.reload();
-  await expect(page.getByTestId('recipient-activity-payments')).toContainText(reference);
+  await page.getByTestId('recipient-activity-payments').getByRole('searchbox').fill(reference);
+  await expect(activityRows).toHaveCount(1);
+  await activityRows.click();
+  await expect(page.getByRole('dialog',{name:bn?'পেমেন্টের বিস্তারিত':'Payment details'})).toContainText(reference);
   const reloadedNotice=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)??'{}').notices?.[0]??null,storageKey);
   expect(reloadedNotice).toMatchObject({eventId:paymentId+':'+allocationId,isRead:true,isDismissed:true});
   expect(reloadedNotice.acknowledgedAt).toBe(storedNotice.acknowledgedAt);

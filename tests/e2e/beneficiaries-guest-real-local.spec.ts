@@ -9,7 +9,7 @@ test('signed-out Beneficiaries deep links open the approved taxpayer sign-in',as
     const modal=page.locator('.taxpay-modal.taxpayer-login-modal');
     await expect(modal).toBeVisible();
     await expect(page.getByRole('heading',{name:language==='bn'?'করদাতার ব্যক্তিগত তথ্য':'Private taxpayer workspace'})).toHaveCount(0);
-    const loginId=modal.getByRole('textbox',{name:language==='bn'?'ইউজার আইডি':'User ID'});
+    const loginId=modal.getByLabel(language==='bn'?'টিআইএন':'TIN',{exact:true});
     await expect(loginId).toBeVisible();
     await expect(modal.getByLabel(language==='bn'?'পাসওয়ার্ড':'Password',{exact:true})).toBeVisible();
     await expect(page.getByTestId('beneficiaries-page')).toHaveCount(0);

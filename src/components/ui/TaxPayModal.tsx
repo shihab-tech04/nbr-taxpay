@@ -233,7 +233,10 @@ export function TaxPayModal({
     const observer = new MutationObserver(() => {
       syncInertForCurrentTop();
     });
-    observer.observe(portalTarget, { childList: true, subtree: true });
+    // React-owned responsive chrome may change inert during a modal. Reapply
+    // the background lock on that declaration's change; do not observe our
+    // own inert/aria-hidden writes (which would create an observer loop).
+    observer.observe(portalTarget, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-taxpay-own-inert'] });
 
     const initialControl = initialFocusSelectorRef.current
       ? dialogRef.current?.querySelector<HTMLElement>(initialFocusSelectorRef.current)

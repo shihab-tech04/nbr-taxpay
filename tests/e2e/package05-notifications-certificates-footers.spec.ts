@@ -79,7 +79,21 @@ async function assertUnifiedHorizontalFooter(
   const buttons = footerRow.locator('button:visible');
   await expect(buttons).toHaveCount(expectedCount);
 
-  const metrics = await footerRow.evaluate((row, mobile) => {
+  const metrics = await footerRow.evaluate(async (row, mobile) => {
+    // Visibility alone does not guarantee final geometry: the shared modal
+    // enters at scale(.985). Wait for finite entrance/resize animations on
+    // the actual modal and its ancestors before measuring touch targets.
+    await document.fonts.ready;
+    for(let pass=0;pass<3;pass++){
+      const animations = new Set<Animation>();
+      for(let el:Element|null=row;el;el=el.parentElement){
+        for(const animation of el.getAnimations({subtree:el===row})){
+          if(Number.isFinite(animation.effect?.getComputedTiming().endTime??Infinity)) animations.add(animation);
+        }
+      }
+      await Promise.all([...animations].map(animation=>animation.finished.catch(()=>undefined)));
+      await new Promise<void>(resolve=>requestAnimationFrame(()=>resolve()));
+    }
     const rowRect = row.getBoundingClientRect();
     const style = window.getComputedStyle(row);
     const btns = Array.from(row.querySelectorAll<HTMLButtonElement>('button')).filter(
@@ -561,15 +575,24 @@ for (const language of ['en', 'bn'] as const) {
 
     const register = page.getByTestId('recipient-activity-payments');
     await expect(register).toBeVisible();
-    const giftRow = register
-      .locator('tbody tr[data-clickable-row="true"]:visible, li.taxpay-mobile-table-card[role="button"]:visible')
-      .filter({ hasText: 'REF-7001' })
-      .first();
+    // The approved compact register keeps the payment reference in Details,
+    // but reference search must still resolve the exact owned allocations.
+    const referenceSearch = register.getByRole('searchbox', { name: tr('Find a received payment', 'প্রাপ্ত পেমেন্ট খুঁজুন') });
+    const visibleRows = register.locator('tbody tr[data-clickable-row="true"]:visible, li.taxpay-mobile-table-card[role="button"]:visible');
+    const giftRow = visibleRows.filter({ has: page.getByText('2026-27', { exact: true }) });
+    const findGiftAllocation = async () => {
+      await referenceSearch.fill('REF-7001');
+      await expect(visibleRows).toHaveCount(2);
+      await expect(giftRow).toHaveCount(1);
+      await expect(giftRow).toBeVisible();
+    };
+    await findGiftAllocation();
     await giftRow.click();
 
     const detailModal = page.getByRole('dialog', { name: tr('Payment details', 'পেমেন্টের বিস্তারিত') });
     await expect(detailModal).toBeVisible();
     await expect(detailModal.getByTestId('payment-certificate-document')).toBeVisible();
+    await expect(detailModal.getByText('REF-7001', { exact: true }).first()).toBeVisible();
 
     await expect(detailModal.locator('.taxpay-modal__footer .receipt-view__actions')).toHaveCount(1);
     await expect(detailModal.locator('.taxpay-modal__footer').getByRole('button', { name: tr('Close', 'বন্ধ করুন'), exact: true })).toHaveCount(0);
@@ -659,8 +682,10 @@ for (const language of ['en', 'bn'] as const) {
       await expect(register).toBeVisible();
       // Dismissed popup must not reappear after reload even though one allocation was marked unread
       await expect(page.getByRole('dialog').filter({ has: page.getByTestId('received-payment-card-list') })).toHaveCount(0);
+      await findGiftAllocation();
       await giftRow.click();
       await expect(detailModal).toBeVisible();
+      await expect(detailModal.getByText('REF-7001', { exact: true }).first()).toBeVisible();
       await expect(
         registerFooterRow.getByRole('button', { name: tr('Mark as unread', 'অপঠিত করুন'), exact: true })
       ).toBeEnabled();

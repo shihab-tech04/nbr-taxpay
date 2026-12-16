@@ -245,6 +245,7 @@ export const DashboardJourneySectionShell: React.FC<DashboardJourneySectionShell
   titleClassName,
   headerClassName = 'taxpay-unified-journey-header',
   headerAction,
+  subtitle,
   wrapperClassName = 'taxpay-bento-recent',
   sectionTestId,
   ariaBusy,
@@ -265,6 +266,7 @@ export const DashboardJourneySectionShell: React.FC<DashboardJourneySectionShell
         </Heading>
         {headerAction}
       </div>
+      {subtitle}
       {children}
     </section>
   );

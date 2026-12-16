@@ -1,3 +1,4 @@
+import { testLoginTin } from '../testLoginTin';
 import {assertAccountDraftFooter} from './account-draft-footer-assertion';
 import { expect, test, type BrowserContext, type Page } from '@playwright/test';
 import { execFileSync } from 'node:child_process';
@@ -70,7 +71,7 @@ test('signed-in Travel Tax draft survives refresh, rechecks passengers and stays
   let savedPassengerId = '';
   const signIn = async (page: Page, id: LocalAccount): Promise<void> => {
     await page.goto('/?action=taxpayer_login');
-    await page.getByRole('textbox', { name: 'User ID' }).fill(id);
+    await page.locator('#taxpayer-login-user-id').fill(testLoginTin(id));
     await page.getByLabel('Password', { exact: true }).fill(id);
     await page.getByTestId('taxpayer-login-submit').click();
     await expect(page).toHaveURL(/action=taxpayer_home/);
@@ -227,11 +228,9 @@ test('signed-in Travel Tax draft survives refresh, rechecks passengers and stays
     await expect(exitPrompt).toHaveCount(0);
     const refreshedCard = dashboard.locator('[data-draft-id="' + draftId + '"]:visible');
     await expect(refreshedCard).toBeVisible();
-    await refreshedCard.click();
-    await expect(draftDetail).toBeVisible();
-    await draftDetail.getByRole('button', { name: 'মুছুন', exact: true }).click();
-    await expect(draftDetail.getByRole('button', { name: 'মুছে ফেলা নিশ্চিত করুন', exact: true })).toBeVisible();
-    await draftDetail.getByRole('button', { name: 'মুছে ফেলা নিশ্চিত করুন', exact: true }).click();
+    await refreshedCard.getByRole('button', { name: /^মুছুন:/ }).click();
+    await expect(refreshedCard.getByRole('button', { name: 'মুছে ফেলা নিশ্চিত করুন', exact: true })).toBeVisible();
+    await refreshedCard.getByRole('button', { name: 'মুছে ফেলা নিশ্চিত করুন', exact: true }).click();
     await expect(refreshedCard).toHaveCount(0);
     expect(readPreviewDrafts('user27').some(row => row.id === draftId)).toBe(false);
     expect(readPreviewDrafts('user27').some(row => {

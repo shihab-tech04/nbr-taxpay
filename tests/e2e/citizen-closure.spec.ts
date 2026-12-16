@@ -9,14 +9,26 @@ async function switchTaxpayerToBangla(page: Page) {
     return;
   }
   // Signed-in tablet/mobile (<1440px) exposes language switching inside the More sheet.
-  const more=page.locator('[data-mobile-dock-more="true"]').filter({visible:true}).first();
-  if(await more.isVisible()){
-    await more.click();
-    await page.getByRole('dialog',{name:'Services & menu'}).getByRole('button',{name:'বাংলা'}).click();
-    await page.getByRole('dialog',{name:'সেবা ও মেনু'}).getByRole('button',{name:'বন্ধ করুন'}).click();
-    return;
-  }
-  await page.getByRole('button',{name:'বাংলা'}).filter({visible:true}).first().click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect.poll(()=>page.evaluate(()=>document.documentElement.style.overflow!=='hidden'&&document.body.style.overflow!=='hidden'),{message:'Closed modal must release the page scroll lock'}).toBe(true);
+  // Restore the expanded header before selecting its menu. Do not choose a
+  // fallback from a transient visibility sample during scroll compaction.
+  await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
+  await expect.poll(()=>page.evaluate(()=>window.scrollY)).toBeLessThan(64);
+  const header=page.locator('.citizen-header');
+  await expect(header).toBeVisible();
+  await expect(header).not.toHaveAttribute('inert','');
+  const menu=header.locator('[data-mobile-dock-more="true"]');
+  await expect(menu).toHaveCount(1);
+  await expect(menu).toBeEnabled();
+  await menu.click({timeout:8000});
+  const englishMenu=page.getByRole('dialog',{name:'Services & menu',exact:true});
+  await expect(englishMenu).toBeVisible();
+  await englishMenu.getByRole('button',{name:'বাংলা',exact:true}).click({timeout:8000});
+  const bengaliMenu=page.getByRole('dialog',{name:'সেবা ও মেনু',exact:true});
+  await expect(bengaliMenu).toBeVisible();
+  await bengaliMenu.getByRole('button',{name:'বন্ধ করুন',exact:true}).click({timeout:8000});
+  await expect(bengaliMenu).toHaveCount(0);
 
 }
 
@@ -132,7 +144,8 @@ test('certificate previews stay non-official, match the selected type and locali
   await expect(page.getByText('In Good Standing')).toHaveCount(0);
   await expect(page.getByText('Deputy Commissioner of Taxes')).toHaveCount(0);
 
-  await page.getByRole('button',{name:'Withholding deposit summary',exact:true}).click();
+  const certificateTrigger=page.getByRole('button',{name:'Withholding deposit summary',exact:true});
+  await certificateTrigger.click({timeout:8000});
   const documentModal = page.getByRole('dialog',{name:'Certificate summary'});
   await expect(documentModal.locator('[data-testid="certificate-summary-document"]')).toBeVisible();
   await expect(documentModal.getByRole('heading',{name:'Withholding deposit summary'})).toBeVisible();
@@ -147,10 +160,12 @@ test('certificate previews stay non-official, match the selected type and locali
   // Empty readback displays “—”; a failed backend read displays “Unavailable”.
   // Neither is a zero-value or exportable certificate.
   await expect(documentModal.locator('.receipt-view__amount strong')).toHaveText(/^(—|Unavailable)$/);
-  await documentModal.getByRole('button',{name:'Close modal'}).click();
+  await documentModal.getByRole('button',{name:'Close modal'}).click({timeout:8000});
   await expect(documentModal).toHaveCount(0);
-
-  await switchTaxpayerToBangla(page);
+  await expect(certificateTrigger).toBeFocused();
+  await test.step('Restore navigation and switch certificate register to Bengali',async()=>{
+    await switchTaxpayerToBangla(page);
+  });
   await expect(page.getByRole('heading',{name:'রসিদ ও পেমেন্ট রেকর্ড'})).toBeVisible();
   await expect(page.getByRole('heading',{name:'উৎসে কর জমার সারসংক্ষেপ'})).toBeVisible();
   await page.getByRole('button',{name:'উৎসে কর জমার সারসংক্ষেপ',exact:true}).click();

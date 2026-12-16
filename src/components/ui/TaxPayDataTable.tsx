@@ -39,7 +39,7 @@ export function TaxPayTableFilterToggle({expanded,onToggle,label,activeCount=0,t
   const hasActive=activeCount>0;
   const tooltip=hasActive?`${label} (${activeCount})`:label;
   return <button type="button" className="taxpay-office-filter-toggle taxpay-office-icon-btn" onClick={onToggle}
-    aria-expanded={expanded} aria-label={label} title={tooltip}
+    aria-expanded={expanded} aria-label={label} aria-description={hasActive?tooltip:undefined} title={tooltip}
     data-testid={testId??'taxpay-table-filter-btn'}
     data-has-active-filters={hasActive?'true':undefined}
     data-active-filter-count={hasActive?String(activeCount):undefined}>
@@ -100,16 +100,23 @@ export function TaxPayAssessmentYearFilter({
   </label>;
 }
 
-export type TaxPayActiveFilter = {key:string;label:string;onRemove:()=>void};
+export type TaxPayActiveFilter = {key:string;label:string;onRemove:()=>void;accessibleLabel?:string};
 export function TaxPayActiveFilterChips({filters,clearLabel,onClear,language='en'}:{
   filters:readonly TaxPayActiveFilter[];clearLabel:string;onClear:()=>void;language?:'en'|'bn';
 }) {
   if(!filters.length)return null;
   const bn=language==='bn';
+  const clearSearch=bn?'অনুসন্ধান মুছুন':'Clear search';
+  const chipLabel=(filter:TaxPayActiveFilter)=>{
+    const remove=(bn?'ফিল্টার সরান: ':'Remove filter: ')+filter.label;
+    const label=filter.accessibleLabel??(filter.key==='search'?clearSearch:remove);
+    return label===clearLabel?remove:label;
+  };
   return <div className="taxpay-office-active-filters" aria-label={bn?'সক্রিয় টেবিল ফিল্টার':'Active table filters'}>
     <div className="taxpay-office-active-filters__chips">{filters.map(filter=>
       <button type="button" key={filter.key} className="taxpay-office-active-filters__chip"
-        aria-label={(bn?'ফিল্টার সরান: ':'Remove filter: ')+filter.label} onClick={filter.onRemove}>
+        aria-label={chipLabel(filter)}
+        onClick={filter.onRemove}>
         <span>{filter.label}</span><X size={13} aria-hidden="true"/>
       </button>
     )}</div>

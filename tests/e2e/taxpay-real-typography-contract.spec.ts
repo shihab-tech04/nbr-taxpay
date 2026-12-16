@@ -1,3 +1,4 @@
+import { testLoginTin } from '../testLoginTin';
 import {mockActivitySql} from './mock-activity-sql';
 import { expect, test } from '@playwright/test';
 import { mockPublishedBannerCms } from './mock-published-banners';
@@ -147,7 +148,7 @@ test('signed-in headings and navigation retain semantic hierarchy on every viewp
   test.setTimeout(360000);
   await mockActivitySql(page);
   await page.goto('/?action=taxpayer_login');
-  await page.locator('#taxpayer-login-user-id').fill('user1');
+  await page.locator('#taxpayer-login-user-id').fill(testLoginTin('user1'));
   await page.locator('#taxpayer-login-password').fill('user1');
   await page.getByTestId('taxpayer-login-submit').click();
   await expect(page.locator('.taxpay-citizen-shell.taxpay-authenticated-content')).toBeVisible();

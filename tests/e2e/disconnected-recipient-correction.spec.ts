@@ -131,8 +131,20 @@ for(const language of ['en','bn'] as const){
   }
 
   await page.reload();
-  await expect(page.getByTestId('preview-correction-register')).toContainText(bn?'স্থানীয়ভাবে সংরক্ষিত':'Saved locally');
-  await expect(page.getByTestId('preview-correction-register')).toContainText(reference);
+  const register=page.getByTestId('preview-correction-register');
+  await register.getByRole('searchbox').fill(reference);
+  const savedRow=register.locator('tbody tr[data-clickable-row="true"]:visible,li.taxpay-mobile-table-card[role="button"]:visible');
+  await expect(savedRow).toHaveCount(1);
+  await expect(savedRow).toContainText(bn?'সংশোধনের আবেদন':'Requested for correction');
+  await register.getByRole('searchbox').fill(reference+'-not-matching');
+  await expect(savedRow).toHaveCount(0);
+  await register.getByRole('searchbox').fill(reference);
+  await expect(savedRow).toHaveCount(1);
+  await savedRow.click();
+  const savedDetails=page.getByRole('dialog',{name:bn?'সংশোধনের আবেদনের বিবরণ':'Correction request details'});
+  await expect(savedDetails).toContainText(correctionReason);
+  await expect(savedDetails).toContainText('Circle 42');
+  await expect(savedDetails).toContainText('2025-2026');
   expect(apiRequests).toEqual([]);
  });
 }

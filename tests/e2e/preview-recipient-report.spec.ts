@@ -18,7 +18,7 @@ for(const language of ['en','bn'] as const){
   const settings={profileId:'user2',capability,paymentSessionId,language,selectedListId:null};
   let read=false,completed=false,reported=false,officeAck=false,reviewed=false,posts=0,requestKey:string|undefined,extraRows=false,certificateCalls=0;
   const notice=()=>({eventId,paymentId,allocationId,recipientTin:null,serviceCode:'GIFT_TAX',headId:'GIFT',assessmentYear:'2026-27',amountMinor:12345,receiptReference:'FIXTURE-5511',createdAt,payerName:'Recorded payer',paymentStatus:completed?'SIMULATED_SUCCESS':'SIMULATED_INITIATED',isRead:read,acknowledgedAt:read?createdAt:null});
-  const report=()=>({id:reportId,paymentId,originalReference:'FIXTURE-5511',allocationId,allocationIndex:0,caseKind:'UNSOLICITED_PAYMENT_REPORT',recipientEventId:eventId,paymentCompleted:completed,currentAY:'2026-27',proposedAY:'2026-27',currentCircle:'',proposedCircle:'',currentHeadCode:'GIFT',proposedHeadCode:'GIFT',reason,createdAt,status:'RECORDED',officeSyncState:officeAck?'ACKNOWLEDGED':'PENDING',reviewState:reviewed?'MAKER_ACKNOWLEDGED':'PENDING_OFFICER'});
+  const report=()=>({id:reportId,paymentId,originalReference:'FIXTURE-5511',allocationId,allocationIndex:0,caseKind:'UNSOLICITED_PAYMENT_REPORT',recipientEventId:eventId,paymentCompleted:completed,currentAY:'2026-27',proposedAY:'2026-27',currentCircle:'',proposedCircle:'',currentHeadCode:'GIFT',proposedHeadCode:'GIFT',reason,createdAt,status:'RECORDED',officeSyncState:officeAck?'ACKNOWLEDGED':'PENDING',reviewState:reviewed?'APPROVED':'PENDING_OFFICER'});
   await page.addInitScript(s=>{
    if(!sessionStorage.getItem('fixture-session-initialized')){
     sessionStorage.setItem('fixture-session-initialized','1');
@@ -56,7 +56,7 @@ for(const language of ['en','bn'] as const){
    const request=route.request(),url=new URL(request.url());
    const send=(data:unknown)=>route.fulfill({json:{success:true,simulationOnly:true,data}});
    if(url.pathname.endsWith('/corrections/notices')){
-    const items=reported?[{eventId:'fixture-status-1',requestId:reportId,code:reviewed?'REPORT_MAKER_ACKNOWLEDGED':'REPORT_RECORDED',reference:'FIXTURE-5511',createdAt,detail:null,isRead:false}]:[];
+    const items=reported?[{eventId:'fixture-status-1',requestId:reportId,code:reviewed?'REPORT_APPROVED':'REPORT_RECORDED',reference:'FIXTURE-5511',createdAt,detail:null,isRead:false}]:[];
     return send({items,unreadCount:items.length});
    }
    if(url.pathname.endsWith('/corrections')){
@@ -107,8 +107,9 @@ for(const language of ['en','bn'] as const){
   await expect(gift).toHaveCount(0);
   await expect(popup).toBeVisible();
   expect(read).toBe(false);
-  const initial=page.getByRole('dialog',{name:tr('A payment has been made on your behalf.','আপনার পক্ষ থেকে একটি পেমেন্ট করা হয়েছে।')});
+  const initial=page.getByRole('dialog',{name:tr('Received payments','প্রাপ্ত পেমেন্ট')});
   await expect(initial).toBeVisible();
+  await expect(initial.getByTestId('received-payment-card-summary')).toHaveText(tr('A payment has been made on your behalf.','আপনার পক্ষ থেকে একটি পেমেন্ট করা হয়েছে।'));
   await expect(popup.getByTestId('received-payment-card')).toHaveCount(1);
   await expect(popup).toContainText('Recorded payer');
   const viewCertificate=popup.getByRole('button',{name:tr('View certificate','সনদ দেখুন'),exact:true});
@@ -156,13 +157,16 @@ for(const language of ['en','bn'] as const){
   await expect(dialog.getByRole('alert')).toBeVisible();
   await submit.click();
   await expect(dialog).toContainText(reportId);
-  await expect(dialog).toContainText(tr('Awaiting Office','অফিসে পাঠানো হচ্ছে'));
+  await expect(dialog.getByTestId('recipient-report-current-status')).toHaveText(tr('Reported','রিপোর্টকৃত'));
+  await expect(dialog.getByTestId('recipient-report-confirmation')).toContainText(tr('Office delivery is not confirmed. You can retry.','অফিসে পৌঁছানো নিশ্চিত হয়নি। আবার চেষ্টা করতে পারেন।'));
   await dialog.getByRole('button',{name:tr('Retry Office delivery','অফিসে আবার পাঠান'),exact:true}).click();
-  await expect(dialog).toContainText(tr('Submitted to Office','অফিসে জমা হয়েছে'));
+  await expect(dialog.getByTestId('recipient-report-current-status')).toHaveText(tr('Reported','রিপোর্টকৃত'));
+  await expect(dialog.getByTestId('recipient-report-confirmation')).toContainText(tr('Office delivery confirmed.','অফিসে পৌঁছানো নিশ্চিত হয়েছে।'));
+  await expect(dialog.getByRole('button',{name:tr('Retry Office delivery','অফিসে আবার পাঠান'),exact:true})).toHaveCount(0);
   // Office acknowledgement and decision must precede payment completion.
   reviewed=true;
   await page.evaluate(()=>window.dispatchEvent(new Event('focus')));
-  await expect(dialog).toContainText(tr('Acknowledged','অফিস গ্রহণ করেছে'));
+  await expect(dialog.getByTestId('recipient-report-current-status')).toHaveText(tr('Report resolved','রিপোর্ট নিষ্পত্তিকৃত'));
   completed=true;
   await page.evaluate(()=>window.dispatchEvent(new Event('focus')));
   await expect(dialog).toContainText(reportId);
@@ -179,7 +183,7 @@ for(const language of ['en','bn'] as const){
   await expect(page).toHaveURL(/activityView=received/);
   const register=page.getByTestId('recipient-activity-payments');
   const firstReceived=(scope:typeof register)=>scope.locator('tbody tr[data-clickable-row="true"], li.taxpay-mobile-table-card[role="button"]').filter({visible:true}).first();
-  await expect(register).toContainText(reportId);
+  await expect(register.getByTestId('recipient-register-payment-status').filter({visible:true}).first()).toHaveText(tr('Report resolved','রিপোর্ট নিষ্পত্তিকৃত'));
   await expect(firstReceived(register)).toBeVisible();
   await expect(firstReceived(register).locator('button')).toHaveCount(0);
   await firstReceived(register).click();
@@ -192,7 +196,7 @@ for(const language of ['en','bn'] as const){
   await page.goto('/?action=history&activityView=received&lang='+language);
   const activity=page.getByTestId('recipient-activity-payments');
   await expect(firstReceived(activity)).toContainText('Recorded payer');
-  await expect(activity.getByTestId('recipient-register-payment-status').filter({visible:true}).first()).toHaveText(tr('Completed','সম্পন্ন'));
+  await expect(activity.getByTestId('recipient-register-payment-status').filter({visible:true}).first()).toHaveText(tr('Report resolved','রিপোর্ট নিষ্পত্তিকৃত'));
   await expect(firstReceived(activity).locator('button')).toHaveCount(0);
   await firstReceived(activity).click();
   await expect(page.getByRole('dialog',{name:tr('Payment details','পেমেন্টের বিস্তারিত')}).getByRole('button',{name:tr('Apply for correction','সংশোধনের আবেদন'),exact:true})).toBeVisible();
@@ -219,7 +223,11 @@ for(const language of ['en','bn'] as const){
   await expect(paged.getByRole('button',{name:tr('Mark as read','পঠিত করুন'),exact:true})).toHaveCount(0);
   await expect(paged.getByText(tr('Read','পঠিত'),{exact:true})).toHaveCount(0);
   const paymentStatus=advanced.getByLabel(tr('Payment status','পেমেন্টের অবস্থা'));
-  await paymentStatus.selectOption('SIMULATED_INITIATED');
+  await paymentStatus.selectOption('REPORT_RESOLVED');
+  await expect(paging).toContainText('1–1');
+  await paymentStatus.selectOption('RECORDED');
+  await expect(paging).toContainText('11');
+  await paged.getByRole('searchbox',{name:tr('Find a received payment','প্রাপ্ত পেমেন্ট খুঁজুন')}).fill('FIXTURE-EXTRA-0');
   await expect(paging).toContainText('1–1');
   await firstReceived(paged).click();
   await expect(page.getByRole('dialog',{name:tr('Payment details','পেমেন্টের বিস্তারিত')})).toContainText('FIXTURE-EXTRA-0');
@@ -231,6 +239,7 @@ for(const language of ['en','bn'] as const){
   expect(csv).toContain('FIXTURE-EXTRA-0');expect(csv).toContain('Sec. 64');expect(csv).not.toContain('FIXTURE-5511');
   expect(csv).not.toContain('fixture-extra-0');
   await paymentStatus.selectOption('all');
+  await paged.getByRole('searchbox',{name:tr('Find a received payment','প্রাপ্ত পেমেন্ট খুঁজুন')}).fill('');
   await advanced.getByLabel(tr('From date','শুরুর তারিখ')).fill('2026-11-26');
   await expect(paged).toContainText(tr('No received payments match these filters.','এই ফিল্টারে কোনো প্রাপ্ত পেমেন্ট নেই।'));
   await filter.click();

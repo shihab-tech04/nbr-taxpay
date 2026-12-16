@@ -43,7 +43,16 @@ test('ten user1 routes avoid repetitive example labels and keep relevant year co
       await expect(main.getByRole('combobox',{name:'Assessment year',exact:true})).toBeVisible();
     } else if (route==='account_profile')
       await expect(main.getByRole('combobox',{name:'Assessment year'})).toHaveCount(0);
-    else await expect(main.getByRole('combobox',{name:'Assessment year'})).toBeVisible();
+    else {
+      const year=main.getByRole('combobox',{name:'Assessment year'});
+      if(!await year.isVisible()){
+        const filter=main.getByRole('button',{name:'Filter',exact:true});
+        await expect(filter).toHaveAttribute('aria-expanded','false');
+        await filter.click();
+        await expect(filter).toHaveAttribute('aria-expanded','true');
+      }
+      await expect(year).toBeVisible();
+    }
     if (route==='account_profile') {
       // Profile follows the approved certificate fields without redundant sample disclaimers.
       await expect(main.getByTestId('user1-taxpayer-profile')).toBeVisible();

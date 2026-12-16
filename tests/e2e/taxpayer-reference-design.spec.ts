@@ -170,11 +170,17 @@ test('taxpayer mobile header and Services menu keep desktop surface and readable
     const header = page.locator('.citizen-header');
     await expect(header).toHaveCSS('background-color','rgb(255, 255, 255)');
     await expect(header.getByTestId('unified-nav-notifications')).toBeVisible();
-    await expect(header.getByTestId('unified-nav-profile')).toBeVisible();
+    await expect(header.getByTestId('unified-nav-profile')).toHaveCount(0);
     await page.locator('[data-mobile-dock-more="true"]').click();
     const dialog = page.getByRole('dialog',{name:'Services & menu'});
     const nav = dialog.getByRole('navigation',{name:'Services navigation'});
     await expect(dialog).toBeVisible();
+    const profileAction = nav.getByRole('button',{name:'Profile',exact:true});
+    await expect(profileAction).toBeVisible();
+    const profileBounds = await profileAction.boundingBox();
+    expect(profileBounds).not.toBeNull();
+    expect(profileBounds!.height).toBeGreaterThanOrEqual(44);
+    expect(profileBounds!.width).toBeGreaterThanOrEqual(44);
     for (const group of ['Navigation','Pay tax','Account']) {
       await expect(nav.getByText(group,{exact:true})).toBeVisible();
     }

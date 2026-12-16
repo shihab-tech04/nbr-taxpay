@@ -13,7 +13,7 @@ for(const language of ['en','bn'] as const){
   let read=false,completed=false,reported=false,officeAck=false,reviewed=false,posts=0,requestKey:string|undefined;
   let failRefresh=false;
   const notice=()=>({eventId,paymentId,allocationId,recipientTin:null,serviceCode:'GIFT_TAX',headId:'GIFT',assessmentYear:'2026-27',amountMinor:12345,receiptReference:'FIXTURE-5511',createdAt,payerName:'Recorded payer',paymentStatus:completed?'SIMULATED_SUCCESS':'SIMULATED_INITIATED',isRead:read,acknowledgedAt:read?createdAt:null});
-  const report=()=>({id:reportId,paymentId,originalReference:'FIXTURE-5511',allocationId,allocationIndex:0,caseKind:'UNSOLICITED_PAYMENT_REPORT',recipientEventId:eventId,paymentCompleted:completed,currentAY:'2026-27',proposedAY:'2026-27',currentCircle:'',proposedCircle:'',currentHeadCode:'GIFT',proposedHeadCode:'GIFT',reason,createdAt,status:'RECORDED',officeSyncState:officeAck?'ACKNOWLEDGED':'PENDING',reviewState:reviewed?'MAKER_ACKNOWLEDGED':'PENDING_OFFICER'});
+  const report=()=>({id:reportId,paymentId,originalReference:'FIXTURE-5511',allocationId,allocationIndex:0,caseKind:'UNSOLICITED_PAYMENT_REPORT',recipientEventId:eventId,paymentCompleted:completed,currentAY:'2026-27',proposedAY:'2026-27',currentCircle:'',proposedCircle:'',currentHeadCode:'GIFT',proposedHeadCode:'GIFT',reason,createdAt,status:'RECORDED',officeSyncState:officeAck?'ACKNOWLEDGED':'PENDING',reviewState:reviewed?'APPROVED':'PENDING_OFFICER'});
   await page.addInitScript(s=>{
    if(!sessionStorage.getItem('fixture-session-initialized')){
     sessionStorage.setItem('fixture-session-initialized','1');
@@ -43,7 +43,7 @@ for(const language of ['en','bn'] as const){
    const request=route.request(),url=new URL(request.url());
    const send=(data:unknown)=>route.fulfill({json:{success:true,simulationOnly:true,data}});
    if(url.pathname.endsWith('/corrections/notices')){
-    const items=reported?[{eventId:'fixture-status-1',requestId:reportId,code:reviewed?'REPORT_MAKER_ACKNOWLEDGED':'REPORT_RECORDED',reference:'FIXTURE-5511',createdAt,detail:null,isRead:false}]:[];
+    const items=reported?[{eventId:'fixture-status-1',requestId:reportId,code:reviewed?'REPORT_APPROVED':'REPORT_RECORDED',reference:'FIXTURE-5511',createdAt,detail:null,isRead:false}]:[];
     return send({items,unreadCount:items.length});
    }
    if(url.pathname.endsWith('/corrections')){
@@ -73,8 +73,9 @@ for(const language of ['en','bn'] as const){
   await expect(popup).toHaveCount(0);
   completed=true;
   await expect(popup).toBeVisible();
-  const initial=page.getByRole('dialog',{name:tr('A payment has been made on your behalf.','আপনার পক্ষ থেকে একটি পেমেন্ট করা হয়েছে।')});
+  const initial=page.getByRole('dialog',{name:tr('Received payments','প্রাপ্ত পেমেন্ট')});
   await expect(initial).toBeVisible();
+  await expect(initial.getByTestId('received-payment-card-summary')).toHaveText(tr('A payment has been made on your behalf.','আপনার পক্ষ থেকে একটি পেমেন্ট করা হয়েছে।'));
   await expect(popup.getByTestId('received-payment-card')).toHaveCount(1);
   await expect(popup).toContainText('Recorded payer');
   await expect(popup.getByRole('button',{name:tr('View certificate','সনদ দেখুন'),exact:true})).toBeVisible();
@@ -97,17 +98,22 @@ for(const language of ['en','bn'] as const){
   await expect(dialog.getByRole('alert')).toBeVisible();
   await submit.click();
   await expect(dialog).toContainText(reportId);
-  await expect(dialog).toContainText(tr('Awaiting Office','অফিসে পাঠানো হচ্ছে'));
+  await expect(dialog.getByTestId('recipient-report-current-status')).toHaveText(tr('Reported','রিপোর্টকৃত'));
+  await expect(dialog.getByTestId('recipient-report-confirmation')).toContainText(tr('Office delivery is not confirmed. You can retry.','অফিসে পৌঁছানো নিশ্চিত হয়নি। আবার চেষ্টা করতে পারেন।'));
   await dialog.getByRole('button',{name:tr('Retry Office delivery','অফিসে আবার পাঠান'),exact:true}).click();
-  await expect(dialog).toContainText(tr('Submitted to Office','অফিসে জমা হয়েছে'));
+  await expect(dialog.getByTestId('recipient-report-current-status')).toHaveText(tr('Reported','রিপোর্টকৃত'));
+  await expect(dialog.getByTestId('recipient-report-confirmation')).toContainText(tr('Office delivery confirmed.','অফিসে পৌঁছানো নিশ্চিত হয়েছে।'));
+  await expect(dialog.getByRole('button',{name:tr('Retry Office delivery','অফিসে আবার পাঠান'),exact:true})).toHaveCount(0);
   const stale=dialog.getByText(tr('Unable to refresh status. Showing last confirmed details; retrying automatically.','অবস্থা হালনাগাদ করা যায়নি। সর্বশেষ নিশ্চিত তথ্য দেখানো হচ্ছে; স্বয়ংক্রিয়ভাবে আবার চেষ্টা করা হবে।'),{exact:true});
   await expect(stale).toHaveCount(0);
   failRefresh=true;reviewed=true;
   await page.evaluate(()=>window.dispatchEvent(new Event('focus')));
   await expect(stale).toBeVisible();
   await expect(dialog).toContainText(reportId);
-  await expect(dialog).toContainText(tr('Submitted to Office','অফিসে জমা হয়েছে'));
-  await expect(dialog.getByText(tr('Acknowledged','অফিস গ্রহণ করেছে'),{exact:true})).toHaveCount(0);
+  await expect(dialog.getByTestId('recipient-report-current-status')).toHaveText(tr('Reported','রিপোর্টকৃত'));
+  await expect(dialog.getByTestId('recipient-report-confirmation')).toContainText(tr('Office delivery confirmed.','অফিসে পৌঁছানো নিশ্চিত হয়েছে।'));
+  await expect(dialog.getByRole('button',{name:tr('Retry Office delivery','অফিসে আবার পাঠান'),exact:true})).toHaveCount(0);
+  await expect(dialog.getByText(tr('Report resolved','রিপোর্ট নিষ্পত্তিকৃত'),{exact:true})).toHaveCount(0);
   // A second automatic poll fails; stale remains visible without resubmitting.
   const failedRead=page.waitForResponse(r=>r.request().method()==='GET'&&new URL(r.url()).pathname.endsWith('/corrections')&&r.status()===503);
   await failedRead;
@@ -115,7 +121,7 @@ for(const language of ['en','bn'] as const){
   expect(posts).toBe(3);
   failRefresh=false;
   await page.evaluate(()=>window.dispatchEvent(new Event('focus')));
-  await expect(dialog).toContainText(tr('Acknowledged','অফিস গ্রহণ করেছে'));
+  await expect(dialog.getByTestId('recipient-report-current-status')).toHaveText(tr('Report resolved','রিপোর্ট নিষ্পত্তিকৃত'));
   await expect(stale).toHaveCount(0);
   await expect(dialog).toContainText(reportId);
   expect(posts).toBe(3);

@@ -1,3 +1,4 @@
+import { testLoginTin } from '../testLoginTin';
 import {test,expect} from '@playwright/test';
 import {readFile} from 'node:fs/promises';
 import {fillTravelDetails,futureTravelDate} from './travel-tax-test-helper';
@@ -208,7 +209,8 @@ test('prior-browser Story1 recovery preserves original data without duplicating 
   });
   await page.goto('http://127.0.0.1:4173/?action=taxpayer_login');
   await page.evaluate(key=>sessionStorage.setItem('taxpay-guest-simulation-session',key),legacy);
-  await page.getByRole('textbox',{name:'User ID'}).fill('user1');
+  await page.locator('#taxpayer-login-user-id').fill(testLoginTin('user1'));
+  await expect(page.locator('#taxpayer-login-user-id')).toHaveValue(testLoginTin('user1'));
   await page.getByLabel('Password',{exact:true}).fill('user1');
   await page.getByTestId('taxpayer-login-submit').click();
   await expect(page).toHaveURL(/action=taxpayer_home/);
@@ -285,16 +287,22 @@ test('prior-browser Story1 recovery preserves original data without duplicating 
   await expect(page.getByTestId('user1-pay-again-entry')).toHaveCount(0);
   await expect(page.getByRole('dialog',{name:'Pay Again'})).toHaveCount(0);
   const register=page.getByTestId('user1-synthetic-workspace');
-  const paid=register.locator('[data-testid="taxpayer-transaction-table"] tbody tr:visible, li.taxpay-mobile-table-card[role="button"]:visible').filter({hasText:payment});
+  const panel=register.locator('.taxpayer-transaction-panel');
+  await panel.getByRole('searchbox').fill(payment);
+  const paid=panel.locator('[data-testid="taxpayer-transaction-table"] tbody tr:visible, li.taxpay-mobile-table-card[role="button"]:visible');
+  await expect(paid).toHaveCount(1,{timeout:15000});
   await expect(paid).toBeVisible({timeout:15000});
   await expect(paid.getByTestId('recorded-pay-again')).toHaveCount(0);
   await expect(paid.locator('td[data-column-key="actions"] button')).toHaveCount(0);
-  const illustrative=register.locator('[data-testid="taxpayer-transaction-table"] tbody tr:visible, li.taxpay-mobile-table-card[role="button"]:visible').filter({hasText:'DEMO-PAY-PEND-01'});
-  await expect(illustrative).toHaveCount(0);
+  await panel.getByRole('searchbox').fill('DEMO-PAY-PEND-01');
+  await expect(paid).toHaveCount(0);
+  await panel.getByRole('searchbox').fill(payment);
+  await expect(paid).toHaveCount(1);
   // Each eligible payment exposes repeat exclusively in its Details modal.
   await paid.click();
   const detail=page.getByRole('dialog',{name:'Other Tax Payment'});
   await expect(detail).toBeVisible();
+  await expect(detail).toContainText(payment);
   const receiptFooter=detail.locator('.taxpay-modal__footer .receipt-view__action-group');
   await expect(receiptFooter.getByRole('button')).toHaveCount(4);
   await expect(receiptFooter.getByRole('button',{name:'Download'})).toBeVisible();
@@ -386,21 +394,27 @@ test('prior-browser Story1 recovery preserves original data without duplicating 
   await expect(page).toHaveURL(/action=taxpayer_home/);
   await openActivity();
   const visibleRowOrCard='[data-testid="taxpayer-transaction-table"] tbody tr:visible, li.taxpay-mobile-table-card[role="button"]:visible';
-  const original=page.locator(visibleRowOrCard).filter({hasText:older});
-  const forbidden=page.locator(visibleRowOrCard).filter({hasText:mixed});
-  await expect(original).toBeVisible({timeout:15000});
-  // The fallback display receipt for older multi-line rows is not an input
-  // snapshot: head IDs in the old catalogue cannot silently become new heads.
-  const unverified=page.locator(visibleRowOrCard).filter({hasText:unsnapshottedMulti});
-  for(const denied of [forbidden,unverified]){
+  const findReference=async(reference:string)=>{
+    await panel.getByRole('searchbox').fill(reference);
+    const row=panel.locator(visibleRowOrCard);
+    await expect(row).toHaveCount(1,{timeout:15000});
+    await expect(row).toBeVisible();
+    return row;
+  };
+  // References belong in search and details, not the approved compact rows.
+  for(const reference of [mixed,unsnapshottedMulti]){
+    const denied=await findReference(reference);
     await expect(denied.locator('td[data-column-key="actions"] button, .taxpay-mobile-table-card__actions button')).toHaveCount(0);
     await denied.click();
     const receipt=page.getByRole('dialog');
+    await expect(receipt).toContainText(reference);
     await expect(receipt.getByTestId('recorded-pay-again-detail')).toBeDisabled();
     await receipt.locator('.taxpay-modal__close').click();
   }
+  const original=await findReference(older);
   await expect(original.locator('td[data-column-key="actions"] button, .taxpay-mobile-table-card__actions button')).toHaveCount(0);
   await original.click();
+  await expect(page.getByRole('dialog')).toContainText(older);
   await page.getByRole('dialog').getByTestId('recorded-pay-again-detail').click();
   const legacyCopy=page.getByRole('dialog',{name:'Pay Tax'});
   await expect(legacyCopy.getByTestId('pay-again-reuse-notice')).toContainText(older);
@@ -415,9 +429,14 @@ test('prior-browser Story1 recovery preserves original data without duplicating 
   await expect(page).toHaveURL(/action=taxpayer_home/);
   await openActivity();
   const assessmentYear=page.getByLabel('Assessment year');
+  const openYearFilter=async()=>{
+    if(!await assessmentYear.isVisible())await panel.getByRole('button',{name:'Filter',exact:true}).click();
+    await expect(assessmentYear).toBeVisible();
+  };
+  await openYearFilter();
   await expect(assessmentYear.locator('option[value="2026-2027"]')).toHaveCount(1);
   await assessmentYear.selectOption('2026-2027');
-  const travelRow=page.locator(visibleRowOrCard).filter({hasText:travelPayment});
+  const travelRow=await findReference(travelPayment);
   await expect(travelRow).toBeVisible({timeout:15000});
   await expect(travelRow.locator('td[data-column-key="actions"] button, .taxpay-mobile-table-card__actions button')).toHaveCount(0);
   await travelRow.click();
@@ -434,8 +453,9 @@ test('prior-browser Story1 recovery preserves original data without duplicating 
   await page.goto('/?action=taxpayer_home');
   await expect(page).toHaveURL(/action=taxpayer_home/);
   await openActivity();
+  await openYearFilter();
   await assessmentYear.selectOption('2026-2027');
-  const reopenedTravelRow=page.locator(visibleRowOrCard).filter({hasText:travelPayment});
+  const reopenedTravelRow=await findReference(travelPayment);
   await expect(reopenedTravelRow).toBeVisible({timeout:15000});
   await reopenedTravelRow.click();
   await page.getByRole('dialog').getByTestId('recorded-pay-again-detail').click();

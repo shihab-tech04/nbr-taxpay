@@ -222,6 +222,9 @@ export const NotificationsView:React.FC=()=>{
   if(previewAccount&&!authenticatedUser)return <TaxpayerPageShell data-taxpay-register-page="true" className="mx-auto max-w-7xl space-y-4 pb-12" lang={language}>
     <TaxpayerPageHeading title={label('Notifications','বিজ্ঞপ্তি')}/>
     <section className="taxpayer-records-panel taxpay-office-register-frame" aria-label={label('Payment updates','পেমেন্ট হালনাগাদ')}>
+      {previewPaymentEvents.length > 0 && <p className="px-4 py-2 text-sm text-taxpay-text">
+        {label('No funds transferred or tax credit issued.', 'কোনো অর্থ স্থানান্তর বা কর ক্রেডিট প্রদান করা হয়নি।')}
+      </p>}
       <TaxPayOfficeRegisterToolbar language={language}
         title={label('Payment updates','পেমেন্ট হালনাগাদ')}
         count={visiblePayments.length} total={previewPaymentEvents.length} countLabel={label('Records','রেকর্ড')}

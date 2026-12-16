@@ -1,3 +1,9 @@
+import {sampleTinForUserNumber} from '../../src/data/sampleTinSuggestions';
+const tinFor=(id:number)=>{
+  const value=sampleTinForUserNumber(id);
+  if(!value)throw Error('Missing synthetic TIN fixture '+id);
+  return value;
+};
 import { expect, test } from '@playwright/test';
 
 for (const language of ['en','bn'] as const) {
@@ -21,9 +27,9 @@ for (const language of ['en','bn'] as const) {
    await password.fill('111111');
    await submit.click();
    await expect(dialog.getByTestId('demo-otp-input')).toHaveCount(0);
-   await expect(dialog.getByRole('alert')).toContainText(bn?'ইউজার আইডি বা পাসওয়ার্ড সঠিক নয়।':'Incorrect User ID or password.');
+   await expect(dialog.getByRole('alert')).toContainText(bn?'টিআইএন বা পাসওয়ার্ড সঠিক নয়।':'Incorrect TIN or password.');
 
-   await userId.fill('user1');
+   await userId.fill(tinFor(1));
    await password.fill('user1');
    await submit.click();
    const otp=dialog.getByTestId('demo-otp-input');
@@ -46,7 +52,7 @@ for (const language of ['en','bn'] as const) {
  }
 }
 
-test('all ten matching User ID and password pairs open their own account views',async({page},info)=>{
+test('all ten matching TIN and password pairs open their own account views',async({page},info)=>{
  test.skip(info.project.name!=='desktop-1280','One complete user-ID routing matrix');
  test.setTimeout(60_000);
  const backendCalls:string[]=[];
@@ -62,7 +68,7 @@ test('all ten matching User ID and password pairs open their own account views',
  });
  for(let n=1;n<=10;n++){
    await page.goto('/?action=taxpayer_login');
-   await page.getByRole('textbox',{name:'User ID'}).fill('user'+n);
+   await page.getByLabel('TIN',{exact:true}).fill(tinFor(n));
    await page.getByLabel('Password',{exact:true}).fill('user'+n);
    await expect(page.getByTestId('taxpayer-login-submit')).toBeEnabled();
    await page.getByTestId('taxpayer-login-submit').click();
@@ -111,7 +117,7 @@ test('legacy URL offers account access without fabricated sign-out',async({page}
 
 test('User 1 login keeps the bento Overview and financial sources after refresh',async({page})=>{
   await page.goto('/?action=taxpayer_login');
-  await page.getByRole('textbox',{name:'User ID'}).fill('user1');
+  await page.getByLabel('TIN',{exact:true}).fill(tinFor(1));
   await page.getByLabel('Password',{exact:true}).fill('user1');
   await page.getByTestId('taxpayer-login-submit').click();
   await expect(page).toHaveURL(/action=taxpayer_home/);
@@ -150,7 +156,7 @@ test('signed-in menu uses the approved Log out wording in English and Bengali',a
  const hostedCalls:string[]=[];
  page.on('request',request=>{if(new URL(request.url()).hostname.endsWith('.supabase.co')) hostedCalls.push(request.url());});
  await page.goto('/?action=taxpayer_login');
- await page.getByRole('textbox',{name:'User ID'}).fill('user1');
+ await page.getByLabel('TIN',{exact:true}).fill(tinFor(1));
  await page.getByLabel('Password',{exact:true}).fill('user1');
  await page.getByTestId('taxpayer-login-submit').click();
  await expect(page).toHaveURL(/action=taxpayer_home/);

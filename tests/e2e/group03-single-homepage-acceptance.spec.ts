@@ -1,3 +1,4 @@
+import { testLoginTin } from '../testLoginTin';
 import { expect, test, type Page } from '@playwright/test';
 import { OFFICE_MANAGEMENT_ROUTE_ALIASES } from '../../src/services/routeContract';
 import { mockPublishedBannerCms } from './mock-published-banners';
@@ -65,7 +66,7 @@ async function signInPreviewUser1(page: Page, lang: 'en' | 'bn' = 'en') {
   await page.goto('/?action=taxpayer_login' + (lang === 'bn' ? '&lang=bn' : ''));
   const dialog = page.getByRole('dialog');
   await expect(dialog).toBeVisible();
-  await dialog.locator('#taxpayer-login-user-id').fill('user1');
+  await dialog.locator('#taxpayer-login-user-id').fill(testLoginTin('user1'));
   await dialog.locator('#taxpayer-login-password').fill('user1');
   await dialog.getByTestId('taxpayer-login-submit').click();
   await expect(page.getByTestId('user1-synthetic-workspace')).toBeVisible();
