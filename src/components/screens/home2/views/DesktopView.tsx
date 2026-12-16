@@ -41,10 +41,10 @@ export function DesktopView({ c, onAction, onSearch, signedIn, unreadNotificatio
           <Tile>
             <Slider2 language={c.langSwitch === 'English' ? 'bn' : 'en'} onAction={onAction} paused={sliderPaused} />
           </Tile>
-          <div className="home2-v2-type flex flex-col gap-3">
+          <div className="home2-v2-type flex flex-col gap-2">
             <Tile
               delay={80}
-              className="home2-v2-type flex flex-1 flex-col justify-center gap-3 rounded-[20px] bg-white px-6 py-4 ring-1 ring-[#dfe5ee]"
+              className="home2-v2-type flex flex-1 flex-col justify-center gap-2 rounded-[20px] bg-white px-6 py-6 ring-1 ring-[#dfe5ee]"
             >
               <div className="flex items-start justify-between gap-3" data-testid="home2-record-heading">
                 <div className="min-w-0">
