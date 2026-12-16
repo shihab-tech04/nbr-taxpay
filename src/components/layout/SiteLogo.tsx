@@ -1,6 +1,6 @@
 import { useSyncExternalStore, useState, type ImgHTMLAttributes } from 'react';
 import defaultWordmark from '../../assets/korbritto-brand-locked.svg';
-import { supabase } from '../../services/supabaseClient';
+import { publicCmsClient as supabase } from '../../services/publicCmsClient';
 import { brandingReadsAllowed, noteBrandingResponse } from '../../services/brandingCmsHealth';
 import { createCmsSnapshot } from '../../services/cmsSnapshot';
 import { latestCmsPublication, subscribeToCmsPublications } from '../../services/cmsPublicationNotices';
