@@ -397,8 +397,18 @@ test('user1 Overview shows account-scoped saved drafts with Continue and confirm
     // A resumed, draft-eligible payment must not be silently dismissed.
     const exitPrompt = payment.getByRole('alertdialog');
     await expect(exitPrompt).toBeVisible();
-    await exitPrompt.getByRole('button', { name: 'Save Draft', exact: true }).click();
-    // The modal closes only after the local SQL update and readback succeed.
+    const saveExit = exitPrompt.getByRole('button', { name: 'Save Draft', exact: true });
+    await expect(saveExit).toBeEnabled();
+    await saveExit.click();
+    // Observe the actual persistence result, not just modal geometry. Surface
+    // a rejected write/readback immediately; do not retry a financial draft
+    // mutation or dismiss the editor in the test to manufacture success.
+    await expect.poll(async () => {
+      const failure = await exitPrompt.getByRole('alert').allTextContents();
+      if (failure.length) return 'save rejected: ' + failure.join(' ');
+      if (await payment.count() === 0) return 'closed after confirmed save';
+      return 'still saving';
+    }, { message: 'Owner-scoped draft update and SQL readback must complete before closing', timeout: 15_000 }).toBe('closed after confirmed save');
     await expect(payment).toHaveCount(0);
     await expect(workspace.getByRole('heading', { name: 'Payments at a glance' })).toBeVisible();
     await expect(cards.locator('[data-draft-id]:visible')).toHaveCount(countBefore);
