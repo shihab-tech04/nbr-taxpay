@@ -1,4 +1,4 @@
-import {useCorrectionNotices} from '../../services/previewCorrections';
+import {useShellCorrectionUnreadCount} from '../../services/useShellCorrectionUnreadCount';
 import React from 'react';
 import { Activity, Bell, BookOpen, ChevronDown, CirclePlus, FileCheck2, Gift, Home, LogOut, Plane, UserRound, UsersRound } from 'lucide-react';
 import { useTaxState } from '../../services/taxState';
@@ -31,7 +31,7 @@ const accountIconByRoute: Record<string, React.ComponentType<{size?: number; 'ar
 /** Taxpayer-only desktop layout. Demo navigation is not a verified-taxpayer entitlement. */
 export function TaxpayerReferenceRail() {
   const { currentRoute, navigate, language, setLanguage, userRole, setUserRole, previewAccount, logoutPreviewAccount, openPaymentServiceChoice, openAllTaxPayments } = useTaxState();
-  const correctionNotices=useCorrectionNotices(previewAccount?.id??null);
+  const correctionNotices=useShellCorrectionUnreadCount(previewAccount?.id??null);
   const { user } = useAccountIdentity();
   const [signOutError, setSignOutError] = React.useState('');
   const [payMenuOpen, setPayMenuOpen] = React.useState(false);

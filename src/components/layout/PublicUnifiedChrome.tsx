@@ -2,7 +2,8 @@ import React, { useRef, useState } from 'react';
 import { MessageCircle } from 'lucide-react';
 import { useTaxState } from '../../services/taxState';
 import { useAccountIdentity } from '../../services/accountIdentity';
-import { useCorrectionNotices } from '../../services/previewCorrections';
+import { useShellCorrectionUnreadCount } from '../../services/useShellCorrectionUnreadCount';
+import { lazyWithRetry } from '../../utils/lazyWithRetry';
 import { copy } from '../screens/home2/i18n';
 import { Home2HelpMenu, Logo, useMediaQuery, type Home2Action } from '../screens/home2/shared';
 import { HeaderBrand, MobileHeaderBrand } from '../screens/home2/HeaderBrand';
@@ -16,9 +17,10 @@ import {
   usePublicMobileNavCompact,
   type PublicBottomNavKey,
 } from './PublicShellShared';
-import { PublicSignedInMenuDrawer } from './PublicSignedInMenuDrawer';
-import { PublicHelpChat } from './PublicHelpChat';
 import '../screens/home2.css';
+
+const PublicSignedInMenuDrawer = lazyWithRetry(() => import('./PublicSignedInMenuDrawer').then(m => ({ default: m.PublicSignedInMenuDrawer })));
+const PublicHelpChat = lazyWithRetry(() => import('./PublicHelpChat').then(m => ({ default: m.PublicHelpChat })));
 
 function activeBottomNavKey(route: string): PublicBottomNavKey {
   if (route === 'home-2') return 'home';
@@ -38,7 +40,7 @@ function activeBottomNavKey(route: string): PublicBottomNavKey {
 export function PublicUnifiedChrome({ children }: { children: React.ReactNode }) {
   const { currentRoute, language, navigate, openAllTaxPayments, openPaymentServiceChoice, previewAccount } = useTaxState();
   const { user } = useAccountIdentity();
-  const correctionNotices = useCorrectionNotices(previewAccount?.id ?? null);
+  const correctionNotices = useShellCorrectionUnreadCount(previewAccount?.id ?? null);
   const signedIn = Boolean(user || previewAccount);
   const desktop = useMediaQuery('(min-width: 960px)');
   const [helpRequest, setHelpRequest] = useState(0);
@@ -177,12 +179,18 @@ export function PublicUnifiedChrome({ children }: { children: React.ReactNode })
               onResetCompact={resetCompact}
             />
           )}
-          {signedIn && (
-            <PublicSignedInMenuDrawer open={menuOpen} onClose={() => setMenuOpen(false)} />
+          {signedIn && menuOpen && (
+            <React.Suspense fallback={null}>
+              <PublicSignedInMenuDrawer open={menuOpen} onClose={() => setMenuOpen(false)} />
+            </React.Suspense>
           )}
         </>
       )}
-      <PublicHelpChat externalOpenRequest={helpRequest} externalTrigger={helpTrigger} hideLauncher />
+      {helpRequest > 0 && (
+        <React.Suspense fallback={null}>
+          <PublicHelpChat externalOpenRequest={helpRequest} externalTrigger={helpTrigger} hideLauncher />
+        </React.Suspense>
+      )}
     </div>
   );
 }

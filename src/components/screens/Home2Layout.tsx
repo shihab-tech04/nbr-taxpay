@@ -1,19 +1,21 @@
-import {useRef, useState} from 'react';
+import {Suspense, useRef, useState} from 'react';
 import {useTaxState} from '../../services/taxState';
 import {useAccountIdentity} from '../../services/accountIdentity';
-import {useCorrectionNotices} from '../../services/previewCorrections';
-import {PublicHelpChat} from '../layout/PublicHelpChat';
+import {useShellCorrectionUnreadCount} from '../../services/useShellCorrectionUnreadCount';
+import {lazyWithRetry} from '../../utils/lazyWithRetry';
 import {copy} from './home2/i18n';
 import {useMediaQuery, type Home2Action} from './home2/shared';
 import {DesktopView} from './home2/views/DesktopView';
 import {MobileView} from './home2/views/MobileView';
 import './home2.css';
 
+const PublicHelpChat = lazyWithRetry(() => import('../layout/PublicHelpChat').then(m => ({default: m.PublicHelpChat})));
+
 type Props = {onSearch: (reference:string)=>void; onOtherTax:()=>void; sliderPaused:boolean};
 export function Home2Layout({onSearch,onOtherTax,sliderPaused}:Props){
   const {language,navigate,openAllTaxPayments,previewAccount}=useTaxState();
   const {user}=useAccountIdentity();
-  const correctionNotices=useCorrectionNotices(previewAccount?.id??null);
+  const correctionNotices=useShellCorrectionUnreadCount(previewAccount?.id??null);
   const signedIn=Boolean(user||previewAccount);
   const desktop=useMediaQuery('(min-width: 960px)');
   const [helpRequest,setHelpRequest]=useState(0);
@@ -43,6 +45,6 @@ export function Home2Layout({onSearch,onOtherTax,sliderPaused}:Props){
   return <div data-testid="home2-root" data-design="uploaded-mobile-bento" data-viewport={desktop?'desktop':'mobile'} className="home2-import-root" lang={language}>
     <a className="home2-skip-link" href="#main-content" onClick={event=>{const main=document.getElementById('main-content');if(!main)return;event.preventDefault();main.focus();}}>{language==='bn'?'মূল কনটেন্টে যান':'Skip to main content'}</a>
     <div data-home2-view><View c={copy[language]} onAction={onAction} onSearch={onSearch} signedIn={signedIn} unreadNotificationCount={correctionNotices.unreadCount ?? 0} sliderPaused={sliderPaused}/></div>
-    <PublicHelpChat externalOpenRequest={helpRequest} externalTrigger={helpTrigger} hideLauncher/>
+    {helpRequest > 0 && <Suspense fallback={null}><PublicHelpChat externalOpenRequest={helpRequest} externalTrigger={helpTrigger} hideLauncher/></Suspense>}
   </div>;
 }

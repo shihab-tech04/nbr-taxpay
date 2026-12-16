@@ -1,4 +1,4 @@
-import {useCorrectionNotices} from '../../services/previewCorrections';
+import {useShellCorrectionUnreadCount} from '../../services/useShellCorrectionUnreadCount';
 import React, { useEffect, useRef, useState } from 'react';
 import { Activity, Bell, BookOpen, CircleHelp, CirclePlus, FileCheck2, Gift, Globe2, Home, List, LogOut, Menu, Plane, Plus, Receipt, RotateCcw, ShieldAlert, UserRound, UsersRound, X } from 'lucide-react';
 import { useTaxState } from '../../services/taxState';
@@ -56,7 +56,7 @@ const taxpayerRoles: UserRole[] = ['TAXPAYER_INDIVIDUAL', 'TAXPAYER_CORPORATE', 
 
 export function CitizenNavigation() {
   const { currentRoute, routeParams, navigate, language, setLanguage, userRole, setUserRole, demoUser, previewAccount, logoutPreviewAccount, isPaymentServiceChoiceOpen, setPaymentServiceChoiceOpen, openPaymentServiceChoice, openAllTaxPayments } = useTaxState();
-  const correctionNotices=useCorrectionNotices(previewAccount?.id??null);
+  const correctionNotices=useShellCorrectionUnreadCount(previewAccount?.id??null);
   const { user: applicationUser } = useAccountIdentity();
   const [signOutError, setSignOutError] = useState('');
   const [signingOut, setSigningOut] = useState(false);

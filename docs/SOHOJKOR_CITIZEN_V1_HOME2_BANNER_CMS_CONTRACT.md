@@ -106,10 +106,10 @@ Measured directly in headless Chromium on `/?action=home-2` across all 5 publish
 | **820px** (Tablet) | EN / BN | `772 × 280px` | `-18px` | — | `28px` / `14px` | `44px` (Yes) | `0px` |
 | **959px** (Tablet) | EN / BN | `872 × 280px` | `-18px` | — | `28px` / `14px` | `44px` (Yes) | `0px` |
 | **960px** (Narrow Desktop) | EN / BN | `556 × 357px` (EN) / `336px` (BN) | `-18px` / `-36px` | `0px` | `28px` / `14px` | `44px` | `0px` |
-| **1024px** (Narrow Desktop) | EN / BN | `620 × 331px` (EN) / `328px` (BN) | `-44px` / `-44px` | `<=1px` | `28px` / `14px` | `44px` (Yes) | `0px` |
-| **1280–1920px** (Desktop) | EN / BN | **`772 × 331px`** (EN) / **`772 × 322px`** (BN) | `-44px` / `-31px` | `<=1px` | **`32px` / `14px`** | `44px` (Yes) | `0px` |
+| **1024px** (Narrow Desktop) | EN / BN | `620 × 339px` (EN) / `336px` (BN) | `-36px` / `-36px` | `<=1px` | `28px` / `14px` | `44px` (Yes) | `0px` |
+| **1280–1920px** (Desktop) | EN / BN | **`772 × 339px`** (EN) / **`772 × 322px`** (BN) | `-36px` / `-31px` | `<=1px` | **`32px` / `14px`** | `44px` (Yes) | `0px` |
 
-> **CMS Preview Sizing Recommendation (ZIP56):** Render the Office Management CMS preview frames at **`772 × 331px`** (Desktop), **`720 × 280px`** (Tablet), and **`358 × 292px`** (Mobile) — or scale those exact aspect ratios proportionally — so text wrapping, gradient edges, and illustration framing match Citizen V1 1:1.
+> **CMS Preview Sizing Recommendation (ZIP56/ZIP57):** Render the Office Management CMS preview frames at **`772 × 339px`** (Desktop), **`720 × 280px`** (Tablet), and **`358 × 292px`** (Mobile) — or scale those exact aspect ratios proportionally — so text wrapping, gradient edges, and illustration framing match Citizen V1 1:1.
 
 ### 4.2 Historical Pre-ZIP56 REV03 Measured Baseline (Preserved for Audit Continuity)
 

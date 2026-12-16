@@ -250,6 +250,12 @@ export async function markCorrectionNoticeRead(eventId:string,isRead=true){
  if(r?.eventId!==eventId||r.isRead!==isRead)throw Error('Notice acknowledgement mismatch');
  window.dispatchEvent(new Event('taxpay:correction-notices-changed'));
 }
+export async function readCorrectionNoticeUnreadCount(profileId:string|null):Promise<number|null>{
+ const session=activePreviewSession(),key=localDemoKey(profileId)??(session&&session.profileId===profileId?session.capability:null);
+ if(!key)return null;
+ const first=await noticePage(0,1);
+ return first.unreadCount;
+}
 export function useCorrectionNotices(profileId:string|null,full=false){
  const session=activePreviewSession(),key=localDemoKey(profileId)??(session&&session.profileId===profileId?session.capability:null);
  type Result={key:string|null;phase:'loading'|'ready'|'error';items:CorrectionNotice[];unreadCount:number|null};

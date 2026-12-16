@@ -3,6 +3,8 @@ import type {Page} from '@playwright/test';
 /** Opens Travel Tax through the taxpayer's existing Pay Tax menu on desktop/mobile. */
 export async function openTaxpayerTravelTax(page:Page):Promise<void>{
   const rail=page.locator('.taxpayer-reference-rail');
+  const navReady=page.locator('.taxpayer-reference-rail:visible, [data-mobile-dock-more="true"]:visible, .citizen-corner--top-left:visible').first();
+  await navReady.waitFor({state:'visible'});
   if(await rail.isVisible()){
     await rail.getByRole('button',{name:'Pay tax menu'}).click();
     await rail.getByRole('menuitem',{name:'Travel tax',exact:true}).click();
@@ -26,6 +28,8 @@ export async function openTaxpayerTravelTax(page:Page):Promise<void>{
 /** Uses the existing two-choice payment workflow from the taxpayer rail or floating Pay action. */
 export async function openTaxpayerPayTax(page:Page):Promise<void>{
   const rail=page.locator('.taxpayer-reference-rail');
+  const payTrigger=page.locator('.taxpayer-reference-rail:visible, button[aria-label="Pay — select payment type"]:visible').first();
+  await payTrigger.waitFor({state:'visible'});
   if(await rail.isVisible()){
     await rail.getByRole('button',{name:'Pay Tax menu'}).click();
     await rail.getByRole('menuitem',{name:'Pay income tax',exact:true}).click();

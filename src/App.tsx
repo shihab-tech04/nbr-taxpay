@@ -1,6 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { sampleJourneysEnabled, TaxStateProvider, useTaxState } from './services/taxState';
+import { CitizenNavigation } from './components/layout/CitizenNavigation';
+import { PublicUnifiedChrome } from './components/layout/PublicUnifiedChrome';
+import { TaxpayerReferenceRail } from './components/layout/TaxpayerReferenceRail';
 import {AccountIdentityProvider,useAccountIdentity} from './services/accountIdentity';
+import { CitizenFooter } from './components/layout/CitizenFooter';
 import type { PaymentFormDraft } from './services/accountPaymentFormDrafts';
 
 // Screens
@@ -13,12 +17,8 @@ import {readReceivedPaymentCaseIntent} from './services/receivedPaymentCaseInten
 import { lazyWithRetry } from './utils/lazyWithRetry';
 import { ErrorBoundary, SilentErrorBoundary } from './components/common/ErrorBoundary';
 
-// Keep modal-only, preview-only, and non-Home2 layout chrome out of the initial public JavaScript.
-// These components retain their existing UI, permissions and routes.
-const CitizenNavigation = lazyWithRetry(() => import('./components/layout/CitizenNavigation').then(m => ({default: m.CitizenNavigation})));
-const PublicUnifiedChrome = lazyWithRetry(() => import('./components/layout/PublicUnifiedChrome').then(m => ({default: m.PublicUnifiedChrome})));
-const TaxpayerReferenceRail = lazyWithRetry(() => import('./components/layout/TaxpayerReferenceRail').then(m => ({default: m.TaxpayerReferenceRail})));
-const CitizenFooter = lazyWithRetry(() => import('./components/layout/CitizenFooter').then(m => ({default: m.CitizenFooter})));
+// Keep modal-only and preview-only code out of the initial public JavaScript.
+// These components retain their existing modal UI, permissions and routes.
 const PublicUserGuide = lazyWithRetry(() => import('./components/screens/PublicUserGuide').then(m => ({default: m.PublicUserGuide})));
 const PublicReport = lazyWithRetry(() => import('./components/screens/PublicReport').then(m => ({default: m.PublicReport})));
 const TaxPayModal = lazyWithRetry(() => import('./components/ui/TaxPayModal').then(m => ({default: m.TaxPayModal})));
@@ -265,17 +265,13 @@ const MainRouter: React.FC = () => {
   return (
     <div lang={language} className={`taxpay-citizen-shell${home2Shell ? ' home2-import-shell' : ''}${unifiedPublicSupportingShell ? ' public-unified-shell' : ''} min-h-screen flex flex-col font-sans${taxpayerReference ? " taxpay-taxpayer-reference" : ""}${taxpayerReference && !privateSampleGate && (verifiedApplicationUser || previewAccount) ? " taxpay-authenticated-content" : ""}${transactionRoute ? " taxpay-taxpayer-flow" : ""}${!taxpayerReference && !unifiedPublicSupportingShell ? " taxpay-public-mobile-shell" : ""}`}>
       {unifiedPublicSupportingShell ? (
-        <React.Suspense fallback={mainRegion}>
-          <PublicUnifiedChrome>{mainRegion}</PublicUnifiedChrome>
-        </React.Suspense>
+        <PublicUnifiedChrome>{mainRegion}</PublicUnifiedChrome>
       ) : (
         <>
-          <React.Suspense fallback={null}>
-            {!home2Shell && <CitizenNavigation />}
-            {taxpayerReference && !transactionRoute && <TaxpayerReferenceRail />}
-          </React.Suspense>
+          {!home2Shell && <CitizenNavigation />}
+          {taxpayerReference && !transactionRoute && <TaxpayerReferenceRail />}
           {mainRegion}
-          {!home2Shell && (!taxpayerReference || currentRoute === 'secure_workspace') && <React.Suspense fallback={null}><CitizenFooter /></React.Suspense>}
+          {!home2Shell && (!taxpayerReference || currentRoute === 'secure_workspace') && <CitizenFooter />}
         </>
       )}
       {receiptOverlayRoute && <React.Suspense fallback={<p role="status">{language === 'bn' ? 'রসিদ লোড হচ্ছে…' : 'Loading receipt…'}</p>}>{currentRoute === 'verify'

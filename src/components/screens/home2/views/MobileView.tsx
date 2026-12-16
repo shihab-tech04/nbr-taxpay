@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { Suspense, useState } from 'react'
 import { ArrowRight, MessageCircle } from 'lucide-react'
 import { Slider2 } from '../Slider2'
 import { MobileHeaderBrand } from '../HeaderBrand'
@@ -21,7 +21,9 @@ import {
   PublicMobileMenuButton,
   usePublicMobileNavCompact,
 } from '../../../layout/PublicShellShared'
-import { PublicSignedInMenuDrawer } from '../../../layout/PublicSignedInMenuDrawer'
+import { lazyWithRetry } from '../../../../utils/lazyWithRetry'
+
+const PublicSignedInMenuDrawer = lazyWithRetry(() => import('../../../layout/PublicSignedInMenuDrawer').then(m => ({ default: m.PublicSignedInMenuDrawer })))
 
 const surface = 'rounded-[20px] ring-1 ring-black/[0.04]'
 
@@ -310,8 +312,10 @@ export function MobileView({ c, onAction, onSearch, signedIn, unreadNotification
           onResetCompact={resetCompact}
         />
       )}
-      {signedIn && (
-        <PublicSignedInMenuDrawer open={menuOpen} onClose={() => setMenuOpen(false)} />
+      {signedIn && menuOpen && (
+        <Suspense fallback={null}>
+          <PublicSignedInMenuDrawer open={menuOpen} onClose={() => setMenuOpen(false)} />
+        </Suspense>
       )}
     </div>
   )
