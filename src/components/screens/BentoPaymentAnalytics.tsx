@@ -158,7 +158,7 @@ export const BentoPaymentAnalytics:React.FC<{
           <h3 id="dashboard-beneficiary-breakdown-title">{tr('Payment relationships','পেমেন্টের সম্পর্ক')}</h3>
           <strong className="taxpay-bento-analytics__total tabular-nums">{hasFilteredData?money(displayedBeneficiaryTotal):'—'}</strong>
         </div>
-        {service!=='all'&&<p className="text-sm text-taxpay-muted" role="status" data-testid="dashboard-selected-service">{tr('Payment service','পেমেন্টের ধরন')}: {SERVICE_LABELS[service][language]}</p>}
+        <p className="text-sm text-taxpay-muted" role="status" data-testid="dashboard-selected-service">{service==='all'?tr('All payment services','সব ধরনের পেমেন্ট'):SERVICE_LABELS[service][language]}</p>
       <div className="taxpay-recipient-snapshot" data-testid="dashboard-recipient-snapshot">
         <div className="taxpay-recipient-snapshot__progress">
           <div><strong className="tabular-nums">{isUnavailable?'—':formattedPct(knownRecipientPct)}</strong>
