@@ -327,6 +327,11 @@ test('help chat answers the matched FAQ in both languages and retains the conver
 test('public guide and guest launcher pass WCAG automated A/AA',async({page},info)=>{
  test.skip(info.project.name==='desktop-1280','Mobile a11y suite');
  await page.goto('/?action=user_guide');
+ // Audit the real mounted public route and navigation, not the lazy shell fallback.
+ await expect(page.locator('.public-guide-page')).toBeVisible();
+ await expect(page.getByTestId('public-unified-bottom-nav')).toBeVisible();
+ await expect(page.getByTestId('unified-top-nav')).toBeAttached();
+ await page.locator('footer[role="contentinfo"]').waitFor({state:'attached'});
  const results=await new AxeBuilder({page}).include('.public-guide-page').include('[data-testid="unified-top-nav"]').include('footer[role="contentinfo"]').include('[data-testid="public-unified-bottom-nav"]').withTags(['wcag2a','wcag2aa','wcag21aa','wcag22aa']).analyze();
  expect(results.violations).toEqual([]);
 });

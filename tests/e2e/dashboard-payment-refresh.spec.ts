@@ -526,6 +526,8 @@ test('DASH-01: real UI payment submission reconciles Dashboard, History, Receive
 
   // Switch to recipient user5, toggle UI language to BN, and verify Dashboard, History/Received, Ledger, Journey see ONLY ৳১,০০০!
   await loginAsPreviewUser(page, 'user5');
+  // Wait for the lazy shell to mount before deciding which language control applies.
+  await page.locator('.taxpayer-reference-rail').waitFor({state:'attached'});
   const langBtnDesktop = page.locator('.taxpayer-reference-rail-bottom button', { hasText: 'বাংলা' });
   if (await langBtnDesktop.isVisible()) {
     await langBtnDesktop.click();
