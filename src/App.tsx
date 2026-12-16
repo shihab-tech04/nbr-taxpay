@@ -238,7 +238,7 @@ const MainRouter: React.FC = () => {
           <PublicLanding />
         </>
       ) : <>
-        <React.Suspense fallback={<p role="status">{language === 'bn' ? 'পেজ লোড হচ্ছে…' : 'Loading page…'}</p>}>
+        <React.Suspense key={home2Shell ? 'home2-shell' : 'app-shell'} fallback={<p role="status">{language === 'bn' ? 'পেজ লোড হচ্ছে…' : 'Loading page…'}</p>}>
           <ErrorBoundary
             key={currentRoute === 'secure_workspace' ? 'secure_workspace' : `${currentRoute}:${previewAccount?.id ?? verifiedApplicationUser?.id ?? 'guest'}`}
             language={language}
