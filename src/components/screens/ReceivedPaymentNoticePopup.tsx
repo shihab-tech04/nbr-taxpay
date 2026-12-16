@@ -47,10 +47,10 @@ export function ReceivedPaymentNoticePopup(){
   if(!actor)return <AuthenticatedReceivedPaymentPopup deferPresentation={paymentModalActive}/>;
   // Continue owner-scoped polling; never acknowledge or dismiss unseen arrivals.
   if(paymentModalActive)return null;
-  // A first-login flag alone must not open a modal: check verified unread
-  // payment notices or pending authorization requests for this account.
+  // The first-login flag alone must not open a modal. The owner-scoped
+  // preview feed already excludes incomplete payments and dismissed cards.
   if(welcomeOwner===actor&&currentRoute!=='taxpayer_login'&&
-    (visibleReceived!==null&&visibleReceived.paymentStatus===undefined)){
+    visibleReceived!==null&&feed.cards[0]?.completed===true){
     const continueAfterWelcome=()=>{
       try{window.sessionStorage.removeItem('sohojkor.preview-first-login-welcome.v1');}
       catch{/* Preview welcome is cosmetic, not a security control. */}
