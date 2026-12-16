@@ -15,7 +15,7 @@ import { isPrivateTaxpayerRoute, requiresTaxpayerSignIn } from './services/priva
 import { validCertificateTransactionId } from './services/transactionId';
 import {readReceivedPaymentCaseIntent} from './services/receivedPaymentCaseIntent';
 import { lazyWithRetry } from './utils/lazyWithRetry';
-import { ErrorBoundary } from './components/common/ErrorBoundary';
+import { ErrorBoundary, SilentErrorBoundary } from './components/common/ErrorBoundary';
 
 // Keep modal-only and preview-only code out of the initial public JavaScript.
 // These components retain their existing modal UI, permissions and routes.
@@ -26,6 +26,11 @@ const User1DemoExperience = lazyWithRetry(() => import('./components/screens/Use
 const TaxpayerLoginDialog = lazyWithRetry(() => import('./components/screens/TaxpayerLoginDialog').then(m => ({default: m.TaxpayerLoginDialog})));
 const PublicServiceModal = lazyWithRetry(() => import('./components/screens/PublicServiceModal').then(m => ({default: m.PublicServiceModal})));
 const PaymentDetailView = lazyWithRetry(() => import('./components/screens/PaymentDetailView').then(m => ({default: m.PaymentDetailView})));
+const EmptyBackgroundPopup = () => null;
+const AuthorizationRequestPopup = lazyWithRetry(
+  () => import('./components/screens/AuthorizationRequestPopup').then(m => ({default: m.AuthorizationRequestPopup})),
+  { fallback: EmptyBackgroundPopup },
+);
 
 // Defer non-entry screens until visited, preserving the public shell and auth gates.
 // Do not load the large payment forms for public visitors who have not started a payment.
@@ -284,6 +289,10 @@ const MainRouter: React.FC = () => {
         onSuccess={() => navigate(signInReturnRoute)}
         onClose={() => navigate('home-2')}
       /></React.Suspense>}
+      {(previewAccount || (verifiedApplicationUser && import.meta.env.VITE_ACCOUNT_RECEIVED_NOTICES_ENABLED === 'true')) &&
+        <SilentErrorBoundary key={previewAccount?.id ?? verifiedApplicationUser?.id ?? 'popup'}>
+          <React.Suspense fallback={null}><AuthorizationRequestPopup /></React.Suspense>
+        </SilentErrorBoundary>}
     </div>
   );
 };

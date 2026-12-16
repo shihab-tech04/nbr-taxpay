@@ -178,6 +178,7 @@ export function ReceivedPaymentCardsModal({language,cards,certificateAudience,cu
             facilitatedByLabel={card.payerName??tr('Not available','পাওয়া যায়নি')}
             assessmentYearLabel={card.assessmentYears.length>0?card.assessmentYears.map(formatReadableAssessmentYear).join(', '):tr('Not available','পাওয়া যায়নি')}
             dateTimeLabel={formatUiDateTime(card.createdAt,language,{timeZone:'Asia/Dhaka'})}
+            createdAt={card.createdAt}
             language={language}
             canReport={eligible}
             busy={busy}

@@ -614,6 +614,10 @@
   line-height: 1.4;
 }
 
+.universal-certificate-capture .payment-certificate-document__header {
+  gap: 10px;
+}
+
 .universal-certificate-capture .payment-certificate-document__brand-row {
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 1fr) !important;
   align-items: center;
@@ -633,6 +637,50 @@
 
 .universal-certificate-capture .payment-certificate-document__nbr {
   max-height: 40px;
+}
+
+.universal-certificate-capture .payment-certificate-document__summary-card {
+  padding: 10px 14px;
+  gap: 12px;
+}
+
+.universal-certificate-capture .payment-certificate-document__summary-total {
+  text-align: right;
+  margin-left: auto;
+}
+
+.universal-certificate-capture .payment-certificate-document__references {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 20px;
+  padding-bottom: 12px;
+}
+
+.universal-certificate-capture .payment-certificate-document__section {
+  gap: 8px;
+}
+
+.universal-certificate-capture .payment-certificate-document__section--verification {
+  padding-top: 10px;
+}
+
+.universal-certificate-capture .payment-certificate-document__grand-total {
+  padding: 10px 4px;
+}
+
+.universal-certificate-capture .payment-certificate-document__group-subtotal {
+  padding: 8px 12px;
+}
+
+.universal-certificate-capture .payment-certificate-document__paid-by-card {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 20px;
+  padding: 10px 14px;
+}
+
+.universal-certificate-capture .payment-certificate-document__qr-frame,
+.universal-certificate-capture .payment-certificate-document__qr-placeholder {
+  width: 72px;
+  height: 72px;
 }
 
 .universal-certificate-capture .payment-certificate-document__allocation-table {

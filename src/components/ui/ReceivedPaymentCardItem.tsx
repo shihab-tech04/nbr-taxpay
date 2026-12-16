@@ -10,6 +10,7 @@ export interface ReceivedPaymentCardItemProps {
   facilitatedByLabel: string;
   assessmentYearLabel: string;
   dateTimeLabel: string;
+  createdAt?: string;
   language: Language;
   canReport?: boolean;
   busy?: boolean;
@@ -26,6 +27,7 @@ export function ReceivedPaymentCardItem({
   facilitatedByLabel,
   assessmentYearLabel,
   dateTimeLabel,
+  createdAt,
   language,
   canReport = false,
   busy = false,
@@ -39,8 +41,9 @@ export function ReceivedPaymentCardItem({
 
   return (
     <article
-      data-received-payment-id={paymentId}
-      className="space-y-3 rounded-2xl border border-taxpay-border bg-white p-4"
+      data-testid="received-payment-card"
+      data-payment-id={paymentId}
+      className="space-y-2 rounded-2xl border border-taxpay-border bg-white p-3"
     >
       <div className="flex flex-wrap items-start justify-between gap-2">
         <h3 className="text-[15px] font-semibold text-taxpay-text">{title}</h3>
@@ -57,10 +60,12 @@ export function ReceivedPaymentCardItem({
         </div>
         <div>
           <dt className="text-taxpay-muted">{tr('Date & time', 'তারিখ ও সময়')}</dt>
-          <dd className="font-normal text-taxpay-text">{dateTimeLabel}</dd>
+          <dd className="font-normal text-taxpay-text">
+            {createdAt ? <time dateTime={createdAt}>{dateTimeLabel}</time> : dateTimeLabel}
+          </dd>
         </div>
       </dl>
-      <div className="received-payment-card__actions flex flex-wrap items-center justify-end gap-2 pt-1">
+      <div className="received-payment-card__actions flex flex-nowrap items-center justify-end gap-2">
         {canReport && onReport && (
           <UiButton
             ref={reportButtonRef}
@@ -71,7 +76,7 @@ export function ReceivedPaymentCardItem({
             className="receipt-view__action receipt-view__action--secondary"
           >
             <Flag size={16} aria-hidden="true" />
-            <span>{tr('Report', 'রিপোর্ট করুন')}</span>
+            <span>{tr('Report payment', 'পেমেন্ট রিপোর্ট করুন')}</span>
           </UiButton>
         )}
         <UiButton
