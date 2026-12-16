@@ -4,6 +4,7 @@ import { publishedBannerRows } from './mock-published-banners';
 test('remote CMS notices refresh only the published resource with one channel per browser', async ({ browser, baseURL }) => {
   test.skip(process.env.VITE_CMS_PUBLICATION_NOTICES !== 'true', 'Requires the isolated CMS notice fixture build');
   const contexts: BrowserContext[] = [];
+  let incorrectBusinessCmsReads = 0;
   let bannerRevision = 0;
   let logoRevision = 0;
   let heading = 'Published from the CMS';
@@ -16,6 +17,10 @@ test('remote CMS notices refresh only the published resource with one channel pe
       let logoReads = 0;
       let cursorReads = 0;
       const sockets: Array<{ route: WebSocketRoute; topic: string }> = [];
+      await context.route('https://gmuhitmaynfhipcvbvkh.supabase.co/**', route => {
+        if (/taxpay_site_banners|taxpay_site_logo|taxpay_cms_publication_notices/.test(route.request().url())) incorrectBusinessCmsReads++;
+        return route.fulfill({ status: 404, json: {} });
+      });
       await context.route('https://eyqhoavnitkrajvyqvxn.supabase.co/**', route => {
         const path = new URL(route.request().url()).pathname;
         if (path.endsWith('/taxpay_site_banners')) {
@@ -110,6 +115,7 @@ test('remote CMS notices refresh only the published resource with one channel pe
     expect(fixtures[0].counts()).toEqual({ bannerReads: 4, logoReads: 4, cursorReads: 1 });
     expect(fixtures[1].counts()).toEqual({ bannerReads: 2, logoReads: 2, cursorReads: 1 });
     expect(fixtures.map(fixture => fixture.sockets.length)).toEqual([1, 1]);
+    expect(incorrectBusinessCmsReads).toBe(0);
   } finally {
     await Promise.all(contexts.map(context => context.close()));
   }
