@@ -16,7 +16,7 @@ test('remote CMS notices refresh only the published resource with one channel pe
       let logoReads = 0;
       let cursorReads = 0;
       const sockets: Array<{ route: WebSocketRoute; topic: string }> = [];
-      await context.route('https://gmuhitmaynfhipcvbvkh.supabase.co/**', route => {
+      await context.route('https://eyqhoavnitkrajvyqvxn.supabase.co/**', route => {
         const path = new URL(route.request().url()).pathname;
         if (path.endsWith('/taxpay_site_banners')) {
           bannerReads++;
@@ -43,7 +43,7 @@ test('remote CMS notices refresh only the published resource with one channel pe
         }
         return route.fulfill({ status: 404, json: {} });
       });
-      await context.routeWebSocket('wss://gmuhitmaynfhipcvbvkh.supabase.co/realtime/v1/websocket**', route => {
+      await context.routeWebSocket('wss://eyqhoavnitkrajvyqvxn.supabase.co/realtime/v1/websocket**', route => {
         route.onMessage(message => {
           const [joinRef, ref, topic, event, payload] = JSON.parse(String(message));
           if (event === 'phx_join') {
