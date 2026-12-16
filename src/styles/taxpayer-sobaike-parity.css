@@ -539,7 +539,7 @@
   }
   /* Signed-in mobile header bordered icon buttons (default state, <= 900px only). */
   .taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) .citizen-header.citizen-header--unified {
-    background: #FFFFFF;
+    background: #fff;
     border-bottom: 1px solid #E5ECF5;
     box-shadow: 0 1px 10px rgba(15, 29, 52, 0.04);
   }
