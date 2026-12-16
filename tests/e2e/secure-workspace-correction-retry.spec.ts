@@ -188,7 +188,7 @@ test('owner can recover a failed private inquiry history load without duplicatin
   const changes=detail.getByRole('region',{name:'Requested changes',exact:true});
   await expect(changes.getByRole('columnheader',{name:'Original value',exact:true})).toBeVisible();
   await expect(changes.getByRole('columnheader',{name:'Requested value',exact:true})).toBeVisible();
-  const assessmentChange=changes.getByRole('row').filter({has:changes.getByRole('cell',{name:'Assessment year',exact:true})});
+  const assessmentChange=changes.getByRole('row').filter({has:page.getByRole('cell',{name:'Assessment year',exact:true})});
   await expect(assessmentChange).toHaveCount(1);
   await expect(assessmentChange.getByRole('cell')).toHaveText(['Assessment year','2024-2025','2025-2026']);
   const correctionEvents = detail.getByTestId('correction-history-events').getByRole('listitem');
@@ -226,7 +226,7 @@ test('owner can recover a failed private inquiry history load without duplicatin
   const changesBn=detailBn.getByRole('region',{name:'প্রস্তাবিত পরিবর্তন',exact:true});
   await expect(changesBn.getByRole('columnheader',{name:'মূল তথ্য',exact:true})).toBeVisible();
   await expect(changesBn.getByRole('columnheader',{name:'প্রস্তাবিত তথ্য',exact:true})).toBeVisible();
-  const assessmentChangeBn=changesBn.getByRole('row').filter({has:changesBn.getByRole('cell',{name:'করবর্ষ',exact:true})});
+  const assessmentChangeBn=changesBn.getByRole('row').filter({has:page.getByRole('cell',{name:'করবর্ষ',exact:true})});
   await expect(assessmentChangeBn).toHaveCount(1);
   await expect(assessmentChangeBn.getByRole('cell')).toHaveText(['করবর্ষ','2024-2025','2025-2026']);
 

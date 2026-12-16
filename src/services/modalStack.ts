@@ -178,7 +178,10 @@ function rememberAndSetInert(container: object, element: InertElementLike, nextI
 function restoreElementInert(element: InertElementLike) {
   const saved = savedInertStates.get(element);
   if (!saved) return;
-  element.inert = saved.inert;
+  // Responsive chrome can change its own inert state while a modal is open.
+  // Restore that current declaration, not the stale state captured at open.
+  const ownInert = element.getAttribute?.('data-taxpay-own-inert');
+  element.inert = ownInert === 'true' ? true : ownInert === 'false' ? false : saved.inert;
   if (saved.ariaHidden === null) {
     element.removeAttribute?.('aria-hidden');
   } else {

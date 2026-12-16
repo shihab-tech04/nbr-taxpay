@@ -235,6 +235,7 @@ export function Home2HeaderBar({
       <header
         role="banner"
         inert={inert}
+        data-taxpay-own-inert={inert ? 'true' : 'false'}
         data-home2-view="chrome"
         data-testid="unified-top-nav"
         className={`home2-v2-type sticky top-0 z-30 border-b border-[#dfe5ee] bg-white/95 text-[#0f1d34] backdrop-blur-xl transition-transform duration-200 ${className}`.trim()}
@@ -259,6 +260,7 @@ export function Home2HeaderBar({
     <header
       role="banner"
       inert={inert}
+      data-taxpay-own-inert={inert ? 'true' : 'false'}
       data-home2-view="chrome"
       data-testid="unified-top-nav"
       className={`home2-v2-type sticky top-0 z-30 border-b border-[#dfe5ee] bg-white/95 text-[#0f1d34] backdrop-blur-xl ${className}`.trim()}

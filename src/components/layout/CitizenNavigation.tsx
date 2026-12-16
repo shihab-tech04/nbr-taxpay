@@ -112,6 +112,7 @@ export function CitizenNavigation() {
   const payPopoverRef = useRef<HTMLDivElement>(null);
   const payButtonRef = useRef<HTMLButtonElement>(null);
   const bottomNavRef = useRef<HTMLElement>(null);
+  const dockClearanceRef = useRef(96);
   const scrollStateRef = useRef(createInitialMobileNavScrollState(0));
   const menuOpenRef = useRef(false);
   const payPopoverOpenRef = useRef(false);
@@ -290,17 +291,14 @@ export function CitizenNavigation() {
         shell.style.removeProperty('--taxpay-mobile-dock-clearance');
         return;
       }
-      if (!nav) {
-        // Maintain steady bottom clearance while in scroll-down compact mode to prevent scroll jump.
-        shell.style.setProperty('--taxpay-mobile-dock-clearance', '96px');
-        return;
+      if (nav) {
+        const height = Math.ceil(nav.getBoundingClientRect().height);
+        if (height > 0) dockClearanceRef.current = height + 34;
       }
-      const height = Math.ceil(nav.getBoundingClientRect().height);
-      if (height > 0) {
-        shell.style.setProperty('--taxpay-mobile-dock-clearance', `${height + 34}px`);
-      } else {
-        shell.style.setProperty('--taxpay-mobile-dock-clearance', '96px');
-      }
+      // The expanded pill may be taller at 320px or in Bengali. Preserve its
+      // measured clearance when compact or covered; changing page height here
+      // can create an artificial upward scroll and unmount the corner actions.
+      shell.style.setProperty('--taxpay-mobile-dock-clearance', `${dockClearanceRef.current}px`);
     };
     updateClearance();
     const observer = typeof ResizeObserver === 'function' && nav ? new ResizeObserver(updateClearance) : null;

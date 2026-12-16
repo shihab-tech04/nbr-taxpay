@@ -171,6 +171,34 @@ describe('syncModalInert', () => {
     assert.equal(hiddenFooter.getAttribute?.('aria-hidden'), 'true');
   });
 
+  it('restores live responsive chrome inert intent rather than stale pre-modal state', () => {
+    const header = createMockElement({ inert: true });
+    const read = header.getAttribute!;
+    let ownInert = 'true';
+    header.getAttribute = name => name === 'data-taxpay-own-inert' ? ownInert : read(name);
+    const background = createMockElement({ inert: true, ariaHidden: 'true' });
+    const modal = createMockElement({ isOverlay: true });
+    const container = { children: [header, background, modal] };
+    syncModalInert(container, modal);
+    // The header expands while covered. Modal isolation still wins.
+    ownInert = 'false';
+    header.inert = false;
+    syncModalInert(container, modal);
+    assert.equal(header.inert, true);
+    assert.equal(header.getAttribute?.('aria-hidden'), 'true');
+    syncModalInert(container, null);
+    assert.equal(header.inert, false);
+    assert.equal(header.getAttribute?.('aria-hidden'), null);
+    assert.equal(background.inert, true);
+    // The reverse transition must not make compact chrome interactive.
+    syncModalInert(container, modal);
+    ownInert = 'true';
+    syncModalInert(container, modal);
+    syncModalInert(container, null);
+    assert.equal(header.inert, true);
+    assert.equal(background.inert, true);
+  });
+
   it('isolates a blocking confirmation inside <main> or inside a modal without exempting background siblings', () => {
     const header = createMockElement();
     const pageHero = createMockElement();
