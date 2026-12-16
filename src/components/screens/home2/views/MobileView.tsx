@@ -56,7 +56,7 @@ export function MobileView({ c, onAction, onSearch, signedIn, unreadNotification
         inert={compact}
         className={compact ? 'public-mobile-header--hidden' : ''}
       />
-      <section aria-label={c.section.title} className="mx-auto w-full max-w-[920px] space-y-3.5 px-4 pt-3.5 sm:px-6 sm:pt-4">
+      <section aria-label={c.section.title} className="mx-auto w-full max-w-[920px] space-y-3 px-4 pt-3 sm:space-y-3.5 sm:px-6 sm:pt-4">
         {/* Slider 2: existing CMS, Home 2 presentation (untouched) */}
         <Tile>
           <Slider2 language={bn ? 'bn' : 'en'} onAction={onAction} paused={sliderPaused} />

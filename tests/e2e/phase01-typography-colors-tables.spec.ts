@@ -646,7 +646,8 @@ test('HP-MB-01: Mobile and desktop homepage banners enforce REV03 full-width art
     };
   });
   expect(desktopMetrics.objectFit).toBe('cover');
-  expect(desktopMetrics.frameHeight).toBeGreaterThanOrEqual(340);
+  expect(desktopMetrics.frameHeight).toBeGreaterThanOrEqual(315);
+  expect(desktopMetrics.frameHeight).toBeLessThanOrEqual(350);
   expect(desktopMetrics.borderRadius).toBe('20px');
   expect(desktopMetrics.headingSize).toBe(32);
 
@@ -694,8 +695,8 @@ test('HP-MB-01: Mobile and desktop homepage banners enforce REV03 full-width art
 
       expect(mobileAudit.frameMinHeight, `No rigid 392px min-height on ${width}px (${lang})`).not.toBe('392px');
       expect(mobileAudit.borderRadius, `20px banner radius at ${width}px (${lang})`).toBe('20px');
-      expect(mobileAudit.frameHeight, `Adaptive mobile frame height at ${width}px (${lang})`).toBeGreaterThanOrEqual(340);
-      expect(mobileAudit.frameHeight, `Adaptive mobile frame height at ${width}px (${lang})`).toBeLessThan(450);
+      expect(mobileAudit.frameHeight, `Compact mobile frame height at ${width}px (${lang})`).toBeGreaterThanOrEqual(268);
+      expect(mobileAudit.frameHeight, `Compact mobile frame height at ${width}px (${lang})`).toBeLessThanOrEqual(330);
       expect(mobileAudit.picFullWidth, `Full-width mobile artwork at ${width}px (${lang})`).toBe(true);
       expect(mobileAudit.actionsInside, `CTAs fit cleanly inside frame at ${width}px (${lang})`).toBe(true);
       expect(mobileAudit.objectFit).toBe('cover');

@@ -1,5 +1,4 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight, Pause, Play, ReceiptText, WalletCards } from 'lucide-react';
 import type { BannerPaymentService } from '../../services/taxState';
 import heroPaymentIllustration from '../../assets/taxpay-hero-intro-v9.webp';
 import returnTaxIllustration from '../../assets/taxpay-hero-return-v9.webp';
@@ -14,6 +13,10 @@ import { latestCmsPublication, subscribeToCmsPublications } from '../../services
 const AUTOPLAY_INTERVAL_MS = 8_000;
 const SWIPE_THRESHOLD_PX = 45;
 const SWIPE_DOMINANCE_RATIO = 1.2;
+const Svg = ({ size, children }: { size: number; children: React.ReactNode }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor"
+    strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{children}</svg>
+);
 
 const defaultSlides = [
   {
@@ -263,38 +266,20 @@ export const PublicHeroCarousel: React.FC<PublicHeroCarouselProps> = ({
   const containerRef = useRef<HTMLDivElement>(null);
   const carouselRef = useRef<HTMLElement>(null);
   const pointerStartRef = useRef<{ id: number; x: number; y: number; pointerType: string } | null>(null);
-  const touchHideTimerRef = useRef<number | null>(null);
   const bn = language === 'bn';
-
-  const scheduleTouchControlsHide = useCallback(() => {
-    if (touchHideTimerRef.current !== null) window.clearTimeout(touchHideTimerRef.current);
-    touchHideTimerRef.current = window.setTimeout(() => {
-      setTouchControlsVisible(false);
-      touchHideTimerRef.current = null;
-    }, 5_000);
-  }, []);
-
-  useEffect(() => () => {
-    if (touchHideTimerRef.current !== null) window.clearTimeout(touchHideTimerRef.current);
-  }, []);
 
   useEffect(() => {
     if (!touchControlsVisible) return;
-    scheduleTouchControlsHide();
-    const onOutsidePointerDown = (event: PointerEvent) => {
-      if (!containerRef.current?.contains(event.target as Node | null)) {
-        setTouchControlsVisible(false);
-      }
+    const timer = window.setTimeout(() => setTouchControlsVisible(false), 5_000);
+    const onOutside = (event: PointerEvent) => {
+      if (!containerRef.current?.contains(event.target as Node | null)) setTouchControlsVisible(false);
     };
-    document.addEventListener('pointerdown', onOutsidePointerDown, true);
+    document.addEventListener('pointerdown', onOutside, true);
     return () => {
-      document.removeEventListener('pointerdown', onOutsidePointerDown, true);
-      if (touchHideTimerRef.current !== null) {
-        window.clearTimeout(touchHideTimerRef.current);
-        touchHideTimerRef.current = null;
-      }
+      window.clearTimeout(timer);
+      document.removeEventListener('pointerdown', onOutside, true);
     };
-  }, [touchControlsVisible, scheduleTouchControlsHide]);
+  }, [touchControlsVisible, activeIndex, userPaused]);
 
   const goNext = useCallback(() => setActiveIndex(index => (index + 1) % Math.max(slides.length, 1)), [slides.length]);
   const goPrevious = useCallback(() => setActiveIndex(index => (index - 1 + slides.length) % Math.max(slides.length, 1)), [slides.length]);
@@ -440,25 +425,21 @@ export const PublicHeroCarousel: React.FC<PublicHeroCarouselProps> = ({
   const action = incomeTaxHeroAction(bn ? fixed.actionBn : fixed.actionEn, bn);
   const hasControls = slides.length > 1;
   const controlsVisible = hasControls && (isHovered || hasFocus || touchControlsVisible);
-  const handleControlClick = (actionFn: () => void) => () => {
-    actionFn();
-    if (touchControlsVisible) scheduleTouchControlsHide();
-  };
   const controls = hasControls && (
     <div className="home2-slider2__controls" role="group"
       aria-label={bn ? 'ব্যানার পরিবর্তন করুন' : 'Banner navigation'}>
       <button type="button" className="home2-slider2__arrow home2-slider2__arrow--prev home2-press"
-        onClick={handleControlClick(goPrevious)}
+        onClick={goPrevious}
         aria-label={bn ? 'আগের স্লাইড' : 'Previous slide'}>
         <span className="home2-slider2__control-surface" aria-hidden="true">
-          <ChevronLeft size={16} />
+          <Svg size={16}><path d="m15 18-6-6 6-6"/></Svg>
         </span>
       </button>
       <button type="button" className="home2-slider2__arrow home2-slider2__arrow--next home2-press"
-        onClick={handleControlClick(goNext)}
+        onClick={goNext}
         aria-label={bn ? 'পরের স্লাইড' : 'Next slide'}>
         <span className="home2-slider2__control-surface" aria-hidden="true">
-          <ChevronRight size={16} />
+          <Svg size={16}><path d="m9 18 6-6-6-6"/></Svg>
         </span>
       </button>
       <button type="button" data-testid="home2-slider-pause"
@@ -467,9 +448,13 @@ export const PublicHeroCarousel: React.FC<PublicHeroCarouselProps> = ({
         aria-label={userPaused
           ? (bn ? 'স্বয়ংক্রিয় ব্যানার চালু করুন' : 'Resume banner rotation')
           : (bn ? 'স্বয়ংক্রিয় ব্যানার থামান' : 'Pause banner rotation')}
-        onClick={handleControlClick(() => setUserPaused(value => !value))}>
+        onClick={() => setUserPaused(value => !value)}>
         <span className="home2-slider2__control-surface" aria-hidden="true">
-          {userPaused ? <Play size={13} /> : <Pause size={13} />}
+          <Svg size={13}>
+            {userPaused
+              ? <polygon points="6 4 20 12 6 20 6 4"/>
+              : <><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></>}
+          </Svg>
         </span>
       </button>
     </div>
@@ -528,9 +513,9 @@ export const PublicHeroCarousel: React.FC<PublicHeroCarouselProps> = ({
           </> : (bn ? 'ব্যানারের তথ্য পাওয়া যাচ্ছে না। কর পরিশোধ সেবা চালু আছে।' : 'Banner information is temporarily unavailable. Payment services are still accessible.')}</p>
           <div className="home2-slider2__actions">
             <button type="button" data-testid="home2-pay" className="home2-slider2__pay home2-press"
-              onClick={() => onPayTax()}><WalletCards size={18} aria-hidden="true"/>{slides.length ? action : incomeTaxHeroAction(undefined, bn)}</button>
+              onClick={() => onPayTax()}><Svg size={18}><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2"/><path d="M3 11h3c.8 0 1.6.3 2.1.9l1.1.9c1.6 1.6 4.1 1.6 5.7 0l1.1-.9c.5-.5 1.3-.9 2.1-.9H21"/></Svg>{slides.length ? action : incomeTaxHeroAction(undefined, bn)}</button>
             <button type="button" data-testid="home2-other" className="home2-slider2__other home2-press"
-              onClick={onOtherTax}><ReceiptText size={18} aria-hidden="true"/>{bn ? 'অন্যান্য কর' : 'Other Tax'}</button>
+              onClick={onOtherTax}><Svg size={18}><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M14 8H8"/><path d="M16 12H8"/><path d="M13 16H8"/></Svg>{bn ? 'অন্যান্য কর' : 'Other Tax'}</button>
           </div>
           {!slides.length && bannerStatus === 'unavailable' && <button type="button"
             className="home2-slider2__retry" onClick={() => { setBannerStatus('loading'); setRetryNonce(n => n + 1); }}>

@@ -201,7 +201,8 @@ test('desktop keeps full-width service artwork, equal intro buttons, and a consi
       background: getComputedStyle(element).backgroundColor,
     };
   });
-  expect(metrics.height).toBeGreaterThanOrEqual(340);
+  expect(metrics.height).toBeGreaterThanOrEqual(315);
+  expect(metrics.height).toBeLessThanOrEqual(350);
   expect(metrics.imageWidthRatio).toBeCloseTo(1, 2);
   expect(metrics.buttonCount).toBe(2);
   expect(metrics.sameRow).toBe(true);
@@ -339,8 +340,8 @@ test('responsive mobile banners keep full-width lower artwork, bottom actions, a
         imageTransform: getComputedStyle(image).transform,
       };
     });
-    expect(layout.height, 'banner height at ' + width).toBeGreaterThanOrEqual(340);
-    expect(layout.height, 'banner height at ' + width).toBeLessThan(width <= 390 ? 440 : 460);
+    expect(layout.height, 'banner height at ' + width).toBeGreaterThanOrEqual(268);
+    expect(layout.height, 'banner height at ' + width).toBeLessThan(width <= 390 ? 320 : 340);
     expect(layout.borderRadius).toBe('20px');
     expect(layout.actionsInside).toBe(true);
     expect(layout.mediaInside).toBe(true);

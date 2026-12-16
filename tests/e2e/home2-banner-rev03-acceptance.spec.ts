@@ -107,7 +107,8 @@ test('H01–H13, H18, H22, H25, H30: full responsive viewport matrix across EN a
       expect(metrics.picFullWidth, `H07/H12 full-width artwork (${ctx})`).toBe(true);
 
       if (width >= 960) {
-        expect(metrics.frameHeight, `H04 desktop min height (${ctx})`).toBeGreaterThanOrEqual(340);
+        expect(metrics.frameHeight, `H04 desktop compact min height (${ctx})`).toBeGreaterThanOrEqual(315);
+        expect(metrics.frameHeight, `H04 desktop compact max height (${ctx})`).toBeLessThanOrEqual(width >= 1024 ? 350 : 365);
         expect(metrics.rightColDiff, `H04 desktop height aligned with right cards (${ctx})`).toBeLessThanOrEqual(4);
         if (width > 1100) {
           expect(metrics.headingSize, `H02 desktop 32px heading (${ctx})`).toBe(32);
@@ -117,14 +118,16 @@ test('H01–H13, H18, H22, H25, H30: full responsive viewport matrix across EN a
           expect(metrics.headingSize, `H03 narrow desktop 28px heading (${ctx})`).toBe(28);
         }
       } else if (width >= 640) {
+        expect(metrics.frameHeight, `H05 tablet compact min height (${ctx})`).toBeGreaterThanOrEqual(270);
+        expect(metrics.frameHeight, `H05 tablet compact max height (${ctx})`).toBeLessThanOrEqual(305);
         expect(metrics.headingSize, `H05 tablet 28px heading (${ctx})`).toBe(28);
         expect(metrics.copyWidthRatio, `H05 tablet ~55:45 ratio (${ctx})`).toBeCloseTo(0.55, 1);
         expect(metrics.sameRowButtons, `H05 tablet buttons side-by-side (${ctx})`).toBe(true);
       } else {
         expect(metrics.headingSize, `H06 mobile heading >=22px (${ctx})`).toBeGreaterThanOrEqual(22);
         expect(metrics.headingSize, `H06 mobile heading <=24px (${ctx})`).toBeLessThanOrEqual(24);
-        expect(metrics.frameHeight, `H06 mobile vertical height (${ctx})`).toBeGreaterThanOrEqual(350);
-        expect(metrics.frameHeight, `H06 mobile vertical height cap (${ctx})`).toBeLessThanOrEqual(450);
+        expect(metrics.frameHeight, `H06 mobile compact vertical height (${ctx})`).toBeGreaterThanOrEqual(268);
+        expect(metrics.frameHeight, `H06 mobile compact vertical height cap (${ctx})`).toBeLessThanOrEqual(330);
         expect(metrics.sameRowButtons, `H08 mobile equal-width bottom row (${ctx})`).toBe(true);
       }
     }

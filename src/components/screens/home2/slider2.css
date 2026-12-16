@@ -12,7 +12,7 @@
   overflow: hidden;
   min-width: 0;
   height: 100%;
-  min-height: 340px;
+  min-height: 320px;
   border: 1px solid var(--slider2-outline);
   border-radius: 20px;
   background: var(--slider2-bg);
@@ -83,11 +83,11 @@
   display: flex;
   flex-direction: column;
   justify-content: center;
-  min-height: 340px;
+  min-height: 320px;
   height: 100%;
   width: var(--slider2-copy-width);
   min-width: 0;
-  padding: 28px var(--slider2-copy-end) 28px var(--slider2-copy-start);
+  padding: 24px var(--slider2-copy-end) 24px var(--slider2-copy-start);
 }
 .home2-import-root .home2-slider2__content {
   min-width: 0;
@@ -126,7 +126,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin-top: 18px;
+  margin-top: 16px;
 }
 .home2-import-root .home2-slider2__actions button {
   display: flex;
@@ -290,13 +290,13 @@
   }
 }
 
-/* Tablet (640px–959px): horizontal 55:45 composition using desktop 3:1 artwork */
+/* Tablet (640px–959px): compact horizontal 55:45 composition (~280px height) */
 @media (min-width: 640px) and (max-width: 959px) {
   .home2-import-root .home2-slider2 {
     height: auto;
   }
   .home2-import-root .home2-slider2__frame {
-    min-height: 296px;
+    min-height: 278px;
     height: auto;
     --slider2-copy-width: 55%;
     --slider2-copy-start: 28px;
@@ -308,9 +308,9 @@
     --slider2-copy-start: 44px;
   }
   .home2-import-root .home2-slider2__copy {
-    min-height: 296px;
+    min-height: 278px;
     height: auto;
-    padding: 26px var(--slider2-copy-end) 26px var(--slider2-copy-start);
+    padding: 22px var(--slider2-copy-end) 22px var(--slider2-copy-start);
   }
   .home2-import-root .home2-slider2__copy h1 {
     font-size: 28px;
@@ -338,7 +338,7 @@
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
-    margin-top: 18px;
+    margin-top: 14px;
   }
   .home2-import-root .home2-slider2__actions button {
     padding: 8px 14px;
@@ -362,7 +362,7 @@
   }
 }
 
-/* Mobile (< 640px): vertical 30:55:15 composition with full-width lower artwork */
+/* Mobile (< 640px): compact vertical ~35:40:25 composition (~280–304px height) */
 @media (max-width: 639px) {
   .home2-import-root .home2-slider2 {
     height: auto;
@@ -370,7 +370,7 @@
   .home2-import-root .home2-slider2__frame {
     display: flex;
     flex-direction: column;
-    min-height: clamp(356px, 100vw, 416px);
+    min-height: clamp(276px, calc(204px + 22.5vw), 308px);
     height: auto;
     border-radius: 20px;
   }
@@ -379,9 +379,9 @@
     flex-direction: column;
     flex: 1 1 auto;
     width: 100%;
-    min-height: inherit;
+    min-height: 0;
     height: auto;
-    padding: 20px 20px 14px;
+    padding: 16px 16px 12px;
     justify-content: flex-start;
   }
   .home2-import-root .home2-slider2__content {
@@ -400,7 +400,7 @@
     max-width: none;
     font-size: 14px;
     line-height: 1.5;
-    margin: 6px 0 clamp(128px, 36vw, 176px);
+    margin: 4px 0 clamp(68px, 21vw, 94px);
   }
   .home2-import-root .home2-slider2__desktop-copy {
     display: none;
@@ -431,10 +431,10 @@
     background: linear-gradient(
       to bottom,
       var(--slider2-bg) 0%,
-      var(--slider2-bg) 25%,
-      color-mix(in srgb, var(--slider2-bg) 82%, transparent) 33%,
-      color-mix(in srgb, var(--slider2-bg) 32%, transparent) 42%,
-      transparent 50%
+      var(--slider2-bg) 28%,
+      color-mix(in srgb, var(--slider2-bg) 82%, transparent) 36%,
+      color-mix(in srgb, var(--slider2-bg) 32%, transparent) 44%,
+      transparent 52%
     );
   }
   .home2-import-root .home2-slider2__actions {
@@ -463,7 +463,10 @@
 
 @media (max-width: 359px) {
   .home2-import-root .home2-slider2__copy {
-    padding: 16px 14px 12px;
+    padding: 14px 14px 10px;
+  }
+  .home2-import-root .home2-slider2__copy p {
+    margin-bottom: 62px;
   }
   .home2-import-root .home2-slider2__actions button {
     padding: 8px 6px;
