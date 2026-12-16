@@ -72,6 +72,7 @@ for(const language of ['en','bn'] as const){
     }
     // Verify reachable navigation from account_notifications -> Profile retains the active preview owner.
     await page.goto('/?action=account_notifications');
+    await page.locator('.taxpayer-reference-rail').waitFor({state:'attached'});
     const rail=page.getByRole('complementary',{name:/Taxpayer desktop navigation|করদাতা ডেস্কটপ নেভিগেশন/});
     if(await rail.isVisible()){
       await rail.getByRole('button',{name:/^(Profile|প্রোফাইল)$/}).click();

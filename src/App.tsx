@@ -265,18 +265,18 @@ const MainRouter: React.FC = () => {
   return (
     <div lang={language} className={`taxpay-citizen-shell${home2Shell ? ' home2-import-shell' : ''}${unifiedPublicSupportingShell ? ' public-unified-shell' : ''} min-h-screen flex flex-col font-sans${taxpayerReference ? " taxpay-taxpayer-reference" : ""}${taxpayerReference && !privateSampleGate && (verifiedApplicationUser || previewAccount) ? " taxpay-authenticated-content" : ""}${transactionRoute ? " taxpay-taxpayer-flow" : ""}${!taxpayerReference && !unifiedPublicSupportingShell ? " taxpay-public-mobile-shell" : ""}`}>
       {unifiedPublicSupportingShell ? (
-        <React.Suspense fallback={mainRegion}>
+        <React.Suspense fallback={<p role="status">{language === 'bn' ? 'পেজ লোড হচ্ছে…' : 'Loading page…'}</p>}>
           <PublicUnifiedChrome>{mainRegion}</PublicUnifiedChrome>
         </React.Suspense>
       ) : (
-        <>
-          <React.Suspense fallback={null}>
-            {!home2Shell && <CitizenNavigation />}
-            {taxpayerReference && !transactionRoute && <TaxpayerReferenceRail />}
-          </React.Suspense>
+        <React.Suspense fallback={<p role="status">{language === 'bn' ? 'পেজ লোড হচ্ছে…' : 'Loading page…'}</p>}>
+          {/* Commit the route and its navigation together. A lazy shell must not expose
+              actionable route content before the matching desktop/mobile menu exists. */}
+          {!home2Shell && <CitizenNavigation />}
+          {taxpayerReference && !transactionRoute && <TaxpayerReferenceRail />}
           {mainRegion}
           {!home2Shell && (!taxpayerReference || currentRoute === 'secure_workspace') && <React.Suspense fallback={null}><CitizenFooter /></React.Suspense>}
-        </>
+        </React.Suspense>
       )}
       {receiptOverlayRoute && <React.Suspense fallback={<p role="status">{language === 'bn' ? 'রসিদ লোড হচ্ছে…' : 'Loading receipt…'}</p>}>{currentRoute === 'verify'
         ? <PublicServiceModal service="status" onClose={() => navigate('home-2')} />

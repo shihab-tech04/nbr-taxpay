@@ -59,8 +59,10 @@ for(const width of [320,375,1280]) {
   await page.screenshot({path:'test-results/screenshots/travel-unified-public-'+width+'.png'});
   await page.goto('/?action=taxpayer_home');
   const enter=page.getByRole('button',{name:'Explore taxpayer workspace'});
-  if(await enter.isVisible())await enter.click();
   const rail=page.locator('.taxpayer-reference-rail');
+  await expect.poll(async()=>await enter.isVisible() || await rail.count()>0).toBe(true);
+  if(await enter.isVisible())await enter.click();
+  await rail.waitFor({state:'attached'});
   if(await rail.isVisible()){
     await rail.getByRole('button',{name:'Pay Tax menu'}).click();
     await rail.getByRole('menuitem',{name:'Travel Tax'}).click();
