@@ -369,7 +369,7 @@ export function CitizenNavigation() {
         <header
           role="banner"
           data-testid="unified-top-nav"
-          className="citizen-header citizen-header--unified home2-v2-type sticky top-0 z-30 border-b border-taxpay-border bg-white/95 text-taxpay-dark backdrop-blur-xl"
+          className="citizen-header citizen-header--unified home2-v2-type sticky top-0 z-30 border-b border-taxpay-border bg-white text-taxpay-dark"
         >
           <div className="mx-auto flex min-h-[60px] w-full max-w-[1240px] items-center justify-between gap-3 px-4 py-2 sm:px-6">
             {unifiedBrandButton}

@@ -216,10 +216,7 @@ export function BentoHorizontalTile({
           tone
         }
       >
-        {stackOnMobile && (
-          <LineArt name={art} accent={accent} className="size-10 shrink-0 text-[#162d53] sm:hidden" />
-        )}
-        <div className="min-w-0 flex-1">
+        <div className={`min-w-0 flex-1 ${stackOnMobile ? 'order-2 sm:order-1' : ''}`}>
           <h3 className="break-words text-[16px] leading-snug font-bold tracking-[-0.015em] text-[#0f1d34]">{title}</h3>
           {mobileBody ? (
             <>
@@ -233,7 +230,7 @@ export function BentoHorizontalTile({
         <LineArt
           name={art}
           accent={accent}
-          className={`size-11 shrink-0 text-[#162d53] ${stackOnMobile ? 'hidden sm:block' : ''}`}
+          className={`shrink-0 text-[#162d53] ${stackOnMobile ? 'order-1 size-10 sm:order-2 sm:size-11' : 'size-11'}`}
         />
       </button>
     </Tile>

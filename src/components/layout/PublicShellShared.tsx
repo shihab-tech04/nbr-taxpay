@@ -237,7 +237,7 @@ export function Home2HeaderBar({
         inert={inert}
         data-home2-view="chrome"
         data-testid="unified-top-nav"
-        className={`home2-v2-type sticky top-0 z-30 border-b border-[#dfe5ee] bg-white/95 text-[#0f1d34] backdrop-blur-xl transition-transform duration-200 ${className}`.trim()}
+        className={`home2-v2-type sticky top-0 z-30 border-b border-[#dfe5ee] bg-white text-[#0f1d34] transition-transform duration-200 ${className}`.trim()}
       >
         {leadingAction ? (
           <div className={leadingGridClass}>
@@ -261,7 +261,7 @@ export function Home2HeaderBar({
       inert={inert}
       data-home2-view="chrome"
       data-testid="unified-top-nav"
-      className={`home2-v2-type sticky top-0 z-30 border-b border-[#dfe5ee] bg-white/95 text-[#0f1d34] backdrop-blur-xl ${className}`.trim()}
+      className={`home2-v2-type sticky top-0 z-30 border-b border-[#dfe5ee] bg-white text-[#0f1d34] ${className}`.trim()}
     >
       <div className="mx-auto grid h-16 w-full max-w-[1240px] grid-cols-[minmax(0,1fr)_auto] items-center gap-4 px-6 xl:px-8">
         {brand}

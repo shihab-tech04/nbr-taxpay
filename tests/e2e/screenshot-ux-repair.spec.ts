@@ -189,17 +189,37 @@ test('mobile public navigation clears the footer identity area',async({page},inf
     await document.fonts.ready;
     await new Promise<void>(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve())));
     window.scrollTo(0,document.documentElement.scrollHeight);
+    await new Promise<void>(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve())));
   });
   const footerBrand=page.getByTestId('public-footer-brand-box');
   await expect(footerBrand).toBeVisible();
   const activeNav=page.locator('[data-testid="public-unified-bottom-nav"], [data-testid="public-mobile-compact-nav"]').first();
   await expect(activeNav).toBeVisible();
-  const navBox=await activeNav.boundingBox();
+  // The compact nav is a full-viewport, pointer-events:none positioning
+  // layer. Only its painted, interactive corner buttons can cover the footer.
+  // Keep the original whole-dock overlap check for the expanded pill.
+  const compact=await activeNav.getAttribute('data-testid')==='public-mobile-compact-nav';
+  if(compact)await expect(activeNav).toHaveCSS('pointer-events','none');
+  const controls=compact?activeNav.getByRole('button'):activeNav;
+  if(compact){
+    await expect(controls).toHaveCount(3);
+    for(const control of await controls.all()){
+      await expect(control).toBeVisible();
+      await expect(control).toHaveCSS('pointer-events','auto');
+    }
+  }
+  await activeNav.evaluate(async element=>{
+    await Promise.all(element.getAnimations({subtree:true}).map(animation=>animation.finished.catch(()=>undefined)));
+  });
   const identity=await footerBrand.boundingBox();
-  expect(navBox).not.toBeNull();expect(identity).not.toBeNull();
-  const overlap=navBox!.x < identity!.x+identity!.width && navBox!.x+navBox!.width > identity!.x &&
-    navBox!.y < identity!.y+identity!.height && navBox!.y+navBox!.height > identity!.y;
-  expect(overlap).toBe(false);
+  expect(identity).not.toBeNull();
+  for(const control of await controls.all()){
+    const navBox=await control.boundingBox();
+    expect(navBox).not.toBeNull();
+    const overlap=navBox!.x < identity!.x+identity!.width && navBox!.x+navBox!.width > identity!.x &&
+      navBox!.y < identity!.y+identity!.height && navBox!.y+navBox!.height > identity!.y;
+    expect(overlap).toBe(false);
+  }
 });
 
 test('signed-in Transactions provides payment reference search without a separate Track payment tab',async({page})=>{

@@ -9,7 +9,7 @@
 .home2-import-root .home2-press{transition:scale 160ms ease,translate 300ms ease,transform 300ms ease,background-color 160ms ease,color 160ms ease,box-shadow 300ms ease;}
 .home2-import-root .home2-press:active{scale:.98;}
 .home2-import-root[lang=bn] :is(h1,h2,h3){letter-spacing:0;line-height:1.3;}
-.home2-import-root footer[role=contentinfo]{padding-bottom:initial;}
+@media(min-width:960px){.home2-import-root footer[role=contentinfo]{padding-bottom:initial;}}
 .home2-import-root .public-help-widget{bottom:calc(100px + env(safe-area-inset-bottom));}
 .home2-import-root .public-help-widget[data-home2-hidden=true]:not(:has(.public-help-panel)){display:none;}
 @media(min-width:960px){.home2-import-root .public-help-widget{bottom:24px;}}

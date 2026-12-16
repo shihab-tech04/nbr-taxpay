@@ -1270,7 +1270,7 @@
 .public-guide-layout{display:grid;grid-template-columns:300px minmax(0,1fr);align-items:start;gap:var(--taxpay-space-section-gap,16px);margin-top:0;}
 .public-guide-topics{position:sticky;top:5.5rem;display:flex;flex-direction:column;gap:.15rem;background:var(--citizen-surface);border:1px solid var(--citizen-border);border-radius:1rem;padding:1.1rem;}
 .public-guide-topics h2{font-size:1rem;font-weight:700;margin:.2rem .25rem .75rem;}
-.public-guide-topics button{display:flex;align-items:center;gap:.7rem;width:100%;min-height:48px;border-radius:.6rem;padding:.65rem .75rem;text-align:left;font-size:1rem;font-weight: 400;line-height:1.5;color:var(--citizen-text);transition:background-color var(--taxpay-duration-fast, 160ms) var(--taxpay-ease, ease-in-out);}
+.public-guide-topics button{display:flex;align-items:center;gap:.7rem;width:100%;min-height:48px;border-radius:.6rem;padding:.65rem .75rem;text-align:left;font-size:1rem;font-weight:500;line-height:1.5;color:var(--citizen-text);transition:background-color var(--taxpay-duration-fast, 160ms) var(--taxpay-ease, ease-in-out);}
 .public-guide-topics button span{font-size:0.875rem;line-height:1.4;color:var(--citizen-muted);font-weight:600;font-variant-numeric:tabular-nums;}
 .public-guide-topics button:hover,.public-guide-topics button[aria-current="true"]{color:var(--citizen-primary-dark);background:var(--citizen-primary-light);}
 .public-guide-topics button[aria-current="true"]{box-shadow:inset 3px 0 0 var(--citizen-primary);font-weight:600;}
