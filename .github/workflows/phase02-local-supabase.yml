@@ -405,6 +405,7 @@ jobs:
           path: ~/.cache/ms-playwright
           key: taxpay-pw-shell-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-v1
       - name: Install headless Chromium for real local authenticated UI
+        id: local_browser_ready
         run: npx playwright install chromium --only-shell
 
       - name: Test React draft save, edit and account isolation against real local Supabase
@@ -457,6 +458,7 @@ jobs:
         run: npx playwright test tests/e2e/beneficiaries-guest-real-local.spec.ts --project=mobile-375
 
       - name: Verify real demo User ID persistence and isolation across desktop and mobile browsers
+        if: ${{ !cancelled() && steps.local_browser_ready.outcome == 'success' }}
         env:
           VITE_SUPABASE_DISABLED: 'false'
           VITE_SUPABASE_URL: ${{ env.TAXPAY_LOCAL_SUPABASE_URL }}
@@ -465,7 +467,14 @@ jobs:
           TAXPAY_LOCAL_SUPABASE_ANON_KEY: ${{ env.TAXPAY_LOCAL_SUPABASE_ANON_KEY }}
         run: npx playwright test tests/e2e/demo-profile-persistence-real-local.spec.ts --project=desktop-1280 --project=mobile-375 --workers=1
 
+      # A failed UI assertion remains a mandatory job failure. Independently
+      # executable checks must still return their own evidence rather than skip.
+      - name: Verify historical correction exact reference via local Edge and SQL
+        if: ${{ !cancelled() && steps.local_browser_ready.outcome == 'success' }}
+        run: node tests/integration/historicalCorrectionEdgeReadback.mjs
+
       - name: Verify beneficiary forms reject stale owner sessions across viewport and language
+        if: ${{ !cancelled() && steps.local_browser_ready.outcome == 'success' }}
         run: npx playwright test tests/e2e/beneficiary-owner-session-isolation.spec.ts --project=mobile-320 --project=mobile-375 --project=desktop-1280 --workers=1
 
       - name: Report local profile-history RPC diagnostics after failure
@@ -486,6 +495,7 @@ jobs:
           fi
 
       - name: Verify public report real browser retry, local Edge validation, SQL review history and refreshed tracking
+        if: ${{ !cancelled() && steps.local_browser_ready.outcome == 'success' }}
         env:
           VITE_SUPABASE_DISABLED: 'false'
           VITE_SUPABASE_URL: ${{ env.TAXPAY_LOCAL_SUPABASE_URL }}
@@ -494,6 +504,7 @@ jobs:
         run: npx playwright test tests/e2e/public-report-real-local.spec.ts --project=desktop-1280 --project=mobile-375 --workers=1
 
       - name: Verify actual two-browser SQL Save Draft, resume, conflict and cross-account isolation
+        if: ${{ !cancelled() && steps.local_browser_ready.outcome == 'success' }}
         env:
           VITE_SUPABASE_DISABLED: "false"
           VITE_SUPABASE_URL: ${{ env.TAXPAY_LOCAL_SUPABASE_URL }}
@@ -501,6 +512,7 @@ jobs:
         run: npx playwright test tests/e2e/account-payment-drafts-real-local.spec.ts --project=mobile-375 --workers=1
 
       - name: Verify complete Save Draft / Continue Draft React UI across two real browser contexts
+        if: ${{ !cancelled() && steps.local_browser_ready.outcome == 'success' }}
         env:
           VITE_SUPABASE_DISABLED: "false"
           VITE_SUPABASE_URL: ${{ env.TAXPAY_LOCAL_SUPABASE_URL }}
@@ -508,12 +520,15 @@ jobs:
         run: |
           set -euo pipefail
           # user27–30 owner pairs are isolated by project, so these can run together.
-          npx playwright test tests/e2e/account-payment-draft-browser-ui-real-local.spec.ts --project=desktop-1280 --project=mobile-375 --workers=2 --grep 'payment form drafts survive another browser'
+          result=0
+          npx playwright test tests/e2e/account-payment-draft-browser-ui-real-local.spec.ts --project=desktop-1280 --project=mobile-375 --workers=2 --grep 'payment form drafts survive another browser' || result=1
           # The Overview case necessarily exercises user1 in both projects.
           # Serializing only this case prevents cross-project writes to one owner.
-          npx playwright test tests/e2e/account-payment-draft-browser-ui-real-local.spec.ts --project=desktop-1280 --project=mobile-375 --workers=1 --grep 'user1 Overview shows account-scoped saved drafts'
+          npx playwright test tests/e2e/account-payment-draft-browser-ui-real-local.spec.ts --project=desktop-1280 --project=mobile-375 --workers=1 --grep 'user1 Overview shows account-scoped saved drafts' || result=1
+          exit "$result"
 
       - name: Verify signed-in Travel Tax draft save, safe resume and owner isolation
+        if: ${{ !cancelled() && steps.local_browser_ready.outcome == 'success' }}
         env:
           VITE_SUPABASE_DISABLED: "false"
           VITE_SUPABASE_URL: ${{ env.TAXPAY_LOCAL_SUPABASE_URL }}
@@ -521,6 +536,7 @@ jobs:
         run: npx playwright test tests/e2e/travel-tax-draft-real-local.spec.ts --project=desktop-1280 --workers=1
 
       - name: Verify SQL profiles and all eight service types render for real preview identities
+        if: ${{ !cancelled() && steps.local_browser_ready.outcome == 'success' }}
         env:
           VITE_SUPABASE_DISABLED: 'false'
           VITE_SUPABASE_URL: ${{ env.TAXPAY_LOCAL_SUPABASE_URL }}
@@ -528,6 +544,7 @@ jobs:
         run: npx playwright test tests/e2e/sql-sample-services-real-local.spec.ts --project=desktop-1280
 
       - name: Verify live React synthetic multi-beneficiary payment, cross-account notices and officer read-back
+        if: ${{ !cancelled() && steps.local_browser_ready.outcome == 'success' }}
         env:
           VITE_SUPABASE_DISABLED: 'false'
           VITE_SUPABASE_URL: ${{ env.TAXPAY_LOCAL_SUPABASE_URL }}
@@ -535,6 +552,7 @@ jobs:
         run: npx playwright test tests/e2e/sim-private-real-local.spec.ts --project=mobile-375
 
       - name: Verify certified historical three-officer TaxPay Office E2E with real disposable SQL
+        if: ${{ !cancelled() && steps.local_browser_ready.outcome == 'success' }}
         env:
           VITE_SUPABASE_DISABLED: 'false'
           VITE_SUPABASE_URL: ${{ env.TAXPAY_LOCAL_SUPABASE_URL }}
@@ -558,11 +576,16 @@ jobs:
           # TaxPay bridge source; the additive correction routes are exercised
           # against the paired Office bridge branch in the step above.
           TAXPAY_HISTORICAL_SHA="8159a80d584cc28194bf1e3efe0e304e0f2bd9fd"
-          git fetch --depth 1 origin "$TAXPAY_HISTORICAL_SHA"
-          git show "$TAXPAY_HISTORICAL_SHA:src/contracts/paymentSimulationContract.ts" > "$RUNNER_TEMP/paymentSimulationContract-historical.ts"
+          # Fetch immutable historical objects into a separate repository so
+          # a shallow checkout lock in the active build cannot stop this gate.
+          TAXPAY_HISTORY_DIR="$RUNNER_TEMP/taxpay-historical-contract.git"
+          git init --bare "$TAXPAY_HISTORY_DIR"
+          git -C "$TAXPAY_HISTORY_DIR" fetch --depth 1 https://github.com/shihab-tech04/nbr-taxpay.git "$TAXPAY_HISTORICAL_SHA"
+          test "$(git -C "$TAXPAY_HISTORY_DIR" rev-parse FETCH_HEAD)" = "$TAXPAY_HISTORICAL_SHA"
+          git -C "$TAXPAY_HISTORY_DIR" show "$TAXPAY_HISTORICAL_SHA:src/contracts/paymentSimulationContract.ts" > "$RUNNER_TEMP/paymentSimulationContract-historical.ts"
           cmp -s "$RUNNER_TEMP/paymentSimulationContract-historical.ts" "$OFFICE_DIR/src/app/contracts/paymentSimulationContract.ts"
           for bridge in payment-sync-bridge payment-command-bridge; do
-            git show "$TAXPAY_HISTORICAL_SHA:supabase/functions/$bridge/index.ts" > "$RUNNER_TEMP/$bridge-historical.ts"
+            git -C "$TAXPAY_HISTORY_DIR" show "$TAXPAY_HISTORICAL_SHA:supabase/functions/$bridge/index.ts" > "$RUNNER_TEMP/$bridge-historical.ts"
             cmp -s "$RUNNER_TEMP/$bridge-historical.ts" "$OFFICE_DIR/supabase/functions/$bridge/index.ts"
           done
           test "$(find supabase/hosted_migration_history -name '*.sql' | wc -l)" = 17
@@ -584,18 +607,24 @@ jobs:
             sleep 2
           done
           curl -fsS -o /dev/null http://127.0.0.1:4174/payments/transactions
-          npx playwright test tests/e2e/taxpay-office-complete-local.spec.ts --project=mobile-375
-          npx playwright test tests/e2e/taxpay-office-private-review-local.spec.ts --project=mobile-375
+          result=0
+          npx playwright test tests/e2e/taxpay-office-complete-local.spec.ts --project=mobile-375 || result=1
+          npx playwright test tests/e2e/taxpay-office-private-review-local.spec.ts --project=mobile-375 || result=1
+          exit "$result"
 
       - name: Restart disposable database services without deleting volumes
+        if: ${{ !cancelled() && steps.local_browser_ready.outcome == 'success' }}
+        id: local_database_restarted
         run: |
           supabase stop
           supabase start -x studio,imgproxy,realtime,storage-api,edge-runtime,logflare,vector,supavisor,postgres-meta
 
       - name: Reauthenticate both synthetic owners and verify exact rows after restart
+        if: ${{ !cancelled() && steps.local_database_restarted.outcome == 'success' }}
         run: node tests/integration/localDraftRestartReadBack.mjs
 
       - name: Verify original v3 Taxpayer SQL parent in separate disposable Office SQL and officer read state
+        if: ${{ !cancelled() && steps.local_database_restarted.outcome == 'success' }}
         shell: bash
         run: |
           set -euo pipefail
@@ -810,6 +839,8 @@ jobs:
 
 
       - name: Verify capability-bound guest reference recovery via real local Edge
+        if: ${{ !cancelled() && steps.local_database_restarted.outcome == 'success' }}
+        id: local_guest_reference_ready
         env:
           TAXPAY_LOCAL_GUEST_REFERENCE_FIXTURE_FILE: ${{ runner.temp }}/taxpay-f129-reference-fixture.json
         shell: bash
@@ -834,6 +865,7 @@ jobs:
           echo "PASS: synthetic original SQL -> Edge receipt reference, session recovery, capability denial"
 
       - name: Verify Taxpayer reference-search UI through real local Edge and SQL
+        if: ${{ !cancelled() && steps.local_guest_reference_ready.outcome == 'success' }}
         env:
           VITE_SUPABASE_DISABLED: 'false'
           VITE_SUPABASE_URL: ${{ env.TAXPAY_LOCAL_SUPABASE_URL }}
@@ -842,6 +874,7 @@ jobs:
         run: npx playwright test tests/e2e/taxpayer-reference-recovery-real-local.spec.ts --project=desktop-1280 --project=mobile-375 --workers=2
 
       - name: Verify expired local reference capability is denied
+        if: ${{ !cancelled() && steps.local_guest_reference_ready.outcome == 'success' }}
         env:
           TAXPAY_LOCAL_GUEST_REFERENCE_FIXTURE_FILE: ${{ runner.temp }}/taxpay-f129-reference-fixture.json
           TAXPAY_LOCAL_SUPABASE_ANON_KEY: ${{ env.TAXPAY_LOCAL_SUPABASE_ANON_KEY }}

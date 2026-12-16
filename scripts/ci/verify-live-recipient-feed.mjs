@@ -1,3 +1,4 @@
+import {fillHostedLoginIdentifier} from '../hosted-login-identifier.mjs';
 import {chromium,expect} from '@playwright/test';
 import {readFile} from 'node:fs/promises';
 
@@ -59,7 +60,7 @@ try{
    });
    await page.goto(url('taxpayer_login'),{waitUntil:'domcontentloaded',timeout:45000});
    const sign=page.getByRole('dialog',{name:hostedLoginTitle});
-   await sign.getByRole('textbox',{name:'User ID'}).fill(id);
+   await fillHostedLoginIdentifier(sign,id);
    await sign.getByLabel('Password',{exact:true}).fill(id);
    const noticeList=page.waitForResponse(response=>{
     try{return response.url().includes('/taxpay-guest-beneficiaries')&&
@@ -134,7 +135,7 @@ try{
     await expect(page).toHaveURL(/action=corrections/,{timeout:30000});
     const form=page.getByRole('dialog',{name:'Report payment'});
     await expect(form).toBeVisible({timeout:30000});
-    await expect(form).toContainText(selected.receiptReference);
+    await expect(form).toContainText(selected.receiptReference,{timeout:30000});
     await expect(form.locator('dl dt')).toHaveCount(6);
     await expect(form).toContainText('Payment status');
     const intent=await page.evaluate(()=>JSON.parse(sessionStorage.getItem('sohojkor.received-payment-case-intent.v1')??'null'));
@@ -161,9 +162,18 @@ try{
    const paymentRows=paymentRowsFor(selected);
    const locatePaymentCard=async()=>{
     // The preview feed resolves asynchronously after login and after route reload.
-    // Wait for the owner-scoped card list before resolving either the new identity
-    // hook or the pre-deploy visible-field fallback.
-    await expect(page.getByTestId('received-payment-card-list')).toBeVisible({timeout:30000});
+    // On a fresh first-login session with pending notices, the approved conditional
+    // Welcome dialog appears before the received-payment card list. Advance through
+    // it without dismissing or acknowledging any notice, then wait for the card list.
+    const welcome=page.getByTestId('first-login-welcome');
+    const cardList=page.getByTestId('received-payment-card-list');
+    await expect(welcome.or(cardList)).toBeVisible({timeout:30000});
+    if(await welcome.isVisible().catch(()=>false)){
+     const welcomeDialog=page.getByRole('dialog').filter({has:welcome});
+     await welcomeDialog.getByRole('button',{name:/^(Continue to notifications|বিজ্ঞপ্তি দেখুন)$/}).click();
+     await expect(welcome).toHaveCount(0,{timeout:15000});
+    }
+    await expect(cardList).toBeVisible({timeout:30000});
     const byPayment=page.locator('[data-testid="received-payment-card"][data-payment-id="'+selected.paymentId+'"]');
     const identityCount=await byPayment.count();
     if(identityCount===1)return byPayment;
@@ -177,20 +187,20 @@ try{
     const fallback=page.getByTestId('received-payment-card');
     const indexes=await fallback.evaluateAll((nodes,want)=>nodes.flatMap((node,index)=>{
      const compact=value=>(value??'').replace(/[\\s\\u00a0\\u202f]/g,'');
-     const amount=node.querySelector('strong')?.textContent??'';
+     const amount=node.querySelector('strong, p.tabular-nums')?.textContent??'';
      const latest=node.querySelector('time[datetime]')?.getAttribute('datetime')??'';
      const fields=Array.from(node.querySelectorAll('dl > div')).map(field=>({
       label:field.querySelector('dt')?.textContent?.trim()?.toLowerCase()??'',
       value:field.querySelector('dd')?.textContent?.trim()??''
      }));
      const year=fields.find(field=>field.label==='assessment year')?.value??'';
-     const payer=fields.find(field=>field.label==='facilitated by')?.value??'';
+     const payer=fields.find(field=>field.label==='facilitated by'||field.label==='paid by')?.value??'';
      return compact(amount)===compact(want.amount)&&latest===want.latest&&year===want.years&&
        (!want.payer||payer===want.payer)?[index]:[];
     }),expected);
     if(indexes.length!==1){
      const visible=await fallback.evaluateAll(nodes=>nodes.map(node=>({
-      amount:node.querySelector('strong')?.textContent?.trim()??'',
+      amount:node.querySelector('strong, p.tabular-nums')?.textContent?.trim()??'',
       datetime:node.querySelector('time[datetime]')?.getAttribute('datetime')??'',
       fields:Array.from(node.querySelectorAll('dl > div')).map(field=>({
        label:field.querySelector('dt')?.textContent?.trim()??'',
@@ -209,7 +219,7 @@ try{
    const card=await locatePaymentCard();
    await expect(page.getByTestId('received-payment-card-list')).toBeVisible({timeout:30000});
    await expect(card).toBeVisible();
-   await expect(card.locator('strong')).toContainText(formatMinor(paymentTotal));
+   await expect(card.locator('strong, p.tabular-nums').first()).toContainText(formatMinor(paymentTotal));
 
    // Verify the allocation-scoped certificate/details without closing the popup;
    // its close handler dismisses the notices currently shown.

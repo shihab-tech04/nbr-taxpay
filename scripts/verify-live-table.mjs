@@ -1,3 +1,4 @@
+import { hostedLoginIdentifier, fillHostedLoginIdentifier } from './hosted-login-identifier.mjs';
 import {chromium,expect} from '@playwright/test';
 import {mkdir} from 'node:fs/promises';
 
@@ -36,7 +37,7 @@ try{
   await page.goto(url('taxpayer_login'),{waitUntil:'domcontentloaded',timeout:45000});
   await expect(page.locator('#taxpayer-login-user-id')).toBeVisible({timeout:30000});
   const dialog=page.getByRole('dialog',{name: hostedLoginTitle});
-  await dialog.getByRole('textbox',{name:'User ID'}).fill('user1');
+  await fillHostedLoginIdentifier(dialog, 'user1');
   await dialog.getByLabel('Password',{exact:true}).fill('user1');
   await dialog.getByRole('button',{name: hostedLoginAction, exact: true}).click();
   // Exercise the same user-visible OTP checkpoint as the verified live auth
@@ -190,8 +191,8 @@ try{
   await isolateTableOverlay(user2);
   await user2.goto(url('taxpayer_login'),{waitUntil:'domcontentloaded',timeout:45000});
   const signIn2=user2.getByRole('dialog',{name: hostedLoginTitle});
-  await expect(signIn2.getByRole('textbox',{name:'User ID'})).toBeVisible({timeout:30000});
-  await signIn2.getByRole('textbox',{name:'User ID'}).fill('user2');
+  await expect((await hostedLoginIdentifier(signIn2)).field).toBeVisible({timeout:30000});
+  await fillHostedLoginIdentifier(signIn2, 'user2');
   await signIn2.getByLabel('Password',{exact:true}).fill('user2');
   await signIn2.getByRole('button',{name: hostedLoginAction, exact: true}).click();
   const otp2=signIn2.getByTestId('demo-otp-input');

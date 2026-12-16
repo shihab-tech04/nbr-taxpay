@@ -1,3 +1,4 @@
+import { hostedLoginIdentifier, fillHostedLoginIdentifier } from './hosted-login-identifier.mjs';
 import { chromium, expect } from '@playwright/test';
 import { mkdir } from 'node:fs/promises';
 
@@ -49,10 +50,10 @@ try {
       // The published private-route entry now opens the existing approved
       // sign-in dialog directly; there is no duplicate intermediate gate.
       await expect(dialog).toBeVisible();
-      await expect(dialog.getByRole('textbox',{name:'User ID'})).toBeVisible();
+      await expect((await hostedLoginIdentifier(dialog)).field).toBeVisible();
       await expect(dialog.getByLabel('Password',{exact:true})).toBeVisible();
       await expect(dialog.getByRole('textbox',{name:'Email address'})).toHaveCount(0);
-      await dialog.getByRole('textbox',{name:'User ID'}).fill('user1');
+      await fillHostedLoginIdentifier(dialog, 'user1');
       await dialog.getByLabel('Password',{exact:true}).fill('user1');
       await dialog.getByRole('button',{name: hostedLoginAction, exact: true}).click();
       // The approved first-sign-in OTP checkpoint must complete before
@@ -132,80 +133,39 @@ try {
       const mobileUrl = new URL(base);
       mobileUrl.searchParams.set('action','user_guide');
       await publicMobile.goto(mobileUrl.toString(), {waitUntil:'domcontentloaded',timeout:45_000});
-      const mobileNav = publicMobile.locator('.taxpay-public-mobile-navigation');
-      const menu = mobileNav.getByRole('button',{name:'Open menu'});
-      const wordmark = mobileNav.getByRole('button',{name:'Sohojkor home'});
-      const guestBell = mobileNav.getByRole('button',{name:'Notifications'});
-      await expect(menu).toBeVisible({timeout:30_000});
-      await expect(wordmark).toBeVisible();
-      await expect(guestBell).toHaveCount(0);
-      await expect(publicMobile.locator('.public-home-header')).toBeHidden();
-      // Preserve the original public bottom navigation, separate from Help chat
-      // and the floating Pay now action (the previous removal was unrequested).
-      const publicDock=publicMobile.getByRole('navigation',{name:'Mobile primary navigation'});
+      const shell = publicMobile.getByTestId('public-unified-shell');
+      await expect(shell).toBeVisible({timeout:30_000});
+      await expect(shell).toHaveAttribute('data-viewport','mobile');
+      const header = publicMobile.getByTestId('unified-top-nav');
+      await expect(header).toBeVisible();
+      await expect(header.getByTestId('home2-header-brand')).toBeVisible();
+      await expect(header.getByRole('button',{name:'Log in',exact:true})).toBeVisible();
+      await expect(header.getByRole('button',{name:'Notifications'})).toHaveCount(0);
+      await expect(header.getByRole('button')).toHaveCount(1);
+      const publicDock = publicMobile.getByTestId('public-unified-bottom-nav');
       await expect(publicDock).toBeVisible();
-      for(const item of [/^Home$/i,/^Payment status$/i,/^Help$/i])
-        await expect(publicDock.getByRole('button',{name:item})).toBeVisible();
-      await expect(publicDock.locator('.citizen-bottom-nav__item')).toHaveCount(3);
-      const helpButton = publicMobile.getByRole('button',{name:'Chat support'});
-      await expect(helpButton).toBeVisible();
-      const payButton = publicMobile.getByRole('button',{name:'Pay — select payment type'});
-      await expect(payButton).toBeVisible();
-      await expect(payButton).toHaveClass(/citizen-pay--guest-floating/);
-      await menu.click();
-      const mobileMenu = publicMobile.getByRole('dialog',{name:'Services & menu'});
-      await expect(mobileMenu.getByRole('button',{name:/^Payment status$/i})).toBeVisible();
-      await expect(mobileMenu.getByRole('button',{name:'Help'})).toBeVisible();
-      await expect(mobileMenu.getByRole('button',{name:'Beneficiaries'})).toHaveCount(0);
-      await publicMobile.keyboard.press('Escape');
-      await expect(mobileMenu).toHaveCount(0);
+      for(const item of ['Home','Guide','Report','Pay tax'])
+        await expect(publicDock.getByRole('button',{name:item,exact:true})).toBeVisible();
+      await expect(publicDock.getByRole('button',{name:'Beneficiaries'})).toHaveCount(0);
       const frame = await publicMobile.evaluate(()=>{
-        const header = document.querySelector('.taxpay-public-mobile-navigation .citizen-header').getBoundingClientRect();
-        const logo = document.querySelector('.taxpay-public-mobile-navigation .citizen-brand').getBoundingClientRect();
-        const menu = document.querySelector('.taxpay-public-mobile-navigation .citizen-mobile-menu-trigger').getBoundingClientRect();
-        const help = document.querySelector('.public-help-launch')?.getBoundingClientRect();
-        const pay = document.querySelector('.citizen-pay')?.getBoundingClientRect();
-        const dock = document.querySelector('.citizen-bottom-nav')?.getBoundingClientRect();
-        const paySpace = document.querySelector('.citizen-bottom-nav__pay-space')?.getBoundingClientRect();
-        const navTargets = [...document.querySelectorAll('.citizen-bottom-nav__item')]
-          .map(item=>item.getBoundingClientRect());
-        const overlaps = help && pay && help.left < pay.right && help.right > pay.left && help.top < pay.bottom && help.bottom > pay.top;
-        const payInsideReservedDock = Boolean(pay && dock && paySpace &&
-          pay.left >= paySpace.left-2 && pay.right <= paySpace.right+2 &&
-          pay.top >= dock.top-2 && pay.bottom <= dock.bottom+2);
-        const payClearsNavTargets = Boolean(pay && navTargets.length===3 &&
-          navTargets.every(target=>pay.left >= target.right+2));
-        return {center:Math.abs(logo.x+logo.width/2-header.x-header.width/2),
-          order:menu.x < logo.x,overlaps,
-          payInsideReservedDock,payClearsNavTargets,
-          dockAtBottom:Boolean(dock && Math.abs(dock.bottom-innerHeight)<=2),
-          overflow:document.documentElement.scrollWidth-document.documentElement.clientWidth};
+        const brand = document.querySelector('[data-testid="home2-header-brand"]')?.getBoundingClientRect();
+        const login = document.querySelector('[data-testid="unified-top-nav"] button')?.getBoundingClientRect();
+        const dock = document.querySelector('[data-testid="public-unified-bottom-nav"]')?.getBoundingClientRect();
+        return {
+          brandClearsLogin: Boolean(brand && login && brand.right <= login.left + 2),
+          dockVisibleInViewport: Boolean(dock && dock.bottom <= innerHeight + 2 && dock.left >= -2 && dock.right <= innerWidth + 2),
+          overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        };
       });
-      if(frame.center>3 || !frame.order || frame.overlaps ||
-         !frame.payInsideReservedDock || !frame.payClearsNavTargets ||
-         !frame.dockAtBottom || frame.overflow>2)
+      if(!frame.brandClearsLogin || !frame.dockVisibleInViewport || frame.overflow>2)
         throw new Error('Live public mobile navigation parity regression: '+JSON.stringify(frame));
-      // Mobile Help is an approved bottom-anchored modal sheet with a
-      // backdrop, not the old floating panel above the dock. The unchanged
-      // bottom navigation remains mounted beneath the modal and is restored
-      // as soon as Help closes.
-      await helpButton.click();
-      const helpPanel=publicMobile.locator('#public-help-panel');
-      await expect(helpPanel).toBeVisible();
-      await expect(helpPanel).toHaveAttribute('aria-modal','true');
-      await expect(publicMobile.locator('.public-help-backdrop')).toBeVisible();
-      await expect.poll(async()=>{
-        const rect=await helpPanel.boundingBox();
-        return rect ? Math.abs(rect.y+rect.height-viewport.height) : Infinity;
-      },{timeout:5000}).toBeLessThanOrEqual(2);
-      const helpBox=await helpPanel.boundingBox();
-      if(!helpBox || helpBox.height>=viewport.height)
-        throw new Error('Live mobile Help sheet overflows available viewport');
-      await helpPanel.getByRole('button',{name:'Close chat'}).click();
-      await expect(helpPanel).toHaveCount(0);
-      await expect(publicDock).toBeVisible();
-      await expect(payButton).toBeVisible();
+      const payButton = publicDock.getByRole('button',{name:'Pay tax',exact:true});
       await payButton.click();
+      const payDialog=publicMobile.getByRole('dialog',{name:'Pay Tax'});
+      await expect(payDialog).toBeVisible();
+      await publicMobile.keyboard.press('Escape');
+      await expect(payDialog).toHaveCount(0);
+      await publicMobile.getByRole('button',{name:'Open payment services',exact:true}).click();
       const payChoice=publicMobile.getByRole('dialog',{name:'Pay Tax'});
       await expect(payChoice).toBeVisible();
       await expect(payChoice.locator('[data-payer-relationship]')).toHaveCount(2);
@@ -251,7 +211,7 @@ try {
     if (requireBeneficiaryModal || await beneficiaryModal.isVisible()) {
       await expect(beneficiaryModal).toBeVisible({ timeout: 30_000 });
       await expect(beneficiaryModal).toHaveCount(1);
-      await expect(beneficiaryModal.getByRole('textbox', { name: 'User ID' })).toBeVisible();
+      await expect((await hostedLoginIdentifier(beneficiaryModal)).field).toBeVisible();
       await expect(beneficiaries.getByRole('heading', { name: 'Private taxpayer workspace' })).toHaveCount(0);
     } else {
       // PR preflight checks the previous live version; it may still show the
@@ -271,7 +231,7 @@ try {
     }
     if (requireBeneficiaryModal || await beneficiaryModal.isVisible()) {
       await expect(beneficiaryModal).toBeVisible({ timeout: 30_000 });
-      await expect(beneficiaryModal.getByRole('textbox', { name: 'ইউজার আইডি' })).toBeVisible();
+      await expect((await hostedLoginIdentifier(beneficiaryModal, 'bn')).field).toBeVisible();
       await expect(beneficiaries.getByRole('heading', { name: 'করদাতার ব্যক্তিগত তথ্য' })).toHaveCount(0);
     } else {
       await expect(beneficiaries.getByRole('heading', { name: 'করদাতার ব্যক্তিগত তথ্য' })).toBeVisible({ timeout: 30_000 });
@@ -305,10 +265,12 @@ try {
     // Verify the public shell shows no notification entry at any viewport.
     guestUrl.searchParams.set('action', 'head_catalogue');
     await guest.goto(guestUrl.toString(), { waitUntil: 'domcontentloaded', timeout: 45_000 });
-    await expect(guest.locator('.citizen-header')).toBeVisible({ timeout: 15_000 });
+    const publicHeader = guest.getByRole('banner').first();
+    await expect(publicHeader).toBeVisible({ timeout: 15_000 });
     if (process.env.GITHUB_EVENT_NAME !== 'pull_request') {
       await expect(guest.locator('.citizen-header__notification')).toHaveCount(0);
       await expect(guest.locator('.citizen-corner--top-right')).toHaveCount(0);
+      await expect(publicHeader.getByRole('button', { name: /notification|বিজ্ঞপ্তি/i })).toHaveCount(0);
     }
     // A direct route retains historical session-only payment records without
     // displaying private account notifications in the signed-out navigation.
