@@ -154,7 +154,7 @@ for (const language of ['en', 'bn'] as const) {
     await expect(receivedRow).toBeVisible();
     await receivedRow.focus();
     await receivedRow.press('Enter');
-    const details=page.getByRole('dialog',{name:bangla?'পেমেন্টের বিস্তারিত':'Payment details'});
+    const details=page.getByRole('dialog',{name:bangla?'পেমেন্ট সনদ':'Payment certificate',exact:true});
     if(mode==='certificate'){
       const document=details.getByTestId('payment-certificate-document');
       await expect(document).toBeVisible();

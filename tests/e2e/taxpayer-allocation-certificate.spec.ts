@@ -237,13 +237,18 @@ async function installCertificateAccountFixture(
       await route.fulfill({ status: 204, headers, body: '' });
       return;
     }
-    expect(request.headers().authorization).toBe('Bearer ' + accessToken);
+    // CMS uses its dedicated public client even when the isolated test endpoint
+    // is shared. Require its public credential; never accept a taxpayer token
+    // for CMS or a publishable credential for any owner-scoped endpoint.
     if (url.pathname === '/rest/v1/taxpay_site_logo' ||
         url.pathname === '/rest/v1/taxpay_site_banners') {
       expect(request.method()).toBe('GET');
+      expect(request.headers().authorization).toBe('Bearer ' + process.env.VITE_SUPABASE_PUBLISHABLE_KEY);
+      expect(request.headers().authorization).not.toBe('Bearer ' + accessToken);
       await route.fulfill({ status: 200, headers, body: '[]' });
       return;
     }
+    expect(request.headers().authorization).toBe('Bearer ' + accessToken);
     if (url.pathname === '/auth/v1/user') {
       await route.fulfill({
         status: 200, headers,
