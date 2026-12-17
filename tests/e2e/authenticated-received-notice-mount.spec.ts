@@ -197,7 +197,12 @@ for (const language of ['en', 'bn'] as const) {
       await expect(details.getByRole('button',{name:bangla?'সনদ প্রিন্ট':'Print certificate',exact:true})).toHaveCount(0);
       await expect(details.getByRole('status').filter({hasText:bangla?'এই রেকর্ডের সনদ পাওয়া যায়নি।':'A certificate is not available for this record.'})).toBeVisible();
     }
-    await expect(details.getByRole('button',{name:bangla?'পেমেন্ট রিপোর্ট করুন':'Report payment',exact:true})).toBeVisible();
+    const footer=details.locator('.taxpay-modal__footer');
+    await expect(footer).toHaveCount(1);
+    await expect(footer).toBeVisible();
+    await expect(footer.getByRole('button',{name:bangla?'পেমেন্ট রিপোর্ট করুন':'Report payment',exact:true})).toBeVisible();
+    await expect(footer.getByRole('button',{name:bangla?'সংশোধনের আবেদন':'Apply for correction',exact:true})).toBeVisible();
+    await expect(footer.getByRole('button',{name:bangla?'আবার পরিশোধ':'Pay again',exact:true})).toHaveCount(0);
     await details.getByRole('button',{name:bangla?'বন্ধ করুন':'Close modal',exact:true}).click();
   });
 }
