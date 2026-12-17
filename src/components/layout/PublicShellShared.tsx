@@ -6,6 +6,7 @@ import {
   ChevronRight,
   CircleHelp,
   FileText,
+  Globe,
   Home,
   LayoutDashboard,
   LogIn,
@@ -90,6 +91,7 @@ export interface Home2HeaderBarProps {
   c: Copy;
   signedIn: boolean;
   onLogin: () => void;
+  onToggleLang?: () => void;
   showDashboardAction?: boolean;
   showNotificationsAction?: boolean;
   showProfileAction?: boolean;
@@ -119,6 +121,7 @@ export function Home2HeaderBar({
   c,
   signedIn,
   onLogin,
+  onToggleLang,
   showDashboardAction = false,
   showNotificationsAction = true,
   showProfileAction = true,
@@ -143,9 +146,29 @@ export function Home2HeaderBar({
   const iconBtnIdle = 'border-[#dfe5ee] bg-white hover:bg-[#f4f6fa]';
   const iconBtnActive = 'border-[#2C5EAD]/30 bg-[#eaf2ff] text-[#1e4484]';
   const cornerBadgeMode = notificationBadgeStyle === 'corner' && variant === 'mobile';
+  const showLanguageToggle = Boolean(onToggleLang) && !(variant === 'mobile' && leadingAction);
+
+  const languageButton = showLanguageToggle ? (
+    <button
+      type="button"
+      onClick={onToggleLang}
+      data-testid="unified-nav-language"
+      aria-label={c.langSwitchLabel}
+      title={c.langSwitchLabel}
+      className={
+        variant === 'mobile'
+          ? 'home2-press inline-flex min-h-[44px] items-center justify-center gap-1 rounded-[13px] border border-[#DCE4F0] bg-white px-2.5 text-[14px] font-semibold whitespace-nowrap text-[#1c3d70] shadow-[0_1px_3px_rgba(15,29,52,0.05)] transition hover:border-[#CBD7E8] hover:bg-[#f4f7fc] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2C5EAD] max-[360px]:min-h-[40px] max-[360px]:px-2'
+          : 'home2-press inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg bg-white px-3 text-[14px] font-semibold whitespace-nowrap text-[#1c3d70] ring-1 ring-[#dfe5ee] transition hover:bg-[#f4f7fc] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2C5EAD]'
+      }
+    >
+      {variant === 'desktop' && <Globe className="size-4 shrink-0 text-[#4d5b72]" aria-hidden="true" />}
+      <span>{c.langSwitch}</span>
+    </button>
+  ) : null;
 
   const rightActions = signedIn ? (
-    <div className={`${leadingAction ? '' : 'ml-auto '}flex shrink-0 items-center gap-2`}>
+    <div className={`${leadingAction ? '' : 'ml-auto '}flex shrink-0 items-center gap-2 max-[350px]:gap-1.5`}>
+      {languageButton}
       {showDashboardAction && (
         <button
           type="button"
@@ -209,7 +232,8 @@ export function Home2HeaderBar({
       )}
     </div>
   ) : (
-    <div className="ml-auto flex shrink-0 items-center gap-2">
+    <div className="ml-auto flex shrink-0 items-center gap-2 max-[350px]:gap-1.5">
+      {languageButton}
       <button
         type="button"
         onClick={onLogin}

@@ -19,7 +19,7 @@ const surface = 'rounded-[20px] ring-1 ring-black/[0.04]'
 const hover =
   'transition duration-200 ease-in-out hover:ring-black/[0.1] hover:shadow-[0_6px_16px_-10px_rgba(15,29,52,0.16)]'
 
-export function DesktopView({ c, onAction, onSearch, signedIn, unreadNotificationCount, sliderPaused }: ViewProps) {
+export function DesktopView({ c, onAction, onSearch, onToggleLang, signedIn, unreadNotificationCount, sliderPaused }: ViewProps) {
   const f = c.features
   const open = (action: Home2Action) => () => onAction(action)
   return (
@@ -32,6 +32,7 @@ export function DesktopView({ c, onAction, onSearch, signedIn, unreadNotificatio
         showDashboardAction
         unreadNotificationCount={unreadNotificationCount}
         onLogin={open('login')}
+        onToggleLang={onToggleLang}
         onNotifications={open('notifications')}
         onProfile={open('profile')}
       />

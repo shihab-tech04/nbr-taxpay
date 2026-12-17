@@ -85,7 +85,7 @@ test('App wraps active routes in shared ErrorBoundary and navigation uses Confir
   assert.match(navSource, /<ConfirmDialog/);
 });
 
-test('Home and logged-in views share one unified top navbar with 2 logos, notification + profile icons, and no top-nav language toggle', () => {
+test('Home and logged-in views share one unified top navbar with 2 logos, language toggle, and notification + profile icons', () => {
   const shared = fs.readFileSync(path.join(SRC_DIR, 'components/layout/PublicShellShared.tsx'), 'utf8');
   const navSource = fs.readFileSync(path.join(SRC_DIR, 'components/layout/CitizenNavigation.tsx'), 'utf8');
 
@@ -95,7 +95,9 @@ test('Home and logged-in views share one unified top navbar with 2 logos, notifi
 
   assert.match(headerBody, /data-testid="unified-nav-notifications"/);
   assert.match(headerBody, /data-testid="unified-nav-profile"/);
-  assert.doesNotMatch(headerBody, /onToggleLang|langSwitchLabel/, 'Top navbar must not contain a language switcher');
+  assert.match(headerBody, /data-testid="unified-nav-language"/, 'Top navbar must expose the unified language toggle');
+  assert.match(headerBody, /onToggleLang/, 'Top navbar must accept onToggleLang callback');
+  assert.match(headerBody, /langSwitchLabel/, 'Top navbar language toggle must include accessible bilingual label');
 
   assert.match(navSource, /<Home2HeaderBar/);
   assert.match(navSource, /<PublicBrandLockup variant="home2-mobile" \/>/);

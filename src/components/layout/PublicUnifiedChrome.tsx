@@ -38,7 +38,7 @@ function activeBottomNavKey(route: string): PublicBottomNavKey {
  * nav, scroll-down corner buttons, and help chat trigger as the Home2 landing page.
  */
 export function PublicUnifiedChrome({ children }: { children: React.ReactNode }) {
-  const { currentRoute, language, navigate, openAllTaxPayments, openPaymentServiceChoice, previewAccount } = useTaxState();
+  const { currentRoute, language, setLanguage, navigate, openAllTaxPayments, openPaymentServiceChoice, previewAccount } = useTaxState();
   const { user } = useAccountIdentity();
   const correctionNotices = useShellCorrectionUnreadCount(previewAccount?.id ?? null);
   const signedIn = Boolean(user || previewAccount);
@@ -144,6 +144,7 @@ export function PublicUnifiedChrome({ children }: { children: React.ReactNode })
         showProfileAction={desktop}
         unreadNotificationCount={correctionNotices.unreadCount ?? 0}
         onLogin={() => onAction('login')}
+        onToggleLang={() => setLanguage(language === 'bn' ? 'en' : 'bn')}
         onNotifications={() => onAction('notifications')}
         onProfile={() => onAction('profile')}
         inert={!desktop && compact}

@@ -21,7 +21,8 @@ test('guest mobile uses unified header, 5-slot public bottom nav, and Help chat 
   await expect(sohojkorLogo).toBeVisible();
   await expect(login).toBeVisible();
   await expect(header.getByRole('button', { name: 'Notifications' })).toHaveCount(0);
-  await expect(header.getByRole('button')).toHaveCount(1);
+  await expect(header.getByTestId('unified-nav-language')).toBeVisible();
+  await expect(header.getByRole('button')).toHaveCount(2);
 
   const bounds = await page.evaluate(() => {
     const b = document.querySelector('[data-testid="home2-header-brand"]')!.getBoundingClientRect();
@@ -205,7 +206,8 @@ test('public desktop header is unchanged, with no mobile navigation duplication'
   await expect(header.getByRole('navigation')).toHaveCount(0);
   await expect(header.getByRole('link', { name: 'Sohojkor home' })).toBeVisible();
   await expect(header.getByRole('button', { name: 'Log in' })).toBeVisible();
-  await expect(header.getByRole('button')).toHaveCount(1);
+  await expect(header.getByTestId('unified-nav-language')).toBeVisible();
+  await expect(header.getByRole('button')).toHaveCount(2);
   await expect(page.getByTestId('public-unified-bottom-nav')).toHaveCount(0);
   await expect(page.getByRole('navigation', { name: 'Mobile primary navigation' })).toHaveCount(0);
 });

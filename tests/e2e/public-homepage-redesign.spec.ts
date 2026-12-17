@@ -570,7 +570,8 @@ for (const lang of ['en', 'bn']) {
     await expect.poll(async () => (await footerLogo.getAttribute('src')) === (await sohojkor.getAttribute('src'))).toBe(true);
     await expect(footer.locator('a[href*="action=landing"], a[href*="action=home-3"]')).toHaveCount(0);
     await expect(footer.getByRole('link',{name:/^(Original Home|মূল পাতা|Home 3)$/})).toHaveCount(0);
-    await expect(header.getByRole('button')).toHaveCount(1);
+    await expect(header.getByTestId('unified-nav-language')).toBeVisible();
+    await expect(header.getByRole('button')).toHaveCount(2);
     await expect(root.getByTestId('home2-reference')).toBeVisible();
     if (await root.getAttribute('data-viewport') === 'desktop') {
       await root.getByTestId('home2-help-trigger').click();
@@ -743,7 +744,8 @@ for (const width of [320,390,430]) {
       const wordmark=brand.getByTestId('home2-sohojkor-logo');
       await expect(emblem).toBeVisible();
       await expect(wordmark).toBeVisible();
-      await expect(header.getByRole('button')).toHaveCount(1);
+      await expect(header.getByTestId('unified-nav-language')).toBeVisible();
+      await expect(header.getByRole('button')).toHaveCount(2);
       const n=(await emblem.boundingBox())!, s=(await wordmark.boundingBox())!, h=(await header.boundingBox())!;
       expect(Math.abs(n.width-n.height)).toBeLessThanOrEqual(1);
       expect(Math.abs(n.y+n.height/2-s.y-s.height/2)).toBeLessThanOrEqual(2);

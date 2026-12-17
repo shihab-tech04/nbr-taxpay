@@ -13,7 +13,7 @@ const PublicHelpChat = lazyWithRetry(() => import('../layout/PublicHelpChat').th
 
 type Props = {onSearch: (reference:string)=>void; onOtherTax:()=>void; sliderPaused:boolean};
 export function Home2Layout({onSearch,onOtherTax,sliderPaused}:Props){
-  const {language,navigate,openAllTaxPayments,previewAccount}=useTaxState();
+  const {language,setLanguage,navigate,openAllTaxPayments,previewAccount}=useTaxState();
   const {user}=useAccountIdentity();
   const correctionNotices=useShellCorrectionUnreadCount(previewAccount?.id??null);
   const signedIn=Boolean(user||previewAccount);
@@ -44,7 +44,7 @@ export function Home2Layout({onSearch,onOtherTax,sliderPaused}:Props){
   const View=desktop?DesktopView:MobileView;
   return <div data-testid="home2-root" data-design="uploaded-mobile-bento" data-viewport={desktop?'desktop':'mobile'} className="home2-import-root" lang={language}>
     <a className="home2-skip-link" href="#main-content" onClick={event=>{const main=document.getElementById('main-content');if(!main)return;event.preventDefault();main.focus();}}>{language==='bn'?'মূল কনটেন্টে যান':'Skip to main content'}</a>
-    <div data-home2-view><View c={copy[language]} onAction={onAction} onSearch={onSearch} signedIn={signedIn} unreadNotificationCount={correctionNotices.unreadCount ?? 0} sliderPaused={sliderPaused}/></div>
+    <div data-home2-view><View c={copy[language]} onAction={onAction} onSearch={onSearch} onToggleLang={()=>setLanguage(language==='bn'?'en':'bn')} signedIn={signedIn} unreadNotificationCount={correctionNotices.unreadCount ?? 0} sliderPaused={sliderPaused}/></div>
     {helpRequest > 0 && <Suspense fallback={null}><PublicHelpChat externalOpenRequest={helpRequest} externalTrigger={helpTrigger} hideLauncher/></Suspense>}
   </div>;
 }

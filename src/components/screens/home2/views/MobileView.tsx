@@ -27,7 +27,7 @@ const PublicSignedInMenuDrawer = lazyWithRetry(() => import('../../../layout/Pub
 
 const surface = 'rounded-[20px] ring-1 ring-black/[0.04]'
 
-export function MobileView({ c, onAction, onSearch, signedIn, unreadNotificationCount, sliderPaused }: ViewProps) {
+export function MobileView({ c, onAction, onSearch, onToggleLang, signedIn, unreadNotificationCount, sliderPaused }: ViewProps) {
   const f = c.features
   const bn = c.langSwitch === 'English'
   const open = (action: Home2Action) => () => onAction(action)
@@ -53,6 +53,7 @@ export function MobileView({ c, onAction, onSearch, signedIn, unreadNotification
         showProfileAction={false}
         unreadNotificationCount={unreadNotificationCount}
         onLogin={open('login')}
+        onToggleLang={onToggleLang}
         onNotifications={open('notifications')}
         onProfile={open('profile')}
         inert={compact}

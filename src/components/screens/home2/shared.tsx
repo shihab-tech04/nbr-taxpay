@@ -11,6 +11,7 @@ export type ViewProps = {
   c: Copy
   onAction: (action: Home2Action) => void
   onSearch: (reference: string) => void
+  onToggleLang: () => void
   signedIn: boolean
   unreadNotificationCount: number
   sliderPaused: boolean
