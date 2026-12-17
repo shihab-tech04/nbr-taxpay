@@ -271,7 +271,8 @@
   outline-offset: -3px;
 }
 
-/* Narrow Desktop (960px–1100px): retain genuine 50:50 ratio and adapt heading to 28px */
+/* Narrow Desktop (960px–1100px): retain genuine 50:50 ratio, adapt heading to 28px,
+ * and keep both payment actions aligned on one bounded row without overflow. */
 @media (min-width: 960px) and (max-width: 1100px) {
   .home2-import-root .home2-slider2__frame {
     --slider2-copy-width: 50%;
@@ -286,15 +287,21 @@
     line-height: 1.18;
   }
   .home2-import-root .home2-slider2__actions {
-    gap: 10px;
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    gap: 8px;
+    width: 100%;
   }
   .home2-import-root .home2-slider2__actions button {
-    padding: 8px 12px;
+    width: 100%;
+    min-width: 0;
+    padding: 8px 10px;
     gap: 6px;
   }
 }
 
-/* Tablet (640px–959px): compact horizontal 55:45 composition (~280px height) */
+/* Tablet (640px–959px): compact horizontal 50:50 composition (~280px height)
+ * with bounded two-column actions inside the copy area (zero overflow). */
 @media (min-width: 640px) and (max-width: 959px) {
   .home2-import-root .home2-slider2 {
     height: auto;
@@ -302,7 +309,7 @@
   .home2-import-root .home2-slider2__frame {
     min-height: 278px;
     height: auto;
-    --slider2-copy-width: 55%;
+    --slider2-copy-width: 50%;
     --slider2-copy-start: 24px;
     --slider2-copy-end: 12px;
     --slider2-body-max: 100%;
@@ -339,29 +346,37 @@
     );
   }
   .home2-import-root .home2-slider2__actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    gap: 8px;
+    width: 100%;
     margin-top: 14px;
   }
   .home2-import-root .home2-slider2__actions button {
-    padding: 8px 12px;
+    width: 100%;
+    min-width: 0;
+    padding: 8px 10px;
     gap: 6px;
     border-radius: 12px;
   }
 }
 @media (min-width: 640px) and (max-width: 767px) {
   .home2-import-root .home2-slider2__frame {
-    --slider2-copy-width: 59%;
     --slider2-copy-end: 10px;
   }
+  .home2-import-root .home2-slider2__copy {
+    padding: 16px var(--slider2-copy-end) 16px var(--slider2-copy-start);
+  }
+  .home2-import-root .home2-slider2__copy p {
+    margin-top: 8px;
+  }
   .home2-import-root .home2-slider2__actions {
-    width: max-content;
-    max-width: calc(100% + 44px);
-    gap: 8px;
+    gap: 6px;
+    margin-top: 12px;
   }
   .home2-import-root .home2-slider2__actions button {
-    padding: 8px 11px;
+    padding: 8px 8px;
+    gap: 5px;
   }
 }
 

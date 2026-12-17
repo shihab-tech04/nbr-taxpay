@@ -102,7 +102,7 @@ export function MobileView({ c, onAction, onSearch, signedIn, unreadNotification
                     type="button"
                     data-testid="home2-card-guide-action"
                     onClick={open('guide')}
-                    className="home2-press flex min-h-11 min-w-0 items-center justify-center rounded-xl bg-white px-2.5 py-2 text-center text-[14px] leading-tight font-medium text-[#0f1d34] shadow-[0_1px_2px_rgba(15,29,52,0.04)] ring-1 ring-black/[0.04] transition duration-200 ease-in-out hover:bg-[#f7fafc]"
+                    className="home2-press flex min-h-11 min-w-0 items-center justify-center rounded-xl bg-white px-2.5 py-2 text-center text-[14px] leading-tight font-semibold text-[#0f1d34] shadow-[0_1px_2px_rgba(15,29,52,0.04)] ring-1 ring-black/[0.04] transition duration-200 ease-in-out hover:bg-[#f7fafc]"
                   >
                     <span>{c.help.guide}</span>
                   </button>
@@ -110,7 +110,7 @@ export function MobileView({ c, onAction, onSearch, signedIn, unreadNotification
                     type="button"
                     data-testid="home2-card-chat-action"
                     onClick={open('help')}
-                    className="home2-press flex min-h-11 min-w-0 items-center justify-center gap-1.5 rounded-xl bg-white px-2.5 py-2 text-center text-[14px] leading-tight font-medium text-[#0f1d34] shadow-[0_1px_2px_rgba(15,29,52,0.04)] ring-1 ring-black/[0.04] transition duration-200 ease-in-out hover:bg-[#f7fafc]"
+                    className="home2-press flex min-h-11 min-w-0 items-center justify-center gap-1.5 rounded-xl bg-white px-2.5 py-2 text-center text-[14px] leading-tight font-semibold text-[#0f1d34] shadow-[0_1px_2px_rgba(15,29,52,0.04)] ring-1 ring-black/[0.04] transition duration-200 ease-in-out hover:bg-[#f7fafc]"
                   >
                     <MessageCircle className="size-4 shrink-0 text-[#162d53]" aria-hidden="true" />
                     <span>{c.help.chat}</span>
@@ -271,7 +271,7 @@ export function MobileView({ c, onAction, onSearch, signedIn, unreadNotification
                       type="button"
                       data-testid="home2-card-guide-action"
                       onClick={open('guide')}
-                      className="home2-press flex min-h-11 min-w-0 items-center justify-center rounded-xl bg-white px-2.5 py-2 text-center text-[14px] leading-tight font-medium text-[#0f1d34] shadow-[0_1px_2px_rgba(15,29,52,0.04)] ring-1 ring-black/[0.04] transition duration-200 ease-in-out hover:bg-[#f7fafc]"
+                      className="home2-press flex min-h-11 min-w-0 items-center justify-center rounded-xl bg-white px-2.5 py-2 text-center text-[14px] leading-tight font-semibold text-[#0f1d34] shadow-[0_1px_2px_rgba(15,29,52,0.04)] ring-1 ring-black/[0.04] transition duration-200 ease-in-out hover:bg-[#f7fafc]"
                     >
                       <span>{c.help.guide}</span>
                     </button>
@@ -279,7 +279,7 @@ export function MobileView({ c, onAction, onSearch, signedIn, unreadNotification
                       type="button"
                       data-testid="home2-card-chat-action"
                       onClick={open('help')}
-                      className="home2-press flex min-h-11 min-w-0 items-center justify-center gap-1.5 rounded-xl bg-white px-2.5 py-2 text-center text-[14px] leading-tight font-medium text-[#0f1d34] shadow-[0_1px_2px_rgba(15,29,52,0.04)] ring-1 ring-black/[0.04] transition duration-200 ease-in-out hover:bg-[#f7fafc]"
+                      className="home2-press flex min-h-11 min-w-0 items-center justify-center gap-1.5 rounded-xl bg-white px-2.5 py-2 text-center text-[14px] leading-tight font-semibold text-[#0f1d34] shadow-[0_1px_2px_rgba(15,29,52,0.04)] ring-1 ring-black/[0.04] transition duration-200 ease-in-out hover:bg-[#f7fafc]"
                     >
                       <MessageCircle className="size-4 shrink-0 text-[#162d53]" aria-hidden="true" />
                       <span>{c.help.chat}</span>

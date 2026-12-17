@@ -3,14 +3,14 @@ import { mockPublishedBannerCms, publishedBannerRows } from './mock-published-ba
 
 const MOBILE_WIDTHS = [320, 360, 375, 390, 414, 430] as const;
 const TABLET_WIDTHS = [640, 768, 820, 959] as const;
-const DESKTOP_WIDTHS = [960, 1024, 1280, 1440, 1600, 1920] as const;
+const DESKTOP_WIDTHS = [960, 1024, 1100, 1280, 1440, 1600, 1920] as const;
 
 test.beforeEach(async ({ page }) => {
   await mockPublishedBannerCms(page);
 });
 
 test('H01–H13, H18, H22, H25, H30: full responsive viewport matrix across EN and BN', async ({ page }, info) => {
-  test.skip(info.project.name !== 'desktop-1280', 'Runs complete 16-viewport EN/BN matrix once');
+  test.skip(info.project.name !== 'desktop-1280', 'Runs complete 17-viewport EN/BN matrix once');
   test.setTimeout(240_000);
   await page.emulateMedia({ reducedMotion: 'reduce' });
 
@@ -39,6 +39,7 @@ test('H01–H13, H18, H22, H25, H30: full responsive viewport matrix across EN a
         const layerEl = root.querySelector<HTMLElement>('.home2-slider2__layer[data-active="true"]')!;
         const picEl = layerEl.querySelector<HTMLElement>(':scope > picture')!;
         const imgEl = picEl.querySelector<HTMLImageElement>('img')!;
+        const prevEl = root.querySelector<HTMLElement>('.home2-slider2__arrow--prev');
 
         const frameRect = frameEl.getBoundingClientRect();
         const copyRect = copyEl.getBoundingClientRect();
@@ -48,6 +49,7 @@ test('H01–H13, H18, H22, H25, H30: full responsive viewport matrix across EN a
         const payRect = payEl.getBoundingClientRect();
         const otherRect = otherEl.getBoundingClientRect();
         const picRect = picEl.getBoundingClientRect();
+        const prevRect = prevEl ? prevEl.getBoundingClientRect() : null;
 
         const frameCs = getComputedStyle(frameEl);
         const headingCs = getComputedStyle(headingEl);
@@ -60,6 +62,24 @@ test('H01–H13, H18, H22, H25, H30: full responsive viewport matrix across EN a
         const rightCol = frameEl.closest('section')?.parentElement?.parentElement?.querySelector<HTMLElement>('.home2-v2-type');
         const rightColRect = rightCol ? rightCol.getBoundingClientRect() : null;
 
+        const rowDiff = Math.abs(payRect.top - otherRect.top);
+        const actionFit =
+          payEl.scrollWidth <= payEl.clientWidth + 1 &&
+          otherEl.scrollWidth <= otherEl.clientWidth + 1 &&
+          payRect.left >= actionsRect.left - 1 &&
+          payRect.right <= actionsRect.right + 1 &&
+          otherRect.left >= actionsRect.left - 1 &&
+          otherRect.right <= actionsRect.right + 1;
+        const actionsInsideCopy =
+          actionsRect.left >= copyRect.left - 1 &&
+          actionsRect.right <= copyRect.right + 1 &&
+          actionsRect.bottom <= copyRect.bottom + 2;
+        const buttonsNoOverlap = otherRect.left >= payRect.right - 1;
+        const prevArrowClear =
+          !prevRect ||
+          prevRect.width === 0 ||
+          (payRect.left >= prevRect.right - 1 && headingRect.left >= prevRect.right - 1);
+
         return {
           frameWidth: Math.round(frameRect.width),
           frameHeight: Math.round(frameRect.height),
@@ -70,11 +90,18 @@ test('H01–H13, H18, H22, H25, H30: full responsive viewport matrix across EN a
           headingWeight: Number(headingCs.fontWeight),
           descSize: parseFloat(descCs.fontSize),
           payBg: payCs.backgroundColor,
+          payWidth: Math.round(payRect.width),
           payHeight: Math.round(payRect.height),
+          otherWidth: Math.round(otherRect.width),
           otherHeight: Math.round(otherRect.height),
           payInside: payRect.left >= frameRect.left - 1 && payRect.right <= frameRect.right + 1 && payRect.bottom <= frameRect.bottom + 2,
           otherInside: otherRect.left >= frameRect.left - 1 && otherRect.right <= frameRect.right + 1 && otherRect.bottom <= frameRect.bottom + 2,
-          sameRowButtons: Math.abs(payRect.top - otherRect.top) <= 2,
+          rowDiff,
+          sameRowButtons: rowDiff < 2,
+          actionFit,
+          actionsInsideCopy,
+          buttonsNoOverlap,
+          prevArrowClear,
           picFullWidth: picRect.width >= frameRect.width - 4,
           objectFit: imgCs.objectFit,
           transform: imgCs.transform,
@@ -94,10 +121,17 @@ test('H01–H13, H18, H22, H25, H30: full responsive viewport matrix across EN a
       expect(metrics.headingWeight, `heading weight (${ctx})`).toBe(width >= 640 ? 600 : 700);
       expect(metrics.descSize, `14px description (${ctx})`).toBe(14);
       expect(metrics.payBg, `H25 fixed primary blue (${ctx})`).toBe('rgb(47, 85, 164)');
-      expect(metrics.payHeight, `>=44px Pay button (${ctx})`).toBeGreaterThanOrEqual(44);
-      expect(metrics.otherHeight, `>=44px Other button (${ctx})`).toBeGreaterThanOrEqual(44);
+      expect(metrics.payWidth, `>=44px Pay button width (${ctx})`).toBeGreaterThanOrEqual(44);
+      expect(metrics.payHeight, `>=44px Pay button height (${ctx})`).toBeGreaterThanOrEqual(44);
+      expect(metrics.otherWidth, `>=44px Other button width (${ctx})`).toBeGreaterThanOrEqual(44);
+      expect(metrics.otherHeight, `>=44px Other button height (${ctx})`).toBeGreaterThanOrEqual(44);
       expect(metrics.payInside, `Pay inside frame (${ctx})`).toBe(true);
       expect(metrics.otherInside, `Other inside frame (${ctx})`).toBe(true);
+      expect(metrics.rowDiff, `Payment buttons aligned <2px (${ctx})`).toBeLessThan(2);
+      expect(metrics.sameRowButtons, `Payment buttons share one row (${ctx})`).toBe(true);
+      expect(metrics.buttonsNoOverlap, `Payment buttons do not overlap (${ctx})`).toBe(true);
+      expect(metrics.actionFit, `Payment buttons fit without clipping (${ctx})`).toBe(true);
+      expect(metrics.actionsInsideCopy, `Payment actions stay inside copy zone (${ctx})`).toBe(true);
       expect(metrics.headingAboveDesc, `H10 heading above desc (${ctx})`).toBe(true);
       expect(metrics.descAboveActions, `H10 desc above actions (${ctx})`).toBe(true);
       expect(metrics.objectFit, `H11 artwork cover (${ctx})`).toBe('cover');
@@ -110,10 +144,12 @@ test('H01–H13, H18, H22, H25, H30: full responsive viewport matrix across EN a
         expect(metrics.frameHeight, `H04 desktop compact min height (${ctx})`).toBeGreaterThanOrEqual(275);
         expect(metrics.frameHeight, `H04 desktop compact max height (${ctx})`).toBeLessThanOrEqual(width >= 1024 ? 340 : 365);
         expect(metrics.rightColDiff, `H04 desktop height aligned with right cards (${ctx})`).toBeLessThanOrEqual(4);
+        expect(metrics.copyWidthRatio, `H01/H02 desktop 50:50 ratio (${ctx})`).toBeCloseTo(0.5, 1);
+        expect(metrics.copyWidthRatio, `H01/H02 desktop 50:50 min (${ctx})`).toBeGreaterThanOrEqual(0.48);
+        expect(metrics.copyWidthRatio, `H01/H02 desktop 50:50 max (${ctx})`).toBeLessThanOrEqual(0.52);
+        expect(metrics.prevArrowClear, `H02 desktop prev arrow clear (${ctx})`).toBe(true);
         if (width > 1100) {
           expect(metrics.headingSize, `H02 desktop 32px heading (${ctx})`).toBe(32);
-          expect(metrics.copyWidthRatio, `H01 desktop ~50:50 ratio (${ctx})`).toBeCloseTo(0.5, 1);
-          expect(metrics.sameRowButtons, `Desktop buttons side-by-side (${ctx})`).toBe(true);
         } else {
           expect(metrics.headingSize, `H03 narrow desktop 28px heading (${ctx})`).toBe(28);
         }
@@ -121,14 +157,15 @@ test('H01–H13, H18, H22, H25, H30: full responsive viewport matrix across EN a
         expect(metrics.frameHeight, `H05 tablet compact min height (${ctx})`).toBeGreaterThanOrEqual(270);
         expect(metrics.frameHeight, `H05 tablet compact max height (${ctx})`).toBeLessThanOrEqual(305);
         expect(metrics.headingSize, `H05 tablet 28px heading (${ctx})`).toBe(28);
-        expect(metrics.copyWidthRatio, `H05 tablet ~55:45 ratio (${ctx})`).toBeCloseTo(0.55, 1);
-        expect(metrics.sameRowButtons, `H05 tablet buttons side-by-side (${ctx})`).toBe(true);
+        expect(metrics.copyWidthRatio, `H03 tablet unified 50:50 ratio (${ctx})`).toBeCloseTo(0.5, 1);
+        expect(metrics.copyWidthRatio, `H03 tablet 50:50 min (${ctx})`).toBeGreaterThanOrEqual(0.48);
+        expect(metrics.copyWidthRatio, `H03 tablet 50:50 max (${ctx})`).toBeLessThanOrEqual(0.52);
+        expect(metrics.prevArrowClear, `H03 tablet prev arrow clear (${ctx})`).toBe(true);
       } else {
         expect(metrics.headingSize, `H06 mobile heading >=22px (${ctx})`).toBeGreaterThanOrEqual(22);
         expect(metrics.headingSize, `H06 mobile heading <=24px (${ctx})`).toBeLessThanOrEqual(24);
         expect(metrics.frameHeight, `H06 mobile compact vertical height (${ctx})`).toBeGreaterThanOrEqual(268);
         expect(metrics.frameHeight, `H06 mobile compact vertical height cap (${ctx})`).toBeLessThanOrEqual(330);
-        expect(metrics.sameRowButtons, `H08 mobile equal-width bottom row (${ctx})`).toBe(true);
       }
     }
   }
@@ -267,11 +304,12 @@ test('H20, H21, H23, H28: single-banner hides controls, tablet selects desktop a
   await expect(page.getByTestId('home2-other')).toBeVisible();
 });
 
-test('ZIP58 1:1 desktop Home2 hero, search/help cards, and bento geometry acceptance across EN and BN', async ({ page }, info) => {
+test('ZIP58/ZIP60 1:1 desktop Home2 hero, search/help cards, and bento geometry acceptance across EN and BN', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop-1280', 'Runs measurable desktop geometry verification once');
+  test.setTimeout(180_000);
   await page.emulateMedia({ reducedMotion: 'reduce' });
 
-  for (const width of [1280, 1440] as const) {
+  for (const width of DESKTOP_WIDTHS) {
     for (const lang of ['en', 'bn'] as const) {
       await page.setViewportSize({ width, height: 900 });
       await page.goto('/?action=home-2&lang=' + lang);
@@ -289,6 +327,9 @@ test('ZIP58 1:1 desktop Home2 hero, search/help cards, and bento geometry accept
         const payBtn = document.querySelector<HTMLElement>('[data-testid="home2-pay"]')!;
         const otherBtn = document.querySelector<HTMLElement>('[data-testid="home2-other"]')!;
         const actions = document.querySelector<HTMLElement>('.home2-slider2__actions')!;
+        const payRect = payBtn.getBoundingClientRect();
+        const otherRect = otherBtn.getBoundingClientRect();
+        const actionsRect = actions.getBoundingClientRect();
         const searchHeadingWrap = document.querySelector<HTMLElement>('[data-testid="home2-record-heading"]')!;
         const searchCard = searchHeadingWrap.parentElement as HTMLElement;
         const searchInput = document.querySelector<HTMLInputElement>('[data-testid="home2-reference"]')!;
@@ -322,6 +363,13 @@ test('ZIP58 1:1 desktop Home2 hero, search/help cards, and bento geometry accept
           heroAspect: heroRect.width / heroRect.height,
           heroTopDiff: Math.abs(heroRect.top - rightRect.top),
           heroBottomDiff: Math.abs(heroRect.bottom - rightRect.bottom),
+          rowDiff: Math.abs(payRect.top - otherRect.top),
+          actionFit:
+            payBtn.scrollWidth <= payBtn.clientWidth + 1 &&
+            otherBtn.scrollWidth <= otherBtn.clientWidth + 1 &&
+            payRect.left >= actionsRect.left - 1 &&
+            otherRect.right <= actionsRect.right + 1 &&
+            actionsRect.right <= copyRect.right + 1,
           titleSize: parseFloat(getComputedStyle(heroTitle).fontSize),
           titleWeight: Number(getComputedStyle(heroTitle).fontWeight),
           payWeight: Number(getComputedStyle(payBtn).fontWeight),
@@ -368,16 +416,23 @@ test('ZIP58 1:1 desktop Home2 hero, search/help cards, and bento geometry accept
       expect(audit.heroTrackPct, `70:30 hero track (${ctx})`).toBeCloseTo(0.7, 2);
       expect(audit.rightTrackPct, `70:30 right track (${ctx})`).toBeCloseTo(0.3, 2);
       expect(audit.copyRatio, `50:50 inner banner (${ctx})`).toBeCloseTo(0.5, 2);
-      expect(audit.heroAspect, `desktop ~2.8:1 aspect ratio (${ctx})`).toBeGreaterThanOrEqual(2.5);
-      expect(audit.heroAspect, `desktop ~2.8:1 aspect ratio (${ctx})`).toBeLessThanOrEqual(3.1);
+      expect(audit.rowDiff, `payment buttons aligned <2px (${ctx})`).toBeLessThan(2);
+      expect(audit.actionFit, `payment buttons fit copy zone (${ctx})`).toBe(true);
+      if (width > 1100) {
+        expect(audit.heroAspect, `desktop ~2.8:1 aspect ratio (${ctx})`).toBeGreaterThanOrEqual(2.5);
+        expect(audit.heroAspect, `desktop ~2.8:1 aspect ratio (${ctx})`).toBeLessThanOrEqual(3.1);
+        expect(audit.titleSize, ctx).toBe(32);
+        expect(audit.actionsGap, ctx).toBe('12px');
+      } else {
+        expect(audit.titleSize, ctx).toBe(28);
+        expect(audit.actionsGap, ctx).toBe('8px');
+      }
       expect(audit.heroTopDiff, ctx).toBeLessThanOrEqual(2);
       expect(audit.heroBottomDiff, ctx).toBeLessThanOrEqual(4);
-      expect(audit.titleSize, ctx).toBe(32);
       expect(audit.titleWeight, ctx).toBe(600);
       expect(audit.payWeight, ctx).toBe(500);
       expect(audit.otherWeight, ctx).toBe(500);
       expect(audit.payShadow, ctx).toBe('none');
-      expect(audit.actionsGap, ctx).toBe('12px');
       expect(audit.searchPad, ctx).toEqual(['24px', '24px', '24px', '24px']);
       expect(audit.searchRadius, ctx).toBe('20px');
       expect(audit.searchDescribedBy, ctx).toContain('home2-desktop-search-desc');

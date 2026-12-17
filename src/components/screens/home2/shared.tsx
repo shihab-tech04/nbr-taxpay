@@ -85,11 +85,13 @@ export function SearchPanel({
   size = 'md',
   onSearch,
   describedById,
+  desktop = false,
 }: {
   c: Copy
   size?: 'md' | 'lg'
   onSearch: (reference: string) => void
   describedById?: string
+  desktop?: boolean
 }) {
   const id = useId()
   const [query, setQuery] = useState('')
@@ -119,7 +121,7 @@ export function SearchPanel({
         {c.find.title}
       </label>
       <div
-        className={`flex items-center gap-2 rounded-2xl bg-white pr-1.5 pl-4 ring-1 transition duration-200 ease-in-out focus-within:ring-2 focus-within:ring-[#7497cd]/60 shadow-[0_1px_2px_rgba(21,32,51,0.04)] ${lg ? 'h-14' : 'h-[50px]'} ${state.status === 'error' ? 'ring-[#e5484d]/60' : 'ring-[#dfe5ee]'}`}
+        className={`flex items-center gap-2 rounded-2xl bg-white pr-1.5 pl-4 ring-1 transition duration-200 ease-in-out focus-within:ring-2 focus-within:ring-[#7497cd]/60 shadow-[0_1px_2px_rgba(21,32,51,0.04)] ${lg ? 'h-14' : desktop ? 'h-[50px]' : 'h-[52px]'} ${state.status === 'error' ? 'ring-[#e5484d]/60' : 'ring-[#dfe5ee]'}`}
       >
         <Search className="size-[18px] shrink-0 text-[#5d697e]" aria-hidden />
         <input
@@ -175,6 +177,8 @@ export function SearchPanel({
 
 const bentoSurface = 'rounded-[20px] ring-1 ring-black/[0.04]'
 const bentoHover =
+  'transition duration-200 ease-in-out hover:ring-black/[0.1] hover:shadow-[0_14px_30px_-18px_rgba(15,29,52,0.28)]'
+const bentoDesktopHover =
   'transition duration-200 ease-in-out hover:ring-black/[0.1] hover:shadow-[0_6px_16px_-10px_rgba(15,29,52,0.16)]'
 
 export type BentoHorizontalTileProps = {
@@ -231,7 +235,7 @@ export function BentoHorizontalTile({
           `home2-press group relative overflow-hidden text-left ${layoutClass} ` +
           bentoSurface +
           ' ' +
-          bentoHover +
+          (desktop ? bentoDesktopHover : bentoHover) +
           ' ' +
           tone
         }

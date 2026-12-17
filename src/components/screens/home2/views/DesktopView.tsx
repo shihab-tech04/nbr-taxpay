@@ -58,7 +58,7 @@ export function DesktopView({ c, onAction, onSearch, signedIn, unreadNotificatio
                 <LineArt name="search" accent="#cad8ef" className="size-10 shrink-0 text-[#162d53]" />
               </div>
               <div>
-                <SearchPanel c={c} onSearch={onSearch} describedById="home2-desktop-search-desc" />
+                <SearchPanel c={c} onSearch={onSearch} describedById="home2-desktop-search-desc" desktop />
               </div>
             </Tile>
             <Tile delay={140} className="flex flex-1 flex-col">
