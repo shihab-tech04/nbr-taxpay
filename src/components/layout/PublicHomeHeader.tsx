@@ -62,7 +62,7 @@ export function PublicHomeHeader() {
         if(event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey) return;
         event.preventDefault();
         go(ACCOUNT_ACCESS_ROUTE);
-      }}>{bn?'লগইন':'Log in'} <ArrowRight size={17} aria-hidden="true"/></a>;
+      }}>{bn?'লগইন':'Login'} <ArrowRight size={17} aria-hidden="true"/></a>;
   return <header className="public-home-header">
     <a className="public-home-skip-link" href="#main-content">{bn?'মূল কনটেন্টে যান':'Skip to main content'} <ArrowRight size={16} aria-hidden="true"/></a>
     <div className="public-home-header__inner">
@@ -93,7 +93,7 @@ export function PublicHomeHeader() {
               <button type="button" onClick={()=>go('taxpayer_home')}><LayoutDashboard size={18} aria-hidden="true"/>{bn?'ড্যাশবোর্ড':'Dashboard'}</button>
               <button type="button" onClick={()=>go('account_profile')}><UserRound size={18} aria-hidden="true"/>{bn?'প্রোফাইল':'Profile'}</button>
               <div className="public-home-profile-menu__divider" aria-hidden="true"/>
-              <button type="button" disabled={signingOut} onClick={signOut}><LogOut size={18} aria-hidden="true"/>{bn?'লগআউট':'Log out'}</button>
+              <button type="button" disabled={signingOut} onClick={signOut}><LogOut size={18} aria-hidden="true"/>{bn?'লগআউট':'Logout'}</button>
               {signOutError && <p role="alert">{signOutError}</p>}
             </nav>}
           </div>

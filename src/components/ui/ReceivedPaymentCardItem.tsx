@@ -44,27 +44,27 @@ export function ReceivedPaymentCardItem({
       data-testid="received-payment-card"
       data-payment-id={paymentId}
       data-received-payment-id={paymentId}
-      className="space-y-3 rounded-2xl border border-taxpay-border bg-white p-4"
+      className="received-payment-card rounded-[8px] border border-taxpay-border bg-white p-4"
     >
-      <div className="flex flex-wrap items-start justify-between gap-2">
-        <h3 className="text-[15px] font-semibold text-taxpay-text">{title}</h3>
-        <p className="text-[15px] font-semibold tabular-nums text-taxpay-text">{amountLabel}</p>
+      <div className="received-payment-card__head flex flex-wrap items-start justify-between gap-3">
+        <h3 className="received-payment-card__title text-[16px] font-semibold leading-snug text-taxpay-text">{title}</h3>
+        <p className="received-payment-card__amount text-[20px] font-bold leading-tight tabular-nums text-taxpay-text">{amountLabel}</p>
       </div>
-      <dl className="grid grid-cols-1 gap-2 text-sm sm:grid-cols-3">
-        <div>
-          <dt className="text-taxpay-muted">{tr('Paid by', 'পরিশোধকারী')}</dt>
-          <dd className="font-normal text-taxpay-text">{facilitatedByLabel}</dd>
+      <dl className="received-payment-card__meta">
+        <div className="received-payment-card__field">
+          <dt className="received-payment-card__label">{tr('Facilitated by', 'সহায়তাকারী')}</dt>
+          <dd className="received-payment-card__value">{facilitatedByLabel}</dd>
         </div>
-        <div>
-          <dt className="text-taxpay-muted">{tr('Assessment year', 'করবর্ষ')}</dt>
-          <dd className="font-normal text-taxpay-text">{assessmentYearLabel}</dd>
+        <div className="received-payment-card__field">
+          <dt className="received-payment-card__label">{tr('Assessment year', 'করবর্ষ')}</dt>
+          <dd className="received-payment-card__value">{assessmentYearLabel}</dd>
         </div>
-        <div>
-          <dt className="text-taxpay-muted">{tr('Date & time', 'তারিখ ও সময়')}</dt>
-          <dd className="font-normal text-taxpay-text"><time dateTime={dateTime}>{dateTimeLabel}</time></dd>
+        <div className="received-payment-card__field received-payment-card__field--full">
+          <dt className="received-payment-card__label">{tr('Payment date & time', 'পেমেন্টের তারিখ ও সময়')}</dt>
+          <dd className="received-payment-card__value"><time dateTime={dateTime}>{dateTimeLabel}</time></dd>
         </div>
       </dl>
-      <div className="received-payment-card__actions flex flex-nowrap items-stretch justify-end gap-2 pt-1">
+      <div className="received-payment-card__actions flex flex-nowrap items-stretch justify-end gap-2">
         {canReport && onReport && (
           <UiButton
             ref={reportButtonRef}
@@ -76,7 +76,7 @@ export function ReceivedPaymentCardItem({
             className="receipt-view__action receipt-view__action--secondary"
           >
             <Flag size={16} aria-hidden="true" />
-            <span>{tr('Report', 'রিপোর্ট করুন')}</span>
+            <span>{tr('Report payment', 'পেমেন্ট রিপোর্ট করুন')}</span>
           </UiButton>
         )}
         <UiButton

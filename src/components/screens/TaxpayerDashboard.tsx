@@ -214,15 +214,11 @@ export const TaxpayerDashboard: React.FC<{
       ) : (
         <TaxpayerPageHeading
           className="taxpayer-dashboard-header taxpayer-dashboard-header--overview"
-          title={tr('Overview', 'সংক্ষিপ্ত বিবরণ')}
-          description={
-            previewAccount
-              ? `${tr('User ID', 'ইউজার আইডি')}: ${previewAccount.id}`
-              : tr(
-                  'Payments, recipients and follow-ups for your assessment year.',
-                  'আপনার করবর্ষের পেমেন্ট, প্রাপক ও পরবর্তী করণীয়।',
-                )
-          }
+          title={tr('Your tax overview', 'আপনার করের সারসংক্ষেপ')}
+          description={tr(
+            'Payments, recipients and follow-ups for your assessment year.',
+            'আপনার করবর্ষের পেমেন্ট, প্রাপক ও পরবর্তী করণীয়।',
+          )}
           actions={
             <label className="taxpay-unified-year">
               {tr('Assessment year', 'করবর্ষ')}

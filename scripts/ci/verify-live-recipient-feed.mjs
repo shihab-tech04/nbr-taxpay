@@ -5,8 +5,8 @@ import {readFile} from 'node:fs/promises';
 // Read-only hosted check. It consumes existing fictional recipient data and never
 // changes production notices, creates payments or submits a report.
 const hostedLoginTitle=process.env.GITHUB_EVENT_NAME==='pull_request'
-  ?/^(?:Login to your sohojkor account|Sign In To Your Sohojkor Account)$/
-  :'Login to your sohojkor account';
+  ?/^(?:Log In to your Shohojkor Account|Sign In To Your Sohojkor Account)$/
+  :'Log In to your Shohojkor Account';
 const hostedLoginAction=process.env.GITHUB_EVENT_NAME==='pull_request'?/^(?:Login|Sign In)$/:'Login';
 const base=new URL(process.env.TAXPAY_LIVE_URL);
 if(base.protocol!=='https:'||base.hostname!=='shihab-tech04.github.io'||!base.pathname.startsWith('/nbr-taxpay/'))

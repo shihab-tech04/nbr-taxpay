@@ -177,7 +177,7 @@ export const CertificatesView: React.FC<{ activityTabs?: boolean }> = ({ activit
   );
 
   return (
-    <TaxpayerPageShell data-taxpay-register-page="true" className={bn ? 'mx-auto w-full max-w-7xl space-y-4 pb-12 font-bengali' : 'mx-auto w-full max-w-7xl space-y-4 pb-12'}>
+    <TaxpayerPageShell data-taxpay-register-page="true" className={bn ? 'taxpayer-workspace mx-auto w-full max-w-7xl space-y-4 pb-12 font-bengali' : 'taxpayer-workspace mx-auto w-full max-w-7xl space-y-4 pb-12'}>
       <TaxpayerPageHeading
         id="certificate-preview-title"
         title={label('Tax credit certificates', 'কর ক্রেডিট সনদপত্র')}

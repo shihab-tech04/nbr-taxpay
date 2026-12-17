@@ -3,7 +3,7 @@ import { expect, test, type Page } from '@playwright/test';
 
 async function verifyProgress(page: Page, bn: boolean) {
   await page.goto('/?action=taxpayer_login');
-  const login = page.getByRole('dialog', { name: 'Login to your sohojkor account' });
+  const login = page.getByRole('dialog', { name: 'Log In to your Shohojkor Account' });
   await login.locator('#taxpayer-login-user-id').fill(testLoginTin('user2'));
   await expect(login.locator('#taxpayer-login-user-id')).toHaveValue(testLoginTin('user2'));
   await login.getByLabel('Password', { exact: true }).fill('user2');

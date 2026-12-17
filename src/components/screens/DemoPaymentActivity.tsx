@@ -371,9 +371,9 @@ export const DemoPaymentActivity:React.FC<{activityTabs?:boolean}>=({activityTab
   // journey, rather than attempting a permanently rejected public transaction.
   if(!authenticatedUser&&!previewMode)return <TaxpayerPageShell className="mx-auto max-w-5xl space-y-4 pb-12" lang={language}>
     <TaxpayerPageHeading
-      title={txt('Log in to manage payments','পেমেন্ট পরিচালনা করতে লগইন করুন')}
-      description={txt('Log in with your assigned account to view payment records.','পেমেন্ট রেকর্ড দেখতে নির্ধারিত অ্যাকাউন্টে লগইন করুন।')}
-      actions={<UiButton type="button" variant="primary" className="px-5" onClick={()=>navigate('taxpayer_login')}>{txt('Log in','লগইন')}</UiButton>}
+      title={txt('Login to manage payments','পেমেন্ট পরিচালনা করতে লগইন করুন')}
+      description={txt('Login with your assigned account to view payment records.','পেমেন্ট রেকর্ড দেখতে নির্ধারিত অ্যাকাউন্টে লগইন করুন।')}
+      actions={<UiButton type="button" variant="primary" className="px-5" onClick={()=>navigate('taxpayer_login')}>{txt('Login','লগইন')}</UiButton>}
     />
   </TaxpayerPageShell>;
   if(privateMode&&!id)return <TaxpayerPageShell className="mx-auto max-w-5xl space-y-4 pb-12" lang={language}>
@@ -430,9 +430,9 @@ export const DemoPaymentActivity:React.FC<{activityTabs?:boolean}>=({activityTab
       assessmentYear:transactionYearLabel(a.assessmentYear,language),amountMinor:a.amountMinor}))
   });
   if(!id)return null;
-  return <TaxpayerPageShell data-taxpay-register-page="true" className="mx-auto max-w-7xl space-y-5 pb-12" lang={language}>
-    <TaxpayerPageHeading title={txt('Payments and transaction history','পেমেন্ট ও লেনদেনের ইতিহাস')}
-      description={`${txt('User ID','ইউজার আইডি')}: ${id}`} />
+  return <TaxpayerPageShell data-taxpay-register-page="true" className="taxpayer-workspace mx-auto max-w-7xl space-y-5 pb-12" lang={language}>
+    <TaxpayerPageHeading title={txt('Payments & activity','পেমেন্ট ও লেনদেন')}
+      description={txt('Review payments recorded on your account and payments made on your behalf.','আপনার অ্যাকাউন্টে নথিভুক্ত ও আপনার পক্ষে পরিশোধিত পেমেন্ট দেখুন।')} />
     {activityTabs && <TaxpayerActivityTabs />}
 
     <PaymentActivityWizard

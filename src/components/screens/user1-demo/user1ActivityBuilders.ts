@@ -25,7 +25,11 @@ import {
   type StoryState,
 } from './storyFixture';
 
-export function buildSqlActivityRows(sqlPayments: OwnedStoryPayment[]): StoryRecordItem[] {
+export function buildSqlActivityRows(
+  sqlPayments: OwnedStoryPayment[],
+  ownerId: string = 'user1',
+  ownerTin: string = DEMO_USERS.user1.tin,
+): StoryRecordItem[] {
   const records = sqlPayments.map((payment) => {
     let receipt: ChallanReceipt | null = null;
     try {
@@ -71,14 +75,14 @@ export function buildSqlActivityRows(sqlPayments: OwnedStoryPayment[]): StoryRec
           );
         });
         if (sourceSnapshotsVerified && rowReceipts.length === items.length) {
-          reuse = reuseRecordedPayment(rowReceipts, 'user1', DEMO_USERS.user1.tin, id);
+          reuse = reuseRecordedPayment(rowReceipts, ownerId, ownerTin, id);
         }
       } catch {
         /* Old records checked separately. */
       }
       if (!reuse && items.length === 1) {
         try {
-          reuse = reuseLegacySingleHeadPayment(first, 'user1', DEMO_USERS.user1.tin);
+          reuse = reuseLegacySingleHeadPayment(first, ownerId, ownerTin);
         } catch {
           /* Disabled. */
         }
@@ -132,10 +136,12 @@ export function filterUser1HistoryRows(params: {
   reviewFilter: StoryState[] | null;
   query: string;
   language: Language;
+  ownerTin?: string;
   resolveStatus: (item: StoryRecordItem) => CanonicalPaymentStatus;
   transactionBeneficiaries: (item: StoryRecordItem) => Array<{ name: string; tin: string; tag?: string | null; heads: string[]; assessmentYears: string[] }>;
   payerName: (item: StoryRecordItem) => string;
 }): StoryRecordItem[] {
+  const ownerTin = params.ownerTin ?? DEMO_USERS.user1.tin;
   const needle = params.query.trim().toLocaleLowerCase();
   return params.historyScoped
     .filter((x) => {
@@ -154,14 +160,14 @@ export function filterUser1HistoryRows(params: {
             ay,
             x.sql ? 'recorded' : 'example',
             params.savedTagPeople,
-            DEMO_USERS.user1.tin,
+            ownerTin,
             params.dashboardHistoryService,
             params.beneficiaryFilter === 'all' ? undefined : params.beneficiaryFilter,
             params.paymentTagFilter === 'all' ? undefined : params.paymentTagFilter,
           ),
         );
       const matchesTag = (group: PaymentTagGroup | 'own') => {
-        if (group === 'own') return people.some((person) => person.tin === DEMO_USERS.user1.tin);
+        if (group === 'own') return people.some((person) => person.tin === ownerTin);
         return people.length ? people.some((person) => paymentTagGroupForTin(person.tin, params.savedTagPeople) === group) : group === 'unassigned';
       };
       const searchFields = [

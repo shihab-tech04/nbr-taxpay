@@ -236,7 +236,7 @@ function PreviewSqlPaymentJourney({profileId,language}:{profileId:SimulationUser
     <TaxPayOfficeRegisterToolbar
       id="preview-sql-tax-journey-heading"
       language={language}
-      title={tr('Recorded payment journey','নথিভুক্ত পেমেন্টের ঘটনাক্রম')}
+      title={tr('Tax journey','কর যাত্রা')}
       description={tr('Chronological payment records initiated by or allocated to this profile.','এই প্রোফাইল থেকে শুরু করা বা এই প্রোফাইলে বরাদ্দকৃত পেমেন্টের ঘটনাক্রম।')}
       count={visibleState.phase==='ready'?displayed.length:0}
       total={visibleState.phase==='ready'?entries.length:0}
@@ -417,7 +417,7 @@ export const TaxJourney:React.FC<{activityTabs?:boolean}>=({activityTabs=false})
     ]);
     downloadTableCsv('account-timeline.csv',headers,rows);
   };
-  return <TaxpayerPageShell data-taxpay-register-page="true" className="mx-auto max-w-7xl space-y-4 pb-12">
+  return <TaxpayerPageShell data-taxpay-register-page="true" className="taxpayer-workspace mx-auto max-w-7xl space-y-4 pb-12">
     <TaxpayerPageHeading id="taxpay-journey-title" title={tr('My tax journey','আমার কর কার্যক্রম')}
       description={tr('Recorded account activity.','অ্যাকাউন্টের নথিভুক্ত কার্যক্রম।')}/>
     {activityTabs&&<TaxpayerActivityTabs />}

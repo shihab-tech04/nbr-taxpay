@@ -572,23 +572,6 @@ export const PaymentCertificateDocument: React.FC<Props> = ({
           <CertificateVerification transactionId={model.paymentTransactionId} language={language} />
         )}
       </section>
-
-      <CertificateDocumentFooter>
-        {receipt.isSimulatedDemo && (
-          <p data-testid="certificate-record-type">
-            {bn ? 'রেকর্ডের ধরন: নমুনা পেমেন্ট।' : 'Record type: Simulated payment.'}
-          </p>
-        )}
-        {receipt.isSimulatedDemo && <p data-testid="certificate-treasury-not-issued">{bn ? 'ট্রেজারি স্ক্রল ইস্যু হয়নি' : 'No Treasury scroll issued'}</p>}
-        <p>{bn?'এটি সরকারি কর-ক্রেডিট সনদ বা ব্যাংক/ট্রেজারি নিষ্পত্তির প্রমাণ নয়।':'This Sohojkor payment certificate records the linked payment. It is not a government tax-credit certificate or proof of bank or Treasury settlement.'}</p>
-        {receipt.isWithholding && (
-          <p>
-            {bn
-              ? 'এই রেকর্ডে কর কর্তনকারীর ব্যক্তিগত কর ক্রেডিট প্রতিষ্ঠিত হয় না।'
-              : 'Withholding-agent tax credit is not established by this record.'}
-          </p>
-        )}
-      </CertificateDocumentFooter>
     </article>
   );
 };

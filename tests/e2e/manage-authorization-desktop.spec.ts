@@ -4,7 +4,7 @@ import {blockDisconnectedFunctions} from './disconnected-demo-fixtures';
 
 async function signIn(page: Page, userId: 'user1' | 'user2') {
   await page.goto('/?action=taxpayer_login');
-  const login = page.getByRole('dialog', { name: 'Login to your sohojkor account' });
+  const login = page.getByRole('dialog', { name: 'Log In to your Shohojkor Account' });
   await login.getByLabel('TIN',{exact:true}).fill(testLoginTin(userId));
   await login.getByLabel('Password',{exact:true}).fill(userId);
   await login.getByRole('button', { name: 'Login' }).click();

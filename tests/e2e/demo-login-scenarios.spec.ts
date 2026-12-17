@@ -108,7 +108,7 @@ test('legacy URL offers account access without fabricated sign-out',async({page}
    await dialog.getByRole('button',{name:'Exit workspace'}).click();
    await page.getByTestId('home2-root').getByRole('banner').getByRole('button',{name:'Log in',exact:true}).click();
  }
- await expect(page.getByRole('dialog',{name:'Login to your sohojkor account'})).toBeVisible();
+ await expect(page.getByRole('dialog',{name:'Log In to your Shohojkor Account'})).toBeVisible();
  await expect(page).not.toHaveURL(/demoUser=/);
  await page.goto('/?action=landing');
  await expect(page.getByTestId('home2-root').getByRole('banner').getByRole('button',{name:'Log in'}))

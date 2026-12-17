@@ -177,7 +177,7 @@ export const TaxLedger:React.FC=()=>{
     const tx=state.rows.find(r=>r.transactionId===id);
     if(tx)setSelected(paymentRecord(tx,language));
   };
-  return <TaxpayerPageShell data-taxpay-register-page="true" className="mx-auto w-full max-w-7xl space-y-4 pb-12" lang={language}>
+  return <TaxpayerPageShell data-taxpay-register-page="true" className="taxpayer-workspace mx-auto w-full max-w-7xl space-y-4 pb-12" lang={language}>
     <TaxpayerPageHeading title={t('Tax ledger','কর লেজার')} description={t('Track confirmed financial postings and recorded payment activity.','নিশ্চিত আর্থিক পোস্টিং ও নথিভুক্ত পেমেন্টের কার্যক্রম দেখুন।')}/>
     {identityPending||(state.state==='loading'&&external.state!=='ready')?<>
       <section className="taxpay-office-register-frame" aria-label={t('Tax event register','কর ঘটনার তালিকা')}>

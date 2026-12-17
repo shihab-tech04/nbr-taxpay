@@ -347,7 +347,6 @@ export const PreviewDashboardBento:React.FC<Props>=({profileId,demoUserId,name,l
     <section aria-label={tr('Welcome','স্বাগতম')} className="space-y-1 px-1">
       <p className="text-sm text-taxpay-muted">{greeting.salutation}</p>
       <p className="text-lg font-semibold text-taxpay-text">{greeting.welcome}</p>
-      <p className="text-sm text-taxpay-muted">{tr('User ID: ','ইউজার আইডি: ')}{profileId}</p>
     </section>
 
     <SharedTaxpayerOverview

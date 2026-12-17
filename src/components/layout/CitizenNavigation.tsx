@@ -603,10 +603,10 @@ export function CitizenNavigation() {
                   {applicationUser || previewAccount || isTaxpayer ? (
                     <button type="button" className="citizen-dialog-signout" onClick={logOut} disabled={signingOut}>
                       <LogOut size={18} aria-hidden="true" />
-                      {applicationUser || previewAccount ? (bn ? 'লগআউট' : 'Log out') : (bn ? 'ওয়ার্কস্পেস থেকে বের হন' : 'Exit workspace')}
+                      {applicationUser || previewAccount ? (bn ? 'লগআউট' : 'Logout') : (bn ? 'ওয়ার্কস্পেস থেকে বের হন' : 'Exit workspace')}
                     </button>
                   ) : (
-                    <button type="button" className="citizen-dialog-signout" onClick={() => go('taxpayer_login')}>{bn ? 'লগইন' : 'Log in'}</button>
+                    <button type="button" className="citizen-dialog-signout" onClick={() => go('taxpayer_login')}>{bn ? 'লগইন' : 'Login'}</button>
                   )}
                   {signOutError && <p role="alert" className="citizen-dialog__notice">{signOutError}</p>}
                 </section>

@@ -83,7 +83,10 @@ export const User1DemoExperience: React.FC<{
   const bn = language === 'bn';
   const localHost = ['localhost', '127.0.0.1'].includes(window.location.hostname);
   const localQaScenario = localHost && new URLSearchParams(window.location.search).get('qaScenario') === '1';
-  const authorizedPreviewScenario = previewAccount?.id === 'user1' && activePreviewSession()?.profileId === 'user1';
+  const activeOwner = (previewAccount?.id && DEMO_USERS[previewAccount.id]) || DEMO_USERS.user1;
+  const activeOwnerId = activeOwner.id;
+  const activeOwnerTin = activeOwner.tin;
+  const authorizedPreviewScenario = Boolean(previewAccount?.id && previewAccount.id === activeOwnerId && activePreviewSession()?.profileId === activeOwnerId);
   const showIllustrativeRecords = allowLocalActivityExamples(localHost, Boolean(previewAccount), localQaScenario);
   const historicalCorrectionRecords = localQaScenario
     ? STORY_EVENTS.filter((x) => x.state === 'POSTED' && ['income', 'ait', 'tds', 'travel'].includes(x.kind)).map((x) => ({
@@ -94,10 +97,10 @@ export const User1DemoExperience: React.FC<{
       }))
     : [];
   const recordedCorrections = usePreviewCorrectionRegister(
-    authorizedPreviewScenario ? 'user1' : null,
+    authorizedPreviewScenario ? activeOwnerId : null,
     authorizedPreviewScenario && !localQaScenario && ['taxpayer_home', 'dashboard', 'history', 'ledger', 'certificates'].includes(route),
   );
-  const greeting = taxpayerGreeting(language, new Date().getHours(), bn ? DEMO_USERS.user1.nameBn : DEMO_USERS.user1.nameEn, true);
+  const greeting = taxpayerGreeting(language, new Date().getHours(), bn ? activeOwner.nameBn : activeOwner.nameEn, true);
   const tr = (en: string, bengali: string) => (bn ? bengali : en);
 
   const [paymentTagFilter, setPaymentTagFilter] = useState<'all' | PaymentTagGroup | 'own'>('all');
@@ -171,7 +174,7 @@ export const User1DemoExperience: React.FC<{
 
   const transactionBeneficiaries = (item: StoryRecordItem) => activityPaymentBeneficiaries(item, savedTagPeople, language);
   const transactionPayer = (item: StoryRecordItem) =>
-    activityPaymentPayer(item, item.kind === 'income' ? { name: bn ? DEMO_USERS.user1.nameBn : DEMO_USERS.user1.nameEn, tin: DEMO_USERS.user1.tin } : null);
+    activityPaymentPayer(item, item.kind === 'income' ? { name: bn ? activeOwner.nameBn : activeOwner.nameEn, tin: activeOwnerTin } : null);
   const payerName = (item: StoryRecordItem) => transactionPayer(item)?.name ?? tr('Not recorded', 'তথ্য নেই');
   const paymentTagLabel = (group: PaymentTagGroup | 'own') => (group === 'own' ? tr('My tax', 'নিজের কর') : paymentTagGroupLabels[group][language]);
 
@@ -276,7 +279,7 @@ export const User1DemoExperience: React.FC<{
     }
   };
 
-  const sqlRows = useMemo<StoryRecordItem[]>(() => buildSqlActivityRows(sqlPayments), [sqlPayments]);
+  const sqlRows = useMemo<StoryRecordItem[]>(() => buildSqlActivityRows(sqlPayments, activeOwnerId, activeOwnerTin), [sqlPayments, activeOwnerId, activeOwnerTin]);
   const activityRecords = useMemo(() => selectActivitySource(sqlRows, STORY_EVENTS, showIllustrativeRecords), [sqlRows, showIllustrativeRecords]);
   const availableYears = useMemo(
     () =>
@@ -361,6 +364,7 @@ export const User1DemoExperience: React.FC<{
     reviewFilter,
     query,
     language,
+    ownerTin: activeOwnerTin,
     resolveStatus: resolveTransactionStatus,
     transactionBeneficiaries,
     payerName,
@@ -377,7 +381,7 @@ export const User1DemoExperience: React.FC<{
 
   const renderStatusBadge = (s: StoryState) => <span className={tableStatusBadgeClass(s)}>{tr(...STORY_STATE_LABELS[s])}</span>;
   const payAgain = (item: StoryRecordItem) => {
-    if (!item.sql?.reuse || previewAccount?.id !== 'user1' || activePreviewSession()?.profileId !== 'user1') return;
+    if (!item.sql?.reuse || !authorizedPreviewScenario) return;
     setSelected(null);
     startPaymentReuse(item.sql.reuse);
   };
@@ -799,6 +803,7 @@ export const User1DemoExperience: React.FC<{
         authorizedPreviewScenario={authorizedPreviewScenario}
         recordedCorrections={recordedCorrections}
         previewAccountId={previewAccount?.id}
+        ownerTin={activeOwnerTin}
         savedDraftCount={savedDraftCount}
         onSavedDraftCountChange={setSavedDraftCount}
         draftHelpVisible={draftHelpVisible}
@@ -833,7 +838,7 @@ export const User1DemoExperience: React.FC<{
       {header}
       {activityTabs && <TaxpayerActivityTabs />}
       {content}
-      {route === 'history' && !receivedView && activePreviewSession()?.profileId === 'user1' && <LegacyPaymentRecovery language={language} />}
+      {route === 'history' && !receivedView && authorizedPreviewScenario && <LegacyPaymentRecovery language={language} />}
       {selected && (
         <User1TransactionDetailModal
           language={language}
@@ -857,7 +862,7 @@ export const User1DemoExperience: React.FC<{
               language={language}
               recipients={transactionBeneficiaries(item)}
               compact={false}
-              canOpenBeneficiaryProfile={previewAccount?.id === 'user1' && activePreviewSession()?.profileId === 'user1'}
+              canOpenBeneficiaryProfile={authorizedPreviewScenario}
               onOpenBeneficiary={(tin) => navigate('beneficiaries', { openBeneficiaryTin: tin, returnTo: 'history' })}
               onShowAll={() => setSelected(item)}
             />

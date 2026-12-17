@@ -376,25 +376,28 @@ export function ReceivedPaymentNoticeRegister({profileId,authOwnerUid,language,c
       onPageChange={setPage} alwaysShow pageSizes={[10,25,50]} onPerPageChange={size=>{setPerPage(size);setPage(1);}}
       rowsPerPageLabel={tr('Rows per page','প্রতি পৃষ্ঠায় রেকর্ড')}
       labels={{previous:tr('Previous','আগের'),next:tr('Next','পরের'),showing:tr('Showing','দেখানো হচ্ছে'),of:tr('of','এর মধ্যে'),records:tr('records','রেকর্ড'),page:tr('Page','পৃষ্ঠা')}}/>
-    {selected&&registerActions&&<TaxPayModal title={tr('Payment details','পেমেন্টের বিস্তারিত')} onClose={()=>setDetail(null)}
+    {selected&&registerActions&&<TaxPayModal title={loadSelectedCertificate?tr('Payment certificate','পেমেন্ট সনদ'):tr('Payment details','পেমেন্টের বিস্তারিত')} onClose={()=>setDetail(null)}
       closeIconLabel={tr('Close modal','বন্ধ করুন')}
+      className={loadSelectedCertificate?'receipt-modal':undefined}
       footer={loadSelectedCertificate?<span className="sr-only"/>:<ReceivedRegisterActionRow actions={registerActions} language={language}/>}>
-      {loadSelectedCertificate&&mode&&ownerId?<RecipientRegisterCertificate key={owner+':'+selected.eventId} row={selected} mode={mode} ownerId={ownerId} local={local} language={language} registerActions={registerActions}/>:<ReceivedPaymentNoticeDetails notice={selected} language={language}/>}
-      <div className="mt-4 space-y-3 border-t border-taxpay-border pt-3.5">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="text-sm text-taxpay-muted">{tr('Payment head','পেমেন্ট খাত')}: <strong className="font-semibold text-taxpay-text">{receivedPaymentHeadLabel(selected,language)}</strong></p>
-          <PaymentStatusBadge status={resolveRowStatus(selected)} language={language}/>
+      {loadSelectedCertificate&&mode&&ownerId?<RecipientRegisterCertificate key={owner+':'+selected.eventId} row={selected} mode={mode} ownerId={ownerId} local={local} language={language} registerActions={registerActions}/>:<>
+        <ReceivedPaymentNoticeDetails notice={selected} language={language}/>
+        <div className="mt-4 space-y-3 border-t border-taxpay-border pt-3.5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="text-sm text-taxpay-muted">{tr('Payment head','পেমেন্ট খাত')}: <strong className="font-semibold text-taxpay-text">{receivedPaymentHeadLabel(selected,language)}</strong></p>
+            <PaymentStatusBadge status={resolveRowStatus(selected)} language={language}/>
+          </div>
+          {(selected.receiptReference||selected.paymentId)&&<p className="text-xs text-taxpay-muted break-all">{tr('Payment reference','পেমেন্ট রেফারেন্স')}: <span className="font-mono text-taxpay-text">{selected.receiptReference??selected.paymentId}</span></p>}
+          <StatusHistoryTimeline
+            entries={buildPaymentStatusHistory({
+              paymentRecordedAt:selected.createdAt,
+              paymentReference:selected.receiptReference??selected.paymentId,
+              cases:casesForRow(selected),
+            },language)}
+            language={language}
+          />
         </div>
-        {(selected.receiptReference||selected.paymentId)&&<p className="text-xs text-taxpay-muted break-all">{tr('Payment reference','পেমেন্ট রেফারেন্স')}: <span className="font-mono text-taxpay-text">{selected.receiptReference??selected.paymentId}</span></p>}
-        <StatusHistoryTimeline
-          entries={buildPaymentStatusHistory({
-            paymentRecordedAt:selected.createdAt,
-            paymentReference:selected.receiptReference??selected.paymentId,
-            cases:casesForRow(selected),
-          },language)}
-          language={language}
-        />
-      </div>
+      </>}
       {ackError&&<p role="alert" className="mt-2 text-sm text-taxpay-error">{ackError}</p>}
     </TaxPayModal>}
   </section>;

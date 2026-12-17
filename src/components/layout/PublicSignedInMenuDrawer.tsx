@@ -250,7 +250,7 @@ export function PublicSignedInMenuDrawer({ open, onClose }: PublicSignedInMenuDr
                 disabled={signingOut}
               >
                 <LogOut size={18} aria-hidden="true" />
-                {bn ? 'লগআউট' : 'Log out'}
+                {bn ? 'লগআউট' : 'Logout'}
               </button>
               {signOutError && (
                 <p role="alert" className="citizen-dialog__notice">

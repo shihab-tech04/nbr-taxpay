@@ -187,15 +187,9 @@ export const User1TransactionDetailModal: React.FC<User1TransactionDetailModalPr
       }
     >
       {selected.sql ? (
-        <section className="space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#e2e8f0] bg-[#f8fafc]/70 px-4 py-2.5">
-            <span className="text-[13px] font-normal text-[#64748b]">
-              {tr('Current payment status', 'বর্তমান পেমেন্টের অবস্থা')}
-            </span>
-            <PaymentStatusBadge status={currentStatus} language={language} testId="transaction-detail-status-badge" />
-          </div>
-          {selected.sql.receipts.length ? (
-            selected.sql.receipts.map((receipt, index) => (
+        selected.sql.receipts.length ? (
+          <section className="space-y-4">
+            {selected.sql.receipts.map((receipt, index) => (
               <ReceiptView
                 receipt={receipt}
                 key={receipt.paymentTransactionId}
@@ -207,19 +201,27 @@ export const User1TransactionDetailModal: React.FC<User1TransactionDetailModalPr
                 onPayAgain={index === 0 && selected.sql?.reuse ? () => onPayAgain(selected) : undefined}
                 onApplyForCorrection={index === 0 ? () => onApplyForCorrection(selected) : undefined}
               />
-            ))
-          ) : (
+            ))}
+          </section>
+        ) : (
+          <section className="space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#e2e8f0] bg-[#f8fafc]/70 px-4 py-2.5">
+              <span className="text-[13px] font-normal text-[#64748b]">
+                {tr('Current payment status', 'বর্তমান পেমেন্টের অবস্থা')}
+              </span>
+              <PaymentStatusBadge status={currentStatus} language={language} testId="transaction-detail-status-badge" />
+            </div>
             <p role="status">
               {tr('Original allocations unavailable; payment cannot be repeated.', 'আগের বরাদ্দের তথ্য নেই; পেমেন্ট পুনরায় করা যাবে না।')}
             </p>
-          )}
-          {statusHistory.length > 0 && (
-            <StatusHistoryTimeline entries={statusHistory} language={language} testId="transaction-detail-status-history" />
-          )}
-          {beneficiaryCount > 0 && (
-            <section aria-label={tr('Facilitated for', 'যার জন্য পরিশোধ')}>{renderBeneficiaries(selected)}</section>
-          )}
-        </section>
+            {statusHistory.length > 0 && (
+              <StatusHistoryTimeline entries={statusHistory} language={language} testId="transaction-detail-status-history" />
+            )}
+            {beneficiaryCount > 0 && (
+              <section aria-label={tr('Facilitated for', 'যার জন্য পরিশোধ')}>{renderBeneficiaries(selected)}</section>
+            )}
+          </section>
+        )
       ) : (
         <div className="space-y-4">
           <PaymentLifecycleDetails

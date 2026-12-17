@@ -295,8 +295,8 @@ export const NotificationsView:React.FC=()=>{
   const hasGuestPayment=guestNotices.length>0 || (()=>{try{return sessionStorage.getItem('taxpay-guest-story-payment')==='true';}catch{return false;}})();
   if(!authenticatedUser&&!hasGuestPayment)return <TaxpayerPageShell className="mx-auto max-w-7xl space-y-4 pb-12" lang={language}>
     <TaxpayerPageHeading
-      title={label('Log in to view payment notifications','পেমেন্ট বিজ্ঞপ্তি দেখতে লগইন করুন')}
-      actions={<UiButton variant="primary" className="!px-5" onClick={()=>navigate('taxpayer_login')}>{label('Log in','লগইন')}</UiButton>}
+      title={label('Login to view payment notifications','পেমেন্ট বিজ্ঞপ্তি দেখতে লগইন করুন')}
+      actions={<UiButton variant="primary" className="!px-5" onClick={()=>navigate('taxpayer_login')}>{label('Login','লগইন')}</UiButton>}
     />
   </TaxpayerPageShell>;
   if(!authenticatedUser)return <TaxpayerPageShell data-taxpay-register-page="true" className="mx-auto max-w-7xl space-y-4 pb-12" lang={language}>

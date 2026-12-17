@@ -1,8 +1,12 @@
 import '../../styles/taxpay-service-choice.css';
-import React, { useEffect, useRef, useState } from 'react';
-import { ArrowRight, Eye, EyeOff, LockKeyhole, User } from 'lucide-react';
+import '../../styles/taxpayer-tin-lookup.css';
+import '../../styles/taxpayer-login-dialog.css';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { ArrowRight, Eye, EyeOff, LockKeyhole, X } from 'lucide-react';
 import { TaxPayModal } from '../ui/TaxPayModal';
 import { UiButton, UiInput } from '../ui/Controls';
+import { SegmentedTinInput } from '../ui/SegmentedTinInput';
 import { useTaxState } from '../../services/taxState';
 import { useAccountIdentity } from '../../services/accountIdentity';
 import { taxpayerBrandName } from '../../config/brand';
@@ -90,15 +94,19 @@ export function TaxpayerLoginDialog({ onClose, onSuccess, preservePaymentJourney
   const [suggestionsOpen,setSuggestionsOpen]=useState(false);
   const [highlighted,setHighlighted]=useState(0);
   const [signingIn,setSigningIn]=useState(false);
-  // Gate preview account directory & recovery hints out of production DOM when
-  // Supabase is enabled (ID 79), while keeping local/preview QA flows intact.
-  const showPreviewAccountDirectory = !import.meta.env.PROD || import.meta.env.VITE_SUPABASE_DISABLED === 'true';
-  const suggestions=showPreviewAccountDirectory ? DEMO_USER_IDS.filter(id=>{
-    const query=userId.trim().toLowerCase();
-    const tin12=demoTinForAccount(id);
-    return !query || id.includes(query) || tin12.includes(query) || DEMO_USERS[id].nameEn.toLowerCase().includes(query) ||
-      DEMO_USERS[id].nameBn.includes(query);
+  const [dropdownLayout, setDropdownLayout] = useState<{ top: number; left: number; width: number; maxHeight: number; inDialog: boolean } | null>(null);
+  // Static fictional sample TINs only (DEMO_USER_IDS). Never exposes real Supabase Auth
+  // identities, real taxpayer directory entries, private credentials, or recovery secrets.
+  const showSampleTinSuggestions = true;
+  const showPreviewRecoveryHint = !import.meta.env.PROD || import.meta.env.VITE_SUPABASE_DISABLED === 'true';
+  const suggestions = showSampleTinSuggestions ? DEMO_USER_IDS.filter(id => {
+    const query = userId.replace(/\D/g, '');
+    const tin12 = demoTinForAccount(id);
+    return !query || tin12.includes(query);
   }) : [];
+  const suppressNextFocusOpen = useRef(false);
+  const fieldRef = useRef<HTMLDivElement>(null);
+  const tinWrapRef = useRef<HTMLDivElement>(null);
   const choosePreview=(id:DemoUserId)=>{
     // Credentials here identify fictional public QA profiles only; never auto-fill real Auth credentials.
     setUserId(demoTinForAccount(id));
@@ -106,10 +114,15 @@ export function TaxpayerLoginDialog({ onClose, onSuccess, preservePaymentJourney
     setError(null);
     setSuggestionsOpen(false);
     setHighlighted(0);
+    suppressNextFocusOpen.current = true;
     inputRef.current?.focus();
   };
   const onUserIdKeyDown=(event:React.KeyboardEvent<HTMLInputElement>)=>{
-    if(!showPreviewAccountDirectory)return;
+    if(!showSampleTinSuggestions)return;
+    if(event.key==='Tab'){
+      setSuggestionsOpen(false);
+      return;
+    }
     if(event.key==='Escape'&&suggestionsOpen){
       // The parent modal also listens for Escape at document level. Dismiss the
       // account list first without ending the entire sign-in journey.
@@ -136,6 +149,53 @@ export function TaxpayerLoginDialog({ onClose, onSuccess, preservePaymentJourney
   useEffect(() => () => {
     if (blurTimerRef.current !== null) window.clearTimeout(blurTimerRef.current);
   }, []);
+  // Dismiss suggestions on outside click/pointerdown without shifting modal layout.
+  useEffect(() => {
+    if (!suggestionsOpen) return;
+    const onPointerDown = (event: PointerEvent) => {
+      const target = event.target as Node | null;
+      if (target && !fieldRef.current?.contains(target) && !suggestionListRef.current?.contains(target)) {
+        setSuggestionsOpen(false);
+      }
+    };
+    document.addEventListener('pointerdown', onPointerDown);
+    return () => document.removeEventListener('pointerdown', onPointerDown);
+  }, [suggestionsOpen]);
+  // Anchor the fictional TIN list directly below the segmented TIN input, portalled
+  // to the modal shell so it never clips or reflows Password / Recovery / Footer.
+  useLayoutEffect(() => {
+    if (!suggestionsOpen || !showSampleTinSuggestions) return;
+    const anchorEl = tinWrapRef.current;
+    if (!anchorEl) return;
+    const body = anchorEl.closest<HTMLElement>('.taxpay-modal__body');
+    const measure = () => {
+      const anchor = anchorEl.getBoundingClientRect();
+      const viewportBottom = (window.visualViewport?.offsetTop ?? 0)
+        + (window.visualViewport?.height ?? window.innerHeight);
+      const roomBelow = Math.max(120, viewportBottom - anchor.bottom - 18);
+      const desired = Math.min(232, Math.round(window.innerHeight * 0.36));
+      const next = {
+        top: anchor.bottom + 6,
+        left: anchor.left,
+        width: anchor.width,
+        maxHeight: Math.min(desired, roomBelow),
+        inDialog: false,
+      };
+      setDropdownLayout(previous => previous && Object.keys(next).every(key =>
+        previous[key as keyof typeof next] === next[key as keyof typeof next]) ? previous : next);
+    };
+    measure();
+    body?.addEventListener('scroll', measure, { passive: true });
+    window.addEventListener('resize', measure);
+    window.visualViewport?.addEventListener('resize', measure);
+    window.visualViewport?.addEventListener('scroll', measure);
+    return () => {
+      body?.removeEventListener('scroll', measure);
+      window.removeEventListener('resize', measure);
+      window.visualViewport?.removeEventListener('resize', measure);
+      window.visualViewport?.removeEventListener('scroll', measure);
+    };
+  }, [suggestionsOpen, showSampleTinSuggestions, userId]);
   // Keep the active QA option visible without scrolling the parent modal.
   useEffect(() => {
     if (!suggestionsOpen) return;
@@ -146,16 +206,19 @@ export function TaxpayerLoginDialog({ onClose, onSuccess, preservePaymentJourney
     const active = option.getBoundingClientRect();
     if (active.top < viewport.top) list.scrollTop -= viewport.top - active.top;
     else if (active.bottom > viewport.bottom) list.scrollTop += active.bottom - viewport.bottom;
-  }, [suggestionsOpen, highlighted, userId]);
+  }, [suggestionsOpen, highlighted, userId, dropdownLayout]);
   const bn = language === 'bn';
   const close = () => onClose ? onClose() : navigate('home-2');
-  const credentialsReady = Boolean(userId.trim() && password.trim());
+  const credentialsReady = Boolean(/^\d{12}$/.test(userId.trim()) && password.trim());
   const canSubmit=step==='credentials'?credentialsReady:step==='otp'?credentialsReady&&/^\d{6}$/.test(otpCode):false;
   useEffect(() => { onValidityChange?.(canSubmit); }, [canSubmit, onValidityChange]);
 
   // The shared TaxPayModal owns Escape, focus containment, overlay and focus restoration.
   // Embedded login still focuses the first field when entered from the payment stepper.
-  useEffect(() => { inputRef.current?.focus(); }, []);
+  useEffect(() => {
+    suppressNextFocusOpen.current = true;
+    inputRef.current?.focus();
+  }, []);
   useEffect(() => { if(step==='otp')otpRef.current?.focus(); }, [step]);
   useEffect(()=>()=>{if(transitionTimer.current!==null)window.clearTimeout(transitionTimer.current);},[]);
 
@@ -216,69 +279,135 @@ export function TaxpayerLoginDialog({ onClose, onSuccess, preservePaymentJourney
 
   const returnToCredentials=()=>{setStep('credentials');setOtpCode('');setError(null);};
 
-  const title = bn ? `আপনার ${taxpayerBrandName(language)} অ্যাকাউন্টে লগইন করুন` : 'Login to your sohojkor account';
+  const title = bn ? `আপনার ${taxpayerBrandName(language)} অ্যাকাউন্টে লগইন করুন` : 'Log In to your Shohojkor Account';
+  const suggestionsPortal = showSampleTinSuggestions && suggestionsOpen && dropdownLayout && createPortal(
+    <ul
+      ref={suggestionListRef}
+      id="taxpayer-login-account-options"
+      className="taxpayer-login-suggestions taxpayer-login-suggestions--portal"
+      role="listbox"
+      aria-label={bn ? 'পরীক্ষামূলক টিআইএন তালিকা' : 'Sample TIN accounts'}
+      style={{
+        position: dropdownLayout.inDialog ? 'absolute' : 'fixed',
+        top: dropdownLayout.top,
+        left: dropdownLayout.left,
+        width: dropdownLayout.width,
+        maxHeight: dropdownLayout.maxHeight,
+        zIndex: 9999,
+      }}
+    >
+      {suggestions.map((id, index) => (
+        <li
+          id={`taxpayer-login-account-${id}`}
+          key={id}
+          role="option"
+          aria-selected={index === highlighted}
+          className={index === highlighted ? 'taxpayer-login-suggestion--active' : undefined}
+          onPointerDown={event => { event.preventDefault(); choosePreview(id); }}
+          onClick={() => choosePreview(id)}
+        >
+          <span className="font-mono-plex tabular-nums">{demoTinForAccount(id)}</span>
+          <span>{bn ? DEMO_USERS[id].nameBn : DEMO_USERS[id].nameEn}</span>
+        </li>
+      ))}
+      {!suggestions.length && (
+        <li role="presentation" className="taxpayer-login-suggestions__empty">
+          {bn ? 'কোনো পরীক্ষামূলক টিআইএন পাওয়া যায়নি' : 'No sample TIN accounts found'}
+        </li>
+      )}
+    </ul>,
+    fieldRef.current?.closest('.taxpay-modal__overlay') ?? document.body,
+  );
   const content = <section className="taxpayer-login-dialog taxpayer-login-dialog--embedded">
       <form id={embedded ? 'taxpay-embedded-login-form' : 'taxpay-standalone-login-form'}
         data-demo-login-step={step} onSubmit={submit} noValidate>
         {step==='credentials'&&<>
-        <div className="taxpayer-login-field">
-          <label htmlFor="taxpayer-login-user-id">{bn ? 'টিআইএন' : 'TIN'}</label>
-          <div className="taxpayer-login-input-wrap">
-            <User size={18} aria-hidden="true" />
-            <UiInput
-              ref={inputRef}
+        <div ref={fieldRef} className="taxpayer-login-field taxpayer-login-field--tin">
+          <div className="taxpayer-tin-lookup__field-heading">
+            <label htmlFor="taxpayer-login-user-id">{bn ? 'টিআইএন' : 'TIN'}</label>
+            {userId.length > 0 && (
+              <button
+                type="button"
+                className="taxpayer-tin-lookup__clear"
+                aria-label={bn ? 'টিআইএন মুছুন' : 'Clear TIN'}
+                title={bn ? 'টিআইএন মুছুন' : 'Clear TIN'}
+                onClick={() => {
+                  setUserId('');
+                  setPassword('');
+                  setError(null);
+                  setHighlighted(0);
+                  setSuggestionsOpen(false);
+                  suppressNextFocusOpen.current = true;
+                  inputRef.current?.focus();
+                }}
+              >
+                <X size={17} aria-hidden="true" />
+              </button>
+            )}
+          </div>
+          <div ref={tinWrapRef} className="taxpayer-login-tin-entry">
+            <SegmentedTinInput
+              inputRef={inputRef}
               id="taxpayer-login-user-id"
-              type="text"
-              inputMode="numeric"
-              autoComplete="off"
-              aria-autocomplete={showPreviewAccountDirectory ? 'list' : undefined}
-              aria-haspopup={showPreviewAccountDirectory ? 'listbox' : undefined}
-              aria-expanded={showPreviewAccountDirectory ? suggestionsOpen : undefined}
-              aria-controls={showPreviewAccountDirectory ? 'taxpayer-login-account-options' : undefined}
-              aria-activedescendant={showPreviewAccountDirectory&&suggestionsOpen&&suggestions.length ? `taxpayer-login-account-${suggestions[Math.min(highlighted,suggestions.length-1)]}`:undefined}
-              placeholder={bn ? 'আপনার টিআইএন লিখুন' : 'Enter your TIN'}
-              aria-invalid={Boolean(error) || undefined}
-              aria-describedby={error?'taxpayer-login-error':undefined}
+              segmentsTestId="taxpayer-login-tin-digits"
+              maxLength={12}
+              directDigitEdit
               value={userId}
-              onFocus={()=>{
-                if(!showPreviewAccountDirectory)return;
+              placeholder={bn ? '১২ সংখ্যার টিআইএন' : '12-digit TIN'}
+              role={showSampleTinSuggestions ? 'combobox' : undefined}
+              ariaAutocomplete={showSampleTinSuggestions ? 'list' : undefined}
+              ariaHaspopup={showSampleTinSuggestions ? 'listbox' : undefined}
+              ariaExpanded={showSampleTinSuggestions ? suggestionsOpen : undefined}
+              ariaControls={showSampleTinSuggestions ? 'taxpayer-login-account-options' : undefined}
+              ariaActiveDescendant={showSampleTinSuggestions && suggestionsOpen && suggestions.length ? `taxpayer-login-account-${suggestions[Math.min(highlighted, suggestions.length - 1)]}` : undefined}
+              ariaInvalid={Boolean(error) || undefined}
+              ariaDescribedBy={error ? 'taxpayer-login-error' : undefined}
+              onFocus={() => {
+                if (!showSampleTinSuggestions) return;
                 if (blurTimerRef.current !== null) window.clearTimeout(blurTimerRef.current);
                 blurTimerRef.current = null;
-                setHighlighted(0);setSuggestionsOpen(true);
+                if (suppressNextFocusOpen.current) {
+                  suppressNextFocusOpen.current = false;
+                  return;
+                }
+                setHighlighted(0);
+                setSuggestionsOpen(true);
               }}
-              onClick={()=>{
-                if(showPreviewAccountDirectory){setHighlighted(0);setSuggestionsOpen(true);}
-              }}
-              onBlur={()=>{
-                if(!showPreviewAccountDirectory)return;
-                // Dismissing the in-flow list synchronously on pointer-down
-                // moves the Recover button before pointer-up, losing its click.
-                // Defer only focus-out dismissal; Escape and item picks close now.
+              onClick={() => {
+                if (!showSampleTinSuggestions) return;
                 if (blurTimerRef.current !== null) window.clearTimeout(blurTimerRef.current);
-                blurTimerRef.current = window.setTimeout(()=>{
-                  blurTimerRef.current = null;setSuggestionsOpen(false);
-                },100);
+                blurTimerRef.current = null;
+                setHighlighted(0);
+                setSuggestionsOpen(true);
+              }}
+              onBlur={(event) => {
+                if (!showSampleTinSuggestions) return;
+                const next = event.relatedTarget as Node | null;
+                if (next && (fieldRef.current?.contains(next) || suggestionListRef.current?.contains(next))) return;
+                if (blurTimerRef.current !== null) window.clearTimeout(blurTimerRef.current);
+                blurTimerRef.current = window.setTimeout(() => {
+                  blurTimerRef.current = null;
+                  setSuggestionsOpen(false);
+                }, 120);
               }}
               onKeyDown={onUserIdKeyDown}
-              onChange={event=>{
-                setUserId(event.target.value);
+              onPasteDigits={(digits) => {
+                if (digits.length === 12) {
+                  setPassword('');
+                  setError(null);
+                  setSuggestionsOpen(false);
+                }
+              }}
+              onChange={next => {
+                setUserId(next);
                 setPassword('');
                 setHighlighted(0);
-                if(showPreviewAccountDirectory)setSuggestionsOpen(true);
+                if (showSampleTinSuggestions) setSuggestionsOpen(next.length < 12);
                 setError(null);
               }}
             />
           </div>
-          {showPreviewAccountDirectory && suggestionsOpen && <ul ref={suggestionListRef} id="taxpayer-login-account-options" className="taxpayer-login-suggestions" role="listbox" aria-label={bn?'পরীক্ষামূলক অ্যাকাউন্ট':'Test accounts'}>
-              {suggestions.map((id,index)=><li id={`taxpayer-login-account-${id}`} key={id} role="option" aria-selected={index===highlighted}
-                className={index===highlighted?'taxpayer-login-suggestion--active':undefined}
-                onPointerDown={event=>{event.preventDefault();choosePreview(id);}}
-                onClick={()=>choosePreview(id)}>
-                <span>{demoTinForAccount(id)}</span>
-                <span>{bn?DEMO_USERS[id].nameBn:DEMO_USERS[id].nameEn}</span>
-              </li>)}
-              {!suggestions.length&&<li role="presentation" className="taxpayer-login-suggestions__empty">{bn?'কোনো পরীক্ষামূলক অ্যাকাউন্ট পাওয়া যায়নি':'No test accounts found'}</li>}
-            </ul>}
+          {suggestionsPortal}
         </div>
         <div className="taxpayer-login-field">
           <label htmlFor="taxpayer-login-password">{bn ? 'পাসওয়ার্ড' : 'Password'}</label>
@@ -302,8 +431,8 @@ export function TaxpayerLoginDialog({ onClose, onSuccess, preservePaymentJourney
             onClick={() => setShowRecovery(open => !open)}>{bn ? 'অ্যাকাউন্ট পুনরুদ্ধার' : 'Recover account'}</UiButton>
         </div>
         {showRecovery && <p id="taxpayer-login-recovery" className="taxpayer-login-recovery" role="status">
-          {showPreviewAccountDirectory
-            ? (bn ? 'যেকোনো পরীক্ষামূলক অ্যাকাউন্ট (user1–user30) নির্বাচন করুন; পাসওয়ার্ড হলো অ্যাকাউন্টের ডেমো আইডি।' : 'Choose any preview account (user1–user30); its password is its demo ID.')
+          {showPreviewRecoveryHint
+            ? (bn ? 'যেকোনো পরীক্ষামূলক টিআইএন নির্বাচন করুন; পাসওয়ার্ড হলো অ্যাকাউন্টের ডেমো আইডি।' : 'Choose any sample TIN; its password is its demo ID.')
             : (bn ? 'আপনার লগইন তথ্য পুনরুদ্ধারের জন্য সংশ্লিষ্ট কর অফিস বা অ্যাকাউন্ট প্রশাসকের সাথে যোগাযোগ করুন।' : 'Contact your tax office or account administrator to recover your login details.')}
         </p>}
         </>}

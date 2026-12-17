@@ -3,7 +3,6 @@ import { createPortal } from 'react-dom';
 import {
   ArrowLeft,
   Plus,
-  Printer,
   Download,
   RotateCcw,
   FilePenLine,
@@ -13,7 +12,7 @@ import {
 } from 'lucide-react';
 import { ChallanReceipt } from '../../types/tax';
 import { useTaxState } from '../../services/taxState';
-import { downloadUniversalCertificate, printUniversalCertificate } from '../../services/universalCertificateExport';
+import { downloadUniversalCertificate } from '../../services/universalCertificateExport';
 import '../../styles/receipt-allocation-table.css';
 import { TaxPayModal, TaxPayModalFooterTarget } from '../ui/TaxPayModal';
 import { PaymentCertificateDocument } from './PaymentCertificateDocument';
@@ -36,13 +35,11 @@ export const ReceivedRegisterActionRow: React.FC<{
   canViewCertificate?: boolean;
   downloading?: boolean;
   onDownload?: () => void;
-  onPrint?: () => void;
   language: 'en' | 'bn';
-}> = ({ actions, canViewCertificate = false, downloading = false, onDownload, onPrint, language }) => {
+}> = ({ actions, canViewCertificate = false, downloading = false, onDownload, language }) => {
   const bn = language === 'bn';
   const reportLabel = bn ? 'পেমেন্ট রিপোর্ট করুন' : 'Report payment';
   const exportLabel = bn ? 'ডাউনলোড' : 'Download';
-  const printLabel = bn ? 'সনদ প্রিন্ট' : 'Print certificate';
   const correctionLabel = bn ? 'সংশোধনের আবেদন' : 'Apply for correction';
   return (
     <div className="receipt-view__actions receipt-view__actions--unified receipt-view__actions--register no-print">
@@ -83,19 +80,6 @@ export const ReceivedRegisterActionRow: React.FC<{
         >
           <Download size={18} aria-hidden="true" />
           <span className="receipt-view__action-label">{exportLabel}</span>
-        </button>
-      )}
-      {canViewCertificate && onPrint && (
-        <button
-          type="button"
-          disabled={downloading || actions.disabled}
-          aria-label={printLabel}
-          title={printLabel}
-          className="receipt-view__action receipt-view__action--secondary receipt-view__action--icon-mobile"
-          onClick={onPrint}
-        >
-          <Printer size={18} aria-hidden="true" />
-          <span className="receipt-view__action-label">{printLabel}</span>
         </button>
       )}
       <button
@@ -179,17 +163,12 @@ export const ReceiptView: React.FC<ReceiptViewProps> = ({ receipt, lookupReferen
       setDownloading(false);
     }
   }
-  async function printDocument(){
-    if(downloading||!paperRef.current||!canViewCertificate){setDownloadError(true);return;}
-    setDownloading(true);setDownloadError(false);
-    try{await printUniversalCertificate(receipt,paperRef.current,certificateModelOverride);}catch{setDownloadError(true);}finally{setDownloading(false);}
-  }
   const footerTarget = useContext(TaxPayModalFooterTarget);
   const bn = language === 'bn';
   const resolvedBackLabel = backLabel ?? (bn ? 'পেমেন্ট নিশ্চিতকরণে ফিরুন' : 'Back to confirmation');
   useEffect(() => { if (!embedded) window.scrollTo(0, 0); }, [embedded]);
-  const labels = bn ? {print:'সনদ প্রিন্ট',export:'ডাউনলোড',payAgain:'আবার পরিশোধ',applyCorrection:'সংশোধনের আবেদন',title:'সহজকর — পেমেন্টের বিবরণ'} :
-    {print:'Print certificate',export:'Download',payAgain:'Pay again',applyCorrection:'Apply for correction',title:'Sohojkor — Payment details'};
+  const labels = bn ? {export:'ডাউনলোড',payAgain:'আবার পরিশোধ',applyCorrection:'সংশোধনের আবেদন',title:'সহজকর — পেমেন্টের বিবরণ'} :
+    {export:'Download',payAgain:'Pay again',applyCorrection:'Apply for correction',title:'Sohojkor — Payment details'};
 
   // The existing shared modal owns the action footer. The receipt supplies its controls.
   const receiptActions = receivedNotificationActions ? (
@@ -200,7 +179,7 @@ export const ReceiptView: React.FC<ReceiptViewProps> = ({ receipt, lookupReferen
       {canViewCertificate&&<button type="button" aria-label={labels.export} title={labels.export} className="receipt-view__action receipt-view__action--secondary receipt-view__action--icon-mobile" disabled={downloading} onClick={downloadCertificate}>
         <Download size={18} aria-hidden="true"/><span className="receipt-view__action-label">{labels.export}</span>
       </button>}
-      {/* Notification certificate footer excludes Print and Pay Again. Other certificate contexts retain their existing actions. */}
+      {/* Notification certificate footer excludes Pay Again. Other certificate contexts retain their existing actions. */}
       <button type="button" data-testid="receipt-apply-correction" className="receipt-view__action receipt-view__action--primary" onClick={receivedNotificationActions.onCorrection}>
         <FilePenLine size={18} aria-hidden="true"/><span>{labels.applyCorrection}</span>
       </button>
@@ -211,7 +190,6 @@ export const ReceiptView: React.FC<ReceiptViewProps> = ({ receipt, lookupReferen
       canViewCertificate={canViewCertificate}
       downloading={downloading}
       onDownload={downloadCertificate}
-      onPrint={printDocument}
       language={language}
     />
   ) : (
@@ -222,16 +200,12 @@ export const ReceiptView: React.FC<ReceiptViewProps> = ({ receipt, lookupReferen
         className="receipt-view__action receipt-view__action--secondary receipt-view__action--icon-mobile receipt-view__restart"
         onClick={onNewPayment}><Plus size={18} aria-hidden="true" /><span className="receipt-view__action-label">{bn ? 'নতুন পেমেন্ট' : 'New payment'}</span></button>}
       <div className="receipt-view__action-group">
-        {canViewCertificate && <>
+        {canViewCertificate && (
           <button type="button" aria-label={labels.export} title={labels.export} className="receipt-view__action receipt-view__action--secondary receipt-view__action--icon-mobile"
             disabled={downloading} onClick={downloadCertificate}>
             <Download size={18} aria-hidden="true" /><span className="receipt-view__action-label">{labels.export}</span>
           </button>
-          <button type="button" aria-label={labels.print} title={labels.print} className="receipt-view__action receipt-view__action--secondary receipt-view__action--icon-mobile"
-            disabled={downloading} onClick={printDocument}>
-            <Printer size={18} aria-hidden="true"/><span className="receipt-view__action-label">{labels.print}</span>
-          </button>
-        </>}
+        )}
         {showReceiptTransactionActions ? <>
           <button type="button" data-testid={payAgainTestId} data-receipt-action="pay-again"
             className="receipt-view__action receipt-view__action--secondary receipt-view__action--icon-mobile"

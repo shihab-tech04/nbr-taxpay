@@ -4,6 +4,7 @@ import {loadTaxpayerRegistrationProfile} from '../../../services/taxpayerRegistr
 import type {TaxpayerTinProfile} from '../../../contracts/taxpayerTinProfile';
 import {useAccountIdentity} from '../../../services/accountIdentity';
 import {activePreviewSession} from '../../../services/previewAccountSession';
+import {isOfflinePreviewRuntime, readOfflinePreviewId} from '../../../services/tax-state/helpers';
 import {sampleTinForUserNumber} from '../../../data/sampleTinSuggestions';
 import {lookupSampleTaxpayer} from '../../../services/sampleTaxpayerLookup';
 import type {Language} from '../../../types/tax';
@@ -20,6 +21,7 @@ export interface GiftTaxRegistrationState {
   ownName: string;
   ownPayerName: string;
   profileLoading: boolean;
+  donorIdentityLoading: boolean;
   setOwnDonorAutoFilled: (
     setAdded: React.Dispatch<React.SetStateAction<PartyMap>>,
     setTinInput: React.Dispatch<React.SetStateAction<{donor: string; donee: string}>>,
@@ -40,7 +42,11 @@ export function useGiftTaxRegistration(options: {
   const {signedIn, language, previewAccount, recovered, onClose, setAdded, setTinInput, setEditing} = options;
   const {user, loading: identityLoading} = useAccountIdentity();
   const previewSession = signedIn && !identityLoading && !user ? activePreviewSession() : null;
-  const ownPreview = previewAccount && previewSession?.profileId === previewAccount.id ? previewAccount : null;
+  const offlinePreview =
+    signedIn && !identityLoading && !user && isOfflinePreviewRuntime() && previewAccount && readOfflinePreviewId() === previewAccount.id
+      ? previewAccount
+      : null;
+  const ownPreview = (previewAccount && previewSession?.profileId === previewAccount.id ? previewAccount : null) ?? offlinePreview;
   const ownerKey =
     signedIn && !identityLoading
       ? (user?.id ?? (ownPreview && previewSession ? 'preview:' + previewSession.profileId + ':' + previewSession.paymentSessionId : null))
@@ -93,11 +99,13 @@ export function useGiftTaxRegistration(options: {
   const sampleIdentity = sampleAlias ? lookupSampleTaxpayer(sampleAlias) : null;
   const ownName = ownPreview ? (sampleIdentity ? (language === 'bn' ? sampleIdentity.nameBn : sampleIdentity.nameEn) : '') : (ownProfile?.taxpayerName ?? '');
   const ownPayerName = ownProfile?.taxpayerName ?? (ownPreview ? (language === 'bn' ? ownPreview.nameBn : ownPreview.nameEn) : ownName);
-  const profileLoading = signedIn && (identityLoading || Boolean(ownerKey && (!registration || registration.owner !== ownerKey || registration.status === 'loading')));
+  const registrationLoading = Boolean(ownerKey && (!registration || registration.owner !== ownerKey || registration.status === 'loading'));
+  const profileLoading = signedIn && (identityLoading || registrationLoading);
+  const donorIdentityLoading = signedIn && (identityLoading || (!ownPreview && registrationLoading));
 
   const ownDonorAutoFilledForOwner = useRef<string | null>(null);
   useLayoutEffect(() => {
-    if (!ownTin || !ownName || recovered || profileLoading) return;
+    if (!ownTin || !ownName || recovered || donorIdentityLoading) return;
     const autoFillKey = ownerKey ?? ownTin;
     if (ownDonorAutoFilledForOwner.current !== autoFillKey) {
       ownDonorAutoFilledForOwner.current = autoFillKey;
@@ -111,7 +119,7 @@ export function useGiftTaxRegistration(options: {
       return;
     }
     setAdded((current) => (current.donor?.tin === ownTin && current.donor.name !== ownName ? {...current, donor: {tin: ownTin, name: ownName}} : current));
-  }, [ownerKey, ownTin, ownName, recovered, profileLoading, setAdded, setTinInput, setEditing]);
+  }, [ownerKey, ownTin, ownName, recovered, donorIdentityLoading, setAdded, setTinInput, setEditing]);
 
   return {
     user,
@@ -123,5 +131,6 @@ export function useGiftTaxRegistration(options: {
     ownName,
     ownPayerName,
     profileLoading,
+    donorIdentityLoading,
   };
 }

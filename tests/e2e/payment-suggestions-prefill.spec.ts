@@ -4,7 +4,7 @@ import { enterTaxPayService, openLegacyTaxServiceChoice } from './pay-tax-entry-
 
 async function startOwnPayment(page: Page, user: 'user1' | 'user2', service: 'TAX_WITH_RETURN' | 'OTHER_TAX_PAYMENT') {
   await page.goto('/?action=taxpayer_login');
-  const login = page.getByRole('dialog', { name: 'Login to your sohojkor account' });
+  const login = page.getByRole('dialog', { name: 'Log In to your Shohojkor Account' });
   await login.getByLabel('TIN',{exact:true}).fill(testLoginTin(user));
   await login.getByLabel('Password', { exact: true }).fill(user);
   await login.getByRole('button', { name: 'Login' }).click();

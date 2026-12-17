@@ -150,7 +150,7 @@ export const GuestPaymentStep4Result: React.FC<GuestPaymentStep4ResultProps> = (
                 </div>
                 <div className="walkin-postpayment-login__actions">
                   <UiButton className="walkin-postpayment-login__signin" onClick={onWalkInSignIn}>
-                    {language === 'bn' ? 'লগইন' : 'Log in'} <ArrowRight size={16} aria-hidden="true" />
+                    {language === 'bn' ? 'লগইন' : 'Login'} <ArrowRight size={16} aria-hidden="true" />
                   </UiButton>
                   <UiButton variant="outline" className="walkin-postpayment-login__skip" onClick={() => onSetSkipPostPaymentLogin(true)}>
                     {language === 'bn' ? 'লগইন ছাড়াই চালিয়ে যান' : 'Continue without login'}

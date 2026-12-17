@@ -166,7 +166,7 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
     addParty,
   } = partyState;
 
-  const {user, identityLoading, ownPreview, ownProfile, ownTin, ownName, ownPayerName, profileLoading} = useGiftTaxRegistration({
+  const {user, identityLoading, ownPreview, ownProfile, ownTin, ownName, ownPayerName, profileLoading, donorIdentityLoading} = useGiftTaxRegistration({
     signedIn,
     language,
     previewAccount,
@@ -779,13 +779,13 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
           workspace(
             'gift-tax-entry-form',
             <>
-              {signedIn && profileLoading && <p role="status" className="gift-tax-lookup-notice">{t('Loading your donor profile…', 'দাতার প্রোফাইল লোড হচ্ছে…')}</p>}
-              {signedIn && !profileLoading && !ownTin && !ownDonor && (
+              {signedIn && donorIdentityLoading && <p role="status" className="gift-tax-lookup-notice">{t('Loading your donor profile…', 'দাতার প্রোফাইল লোড হচ্ছে…')}</p>}
+              {signedIn && !donorIdentityLoading && !ownTin && !ownDonor && (
                 <p className="gift-tax-lookup-notice" role="status">
                   {t('Your linked donor profile is unavailable. Use the existing TIN search to review a sample record.', 'সংযুক্ত দাতা প্রোফাইল পাওয়া যায়নি। নমুনা তথ্য দেখতে বিদ্যমান টিআইএন অনুসন্ধান করুন।')}
                 </p>
               )}
-              {!(signedIn && profileLoading) && partyLookup('donor')}
+              {!(signedIn && donorIdentityLoading) && partyLookup('donor')}
               {doneeSectionVisible && partyLookup('donee')}
             </>,
             null,

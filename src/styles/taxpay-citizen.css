@@ -2691,8 +2691,10 @@
   width: min(100%, var(--taxpay-modal-width-login));
 }
 .taxpay-citizen-shell .taxpay-modal.received-payment-cards-modal {
-  width: min(100%, 640px);
+  width: min(100%, var(--taxpay-modal-width-standard-md, 720px));
+  max-width: var(--taxpay-modal-width-standard-md, 720px);
   max-height: min(94dvh, 860px);
+  border-radius: 20px;
 }
 .taxpay-citizen-shell .taxpay-modal.received-payment-cards-modal .taxpay-modal__header,
 .taxpay-citizen-shell .taxpay-modal.correction-request-details-modal .taxpay-modal__header {
@@ -2713,90 +2715,126 @@
   transform: translateY(-50%);
 }
 .taxpay-citizen-shell .taxpay-modal.received-payment-cards-modal .taxpay-modal__body {
-  padding: 1rem 1.25rem 1.25rem;
+  padding: 20px 24px 24px;
 }
-.taxpay-citizen-shell .taxpay-modal.received-payment-cards-modal [data-testid="received-payment-card-list"] {
-  display: grid;
-  gap: 0.875rem;
+.taxpay-citizen-shell .taxpay-modal.received-payment-cards-modal [data-testid="received-payment-card-list"],
+.taxpay-citizen-shell .taxpay-modal.received-payment-cards-modal .received-payment-cards-modal__stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 .taxpay-citizen-shell .taxpay-modal.received-payment-cards-modal [data-testid="received-payment-card-list"] > * {
   margin-top: 0;
 }
 .taxpay-citizen-shell .taxpay-modal.received-payment-cards-modal [data-testid="received-payment-card"] {
-  padding: 1.125rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid #e1e6ee;
+  border-radius: 8px;
+  background: #ffffff;
+}
+.taxpay-citizen-shell .taxpay-modal.received-payment-cards-modal .received-payment-card__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+.taxpay-citizen-shell .taxpay-modal.received-payment-cards-modal .received-payment-card__title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: #0f172a;
+}
+.taxpay-citizen-shell .taxpay-modal.received-payment-cards-modal .received-payment-card__amount {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: #0f172a;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.taxpay-citizen-shell .taxpay-modal.received-payment-cards-modal .received-payment-card__meta {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 24px;
+}
+.taxpay-citizen-shell .taxpay-modal.received-payment-cards-modal .received-payment-card__field {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.taxpay-citizen-shell .taxpay-modal.received-payment-cards-modal .received-payment-card__field--full {
+  grid-column: 1 / -1;
+}
+.taxpay-citizen-shell .taxpay-modal.received-payment-cards-modal .received-payment-card__label {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.4;
+  color: #475569;
+}
+.taxpay-citizen-shell .taxpay-modal.received-payment-cards-modal .received-payment-card__value {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.45;
+  color: #0f172a;
+  overflow-wrap: anywhere;
 }
 .taxpay-citizen-shell .taxpay-modal.received-payment-cards-modal [data-testid="received-payment-card"] .received-payment-card__actions {
   display: flex;
   flex-wrap: nowrap;
   align-items: stretch;
   justify-content: flex-end;
-  gap: 8px;
+  gap: 10px;
   width: 100%;
+  padding-top: 12px;
+  border-top: 1px solid #e5eaf2;
 }
 .taxpay-citizen-shell .taxpay-modal.received-payment-cards-modal [data-testid="received-payment-card"] .receipt-view__action {
   flex: 0 0 auto;
-  min-height: 40px;
+  min-height: 44px;
   min-width: 0;
-  padding: 0.5rem 1rem;
+  padding: 0.55rem 1rem;
   font-size: 14px;
+  font-weight: 600;
   white-space: nowrap;
-}
-/* Desktop notification density: keep the approved four-card viewport
-   without reducing readable type, removing fields or changing mobile cards. */
-@media (min-width: 901px) {
-  .taxpay-citizen-shell .taxpay-modal.received-payment-cards-modal .taxpay-modal__body {
-    padding-block: 12px;
-  }
-  .taxpay-citizen-shell .taxpay-modal.received-payment-cards-modal [data-testid="received-payment-card-list"] {
-    gap: 8px;
-  }
-  .taxpay-citizen-shell .taxpay-modal.received-payment-cards-modal [data-testid="received-payment-card-list"] > div {
-    display: grid;
-    gap: 8px;
-  }
-  .taxpay-citizen-shell .taxpay-modal.received-payment-cards-modal [data-testid="received-payment-card"] {
-    display: grid;
-    gap: 4px;
-    margin-block: 0;
-    padding-block: 8px;
-  }
-  .taxpay-citizen-shell .taxpay-modal.received-payment-cards-modal [data-testid="received-payment-card"] > * {
-    margin-block: 0;
-  }
-  .taxpay-citizen-shell .taxpay-modal.received-payment-cards-modal [data-testid="received-payment-card"] > dl {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr) minmax(0, 1.25fr);
-    line-height: 1.4;
-  }
-  .taxpay-citizen-shell .taxpay-modal.received-payment-cards-modal [data-testid="received-payment-card"] .received-payment-card__actions {
-    padding-top: 0;
-  }
 }
 @media (max-width: 650px) {
   .taxpay-citizen-shell .taxpay-modal.received-payment-cards-modal {
     width: 100%;
     max-width: 100%;
     max-height: 100dvh;
+    border-radius: 18px 18px 0 0;
   }
   .taxpay-citizen-shell .taxpay-modal.received-payment-cards-modal .taxpay-modal__body {
-    padding: 0.875rem 0.875rem calc(1rem + env(safe-area-inset-bottom));
+    padding: 16px 16px calc(16px + env(safe-area-inset-bottom));
   }
   .taxpay-citizen-shell .taxpay-modal.received-payment-cards-modal [data-testid="received-payment-card"] {
-    padding: 1rem;
+    padding: 16px;
+  }
+  .taxpay-citizen-shell .taxpay-modal.received-payment-cards-modal [data-testid="received-payment-card"] .received-payment-card__actions {
+    gap: 8px;
   }
   .taxpay-citizen-shell .taxpay-modal.received-payment-cards-modal [data-testid="received-payment-card"] .receipt-view__action {
-    flex: 0 1 auto;
+    flex: 1 1 0;
     width: auto;
     min-height: 44px;
-    padding: 0.45rem 0.85rem;
+    padding: 0.5rem 0.75rem;
     font-size: 14px;
-    white-space: nowrap;
+    white-space: normal;
     text-align: center;
   }
 }
 @media (max-width: 430px) {
   .taxpay-citizen-shell .taxpay-modal.received-payment-cards-modal [data-testid="received-payment-card"] .receipt-view__action {
-    flex: 0 1 auto;
-    width: auto;
     padding-inline: 0.5rem;
     white-space: normal;
     overflow-wrap: anywhere;
@@ -2805,6 +2843,19 @@
     min-width: 0;
     white-space: normal;
     overflow-wrap: anywhere;
+  }
+}
+@media (max-width: 350px) {
+  .taxpay-citizen-shell .taxpay-modal.received-payment-cards-modal .received-payment-card__meta {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  .taxpay-citizen-shell .taxpay-modal.received-payment-cards-modal [data-testid="received-payment-card"] .received-payment-card__actions {
+    flex-direction: column;
+  }
+  .taxpay-citizen-shell .taxpay-modal.received-payment-cards-modal [data-testid="received-payment-card"] .receipt-view__action {
+    flex: 0 0 auto;
+    width: 100%;
   }
 }
 /* First-login notice action uses the shared modal footer, not payment-step

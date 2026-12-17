@@ -93,7 +93,7 @@ const I18N = {
     retry: 'Retry', markRead: 'Mark all as viewed', viewed: 'Viewed', new: 'New', draft: 'Draft saved',
     draftCaption: 'No payment made.', settingsSaved: 'Preferences saved to your application account.',
     readSaved: 'Notification viewing status saved to your account.', saveFailed: 'Could not save. Please retry.',
-    logout: 'Log out', logoutFailed: 'Log out failed. Your account may still be logged in.',
+    logout: 'Logout', logoutFailed: 'Logout failed. Your account may still be logged in.',
     loggedOut: 'Logged out of this browser session.', accountAccess: 'Account login', exitDemo: 'Exit workspace',
     english: 'English', bangla: 'বাংলা', off: 'In-app notifications are currently turned off for this account.',
     consent: 'Changes apply to this account only.'

@@ -46,6 +46,7 @@ export interface User1OverviewSectionProps {
     retry: () => void;
   };
   previewAccountId: string | undefined;
+  ownerTin?: string;
   savedDraftCount: number | null;
   onSavedDraftCountChange: (count: number | null) => void;
   draftHelpVisible: boolean;
@@ -76,6 +77,7 @@ export const User1OverviewSection: React.FC<User1OverviewSectionProps> = ({
   authorizedPreviewScenario,
   recordedCorrections,
   previewAccountId,
+  ownerTin = DEMO_USERS.user1.tin,
   savedDraftCount,
   onSavedDraftCountChange,
   draftHelpVisible,
@@ -96,13 +98,13 @@ export const User1OverviewSection: React.FC<User1OverviewSectionProps> = ({
 
   const completedPayments = overviewCompletedRows.length;
   const hasItemizedAccountAllocations =
-    projectDashboardChartRecords(dashboardChartRecords, year, 'recorded', savedTagPeople, DEMO_USERS.user1.tin).totalMinor > 0n;
+    projectDashboardChartRecords(dashboardChartRecords, year, 'recorded', savedTagPeople, ownerTin).totalMinor > 0n;
   const overviewProjection = projectDashboardChartRecords(
     dashboardChartRecords,
     year,
     overviewSource,
     savedTagPeople,
-    DEMO_USERS.user1.tin,
+    ownerTin,
   );
   const overviewHasAmount = !(overviewSource === 'recorded' && sqlLoadError) && overviewProjection.totalMinor > 0n;
   const overviewServiceNames: Record<DashboardChartService, string> = {
@@ -143,7 +145,7 @@ export const User1OverviewSection: React.FC<User1OverviewSectionProps> = ({
   const openSavedDrafts = () => {
     onSelectFollowupTab('drafts');
     const list = document.getElementById('taxpayer-dashboard-draft-section');
-    if (list && previewAccountId === 'user1' && activePreviewSession()?.profileId === 'user1') {
+    if (list && previewAccountId && activePreviewSession()?.profileId === previewAccountId) {
       list.scrollIntoView({ behavior: 'smooth', block: 'start' });
       list.focus({ preventScroll: true });
     } else {
@@ -378,7 +380,7 @@ export const User1OverviewSection: React.FC<User1OverviewSectionProps> = ({
           records={dashboardChartRecords}
           people={savedTagPeople}
           year={year}
-          ownerTin={DEMO_USERS.user1.tin}
+          ownerTin={ownerTin}
           language={language}
           loadState={overviewSource === 'recorded' ? (sqlLoadError ? 'error' : sqlLoading ? 'loading' : 'ready') : 'ready'}
           sourceLoadError={overviewSource === 'recorded' && sqlLoadError}

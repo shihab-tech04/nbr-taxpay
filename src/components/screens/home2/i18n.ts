@@ -3,7 +3,7 @@ export type Lang = 'en' | 'bn'
 const en = {
   meta: { title: 'Sohojkor · Income tax payments' },
   nav: { home: 'Home', guide: 'User guide', guideShort: 'Guide', report: 'Report', help: 'Help' },
-  login: 'Log in',
+  login: 'Login',
   langSwitch: 'বাংলা',
   langSwitchLabel: 'বাংলা · Switch to Bangla',
   eyebrow: 'Income tax, simplified',

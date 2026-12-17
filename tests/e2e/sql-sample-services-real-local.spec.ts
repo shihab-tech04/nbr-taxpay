@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 
 const signIn = async (page: import('@playwright/test').Page, userId: string) => {
   await page.goto('/?action=taxpayer_login');
-  const dialog = page.getByRole('dialog', { name: 'Login to your sohojkor account' });
+  const dialog = page.getByRole('dialog', { name: 'Log In to your Shohojkor Account' });
   await dialog.locator('#taxpayer-login-user-id').fill(testLoginTin(userId));
   await dialog.getByLabel('Password', { exact: true }).fill(userId);
   await dialog.getByRole('button', { name: 'Login' }).click();

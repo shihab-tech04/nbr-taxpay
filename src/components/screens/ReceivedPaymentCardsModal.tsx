@@ -47,6 +47,7 @@ type Props={
   currentActor?:ReceivedPaymentActorContext;
   onDismiss:(shown:readonly string[])=>void;
   busy?:boolean;
+  allowEmpty?:boolean;
   externalError?:string;
   onRetryExternal?:()=>void;
   /** Authenticated results must be server-authorized. Preview samples are built
@@ -59,7 +60,7 @@ type Props={
 /** Shared list-to-certificate UI. Mount with an owner-specific key, using the
  * complete scoped feed and the existing authorized report/correction handlers.
  * No account/SQL access or notice acknowledgement is invented by this view. */
-export function ReceivedPaymentCardsModal({language,cards,certificateAudience,currentActor,onDismiss,loadRecipientCertificate,onReport,onCorrection,busy=false,externalError='',onRetryExternal}:Props){
+export function ReceivedPaymentCardsModal({language,cards,certificateAudience,currentActor,onDismiss,loadRecipientCertificate,onReport,onCorrection,busy=false,allowEmpty=false,externalError='',onRetryExternal}:Props){
   const bn=language==='bn';
   const tr=(en:string,translated:string)=>bn?translated:en;
   const [active,setActive]=useState<ReceivedPaymentCard|null>(null);
@@ -151,9 +152,11 @@ export function ReceivedPaymentCardsModal({language,cards,certificateAudience,cu
       if(revision===request.current)setError(tr('The certificate could not be verified. Please retry.','সনদ যাচাই করা যায়নি। আবার চেষ্টা করুন।'));
     }finally{if(revision===request.current)setLoading(false);}
   };
-  if(!cards.length&&!active)return null;
+  if(!cards.length&&!active&&!allowEmpty)return null;
   const count=new Intl.NumberFormat(bn?'bn-BD':'en-BD').format(cards.length);
-  const listSummary=cards.every(card=>card.completed)
+  const listSummary=cards.length===0
+    ?tr('No received payments recorded for this account yet.','এই অ্যাকাউন্টে এখনো কোনো প্রাপ্ত পেমেন্ট নেই।')
+    :cards.every(card=>card.completed)
     ?cards.length===1?tr('A payment has been made on your behalf.','আপনার পক্ষ থেকে একটি পেমেন্ট করা হয়েছে।')
       :tr(count+' payments have been made on your behalf.','আপনার পক্ষ থেকে '+count+'টি পেমেন্ট করা হয়েছে।')
     :cards.length===1&&cards[0].rows.every(row=>row.paymentStatus==='SIMULATED_INITIATED')?tr('A payment has been initiated on your behalf.','আপনার পক্ষ থেকে একটি পেমেন্ট শুরু হয়েছে।')
@@ -165,30 +168,36 @@ export function ReceivedPaymentCardsModal({language,cards,certificateAudience,cu
     closeIconLabel={tr('Close modal','বন্ধ করুন')} hideFooter={caseTarget?false:!active||(!receipt&&!unavailable)} footer={caseTarget?<div className="receipt-view__actions receipt-view__actions--unified"><UiButton variant="outline" aria-label={tr('Cancel','বাতিল করুন')} title={tr('Cancel','বাতিল করুন')} className="receipt-view__action receipt-view__action--secondary receipt-view__action--icon-mobile" onClick={()=>setCaseTarget(null)}><X size={18} aria-hidden="true"/><span className="receipt-view__action-label">{tr('Cancel','বাতিল করুন')}</span></UiButton><UiButton className="receipt-view__action receipt-view__action--primary" disabled={busy||!caseEventId} onClick={()=>{const row=caseTarget.card.rows.find(row=>row.eventId===caseEventId);if(row)dispatchCase(row,caseTarget.kind);}}>{tr('Continue','চালিয়ে যান')}</UiButton></div>:unavailable&&active?<div className="receipt-view__actions receipt-view__actions--unified">{activeCanReport&&<UiButton variant="outline" disabled={busy} aria-label={tr('Report payment','পেমেন্ট রিপোর্ট করুন')} title={tr('Report payment','পেমেন্ট রিপোর্ট করুন')} className="receipt-view__action receipt-view__action--secondary receipt-view__action--icon-mobile" onClick={()=>chooseCase(active,'report')}><Flag size={18} aria-hidden="true"/><span className="receipt-view__action-label">{tr('Report payment','পেমেন্ট রিপোর্ট করুন')}</span></UiButton>}<UiButton disabled={busy} className="receipt-view__action receipt-view__action--primary" onClick={()=>chooseCase(active,'correction')}><FilePenLine size={18} aria-hidden="true"/><span>{tr('Apply for correction','সংশোধনের আবেদন')}</span></UiButton></div>:<></>}>
     {externalError&&<div role="alert" className="flex flex-wrap items-center justify-between gap-2 text-sm text-taxpay-error"><span>{externalError}</span>{onRetryExternal&&<UiButton variant="outline" className="receipt-view__action receipt-view__action--secondary" onClick={onRetryExternal}>{tr('Retry','আবার চেষ্টা করুন')}</UiButton>}</div>}
     {busy&&<p role="status">{tr('Confirming dismissal…','নিশ্চিত করা হচ্ছে…')}</p>}
-     {caseTarget?<fieldset className="space-y-3" data-testid="received-payment-case-target"><legend className="mb-3 font-semibold">{tr('Select the payment item for this request','এই অনুরোধের জন্য পেমেন্ট আইটেম নির্বাচন করুন')}</legend>{caseTarget.card.rows.map(row=><label key={row.eventId} data-recipient-event-id={row.eventId} className="flex cursor-pointer items-start gap-3 rounded-lg border border-taxpay-border p-3"><input type="radio" name="received-payment-case-target" checked={caseEventId===row.eventId} onChange={()=>setCaseEventId(row.eventId)}/><span className="min-w-0 flex-1 space-y-1 text-sm"><span className="block font-semibold">{caseHead(row)}</span><span className="block">{formatReadableAssessmentYear(row.assessmentYear)} · {receivedPaymentNoticePresentation(row,language).amount}</span></span></label>)}</fieldset>:!active?<div ref={list} className="space-y-3.5" data-testid="received-payment-card-list">
+     {caseTarget?<fieldset className="space-y-3" data-testid="received-payment-case-target"><legend className="mb-3 font-semibold">{tr('Select the payment item for this request','এই অনুরোধের জন্য পেমেন্ট আইটেম নির্বাচন করুন')}</legend>{caseTarget.card.rows.map(row=><label key={row.eventId} data-recipient-event-id={row.eventId} className="flex cursor-pointer items-start gap-3 rounded-lg border border-taxpay-border p-3"><input type="radio" name="received-payment-case-target" checked={caseEventId===row.eventId} onChange={()=>setCaseEventId(row.eventId)}/><span className="min-w-0 flex-1 space-y-1 text-sm"><span className="block font-semibold">{caseHead(row)}</span><span className="block">{formatReadableAssessmentYear(row.assessmentYear)} · {receivedPaymentNoticePresentation(row,language).amount}</span></span></label>)}</fieldset>:!active?<div ref={list} className="received-payment-cards-modal__list" data-testid="received-payment-card-list">
       <p className="text-[14px] text-[#475569]" data-testid="received-payment-card-summary">{listSummary}</p>
-      <div className="space-y-3.5">
-        {cards.map(card=>{
-          const eligible=isReportEligible(card);
-          return <ReceivedPaymentCardItem
-            key={card.paymentId}
-            paymentId={card.paymentId}
-            title={category(card)}
-            amountLabel={formatCardAmountMinor(card.amountMinor,language)}
-            facilitatedByLabel={card.payerName??tr('Not available','পাওয়া যায়নি')}
-            assessmentYearLabel={card.assessmentYears.length>0?card.assessmentYears.map(formatReadableAssessmentYear).join(', '):tr('Not available','পাওয়া যায়নি')}
-            dateTime={card.createdAt}
-            dateTimeLabel={formatUiDateTime(card.createdAt,language,{timeZone:'Asia/Dhaka'})}
-            language={language}
-            canReport={eligible}
-            busy={busy}
-            onReport={eligible?()=>chooseCase(card,'report'):undefined}
-            onViewCertificate={()=>{triggerId.current=card.paymentId;void open(card);}}
-            reportButtonRef={element=>{if(element)triggers.current.set(card.paymentId+':report',element);else triggers.current.delete(card.paymentId+':report');}}
-            viewButtonRef={element=>{if(element)triggers.current.set(card.paymentId,element);else triggers.current.delete(card.paymentId);}}
-          />;
-        })}
-      </div>
+      {cards.length===0?(
+        <div role="status" data-testid="received-payment-empty-state" className="rounded-[8px] border border-taxpay-border bg-[#fafbfd] p-6 text-center text-[14px] text-[#475569]">
+          {tr('When someone pays tax on your behalf, the received payment will appear here.','আপনার পক্ষে কেউ কর পরিশোধ করলে প্রাপ্ত পেমেন্টটি এখানে দেখা যাবে।')}
+        </div>
+      ):(
+        <div className="received-payment-cards-modal__stack">
+          {cards.map(card=>{
+            const eligible=isReportEligible(card);
+            return <ReceivedPaymentCardItem
+              key={card.paymentId}
+              paymentId={card.paymentId}
+              title={category(card)}
+              amountLabel={formatCardAmountMinor(card.amountMinor,language)}
+              facilitatedByLabel={card.payerName??tr('Not available','পাওয়া যায়নি')}
+              assessmentYearLabel={card.assessmentYears.length>0?card.assessmentYears.map(formatReadableAssessmentYear).join(', '):tr('Not available','পাওয়া যায়নি')}
+              dateTime={card.createdAt}
+              dateTimeLabel={formatUiDateTime(card.createdAt,language,{timeZone:'Asia/Dhaka'})}
+              language={language}
+              canReport={eligible}
+              busy={busy}
+              onReport={eligible?()=>chooseCase(card,'report'):undefined}
+              onViewCertificate={()=>{triggerId.current=card.paymentId;void open(card);}}
+              reportButtonRef={element=>{if(element)triggers.current.set(card.paymentId+':report',element);else triggers.current.delete(card.paymentId+':report');}}
+              viewButtonRef={element=>{if(element)triggers.current.set(card.paymentId,element);else triggers.current.delete(card.paymentId);}}
+            />;
+          })}
+        </div>
+      )}
     </div>:<div ref={content}>
       {loading&&<p role="status">{tr('Verifying certificate…','সনদ যাচাই করা হচ্ছে…')}</p>}
       {error&&<div role="alert" className="space-y-3"><p>{error}</p><UiButton variant="outline" className="receipt-view__action receipt-view__action--secondary" onClick={()=>void open(active)}>{tr('Retry','আবার চেষ্টা করুন')}</UiButton></div>}

@@ -80,8 +80,10 @@ test('payer history displays and searches the original receipt and certificate r
    assert.ok(history.includes(expression),expression);
  for(const expression of ['entry.receipt.challanNo','SK-PC-'])
    assert.ok(references.includes(expression),expression);
- for(const expression of ['canViewCertificate','downloadUniversalCertificate(receipt,paperRef.current)','printUniversalCertificate(receipt,paperRef.current,certificateModelOverride)'])
+ const exportEngine=read('src/services/universalCertificateExport.ts');
+ for(const expression of ['canViewCertificate','downloadUniversalCertificate(receipt,paperRef.current)'])
    assert.ok(receipt.includes(expression),expression);
+ assert.ok(exportEngine.includes('export async function printUniversalCertificate'), 'printUniversalCertificate');
 });
 
 test('ledger, Activity and Beneficiaries share one column-driven data renderer with preserved actions',()=>{

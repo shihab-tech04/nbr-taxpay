@@ -6,6 +6,7 @@ import { maskTinForDisplay } from '../../services/tinDisplay';
 import { maskLookupDisplayName } from '../../utils/nameMask';
 import { resolveTinSearchActionState } from '../../utils/tinLookupState';
 import { TaxpayerIdentityDetailCard } from './TaxpayerIdentityCard';
+import { SegmentedTinInput } from './SegmentedTinInput';
 
 /**
  * Shared TaxPay TIN → taxpayer-name entry pattern.
@@ -78,8 +79,6 @@ export function TaxpayerTinLookup({
   const searchRowRef = useRef<HTMLDivElement>(null);
   const suggestionsRef = useRef<HTMLDivElement>(null);
   const [showSuggestions, setShowSuggestions] = useState(false);
-  const [activeDigit, setActiveDigit] = useState<number | null>(null);
-  const pointerDigitRef = useRef<number | null>(null);
   const [suggestionLayout, setSuggestionLayout] = useState<{top: number; left: number; width: number; maxHeight: number; inDialog: boolean} | null>(null);
   // After choosing a suggestion or using the clear X, keep keyboard focus on
   // the field without reopening the menu in the very same focus event.
@@ -165,98 +164,59 @@ export function TaxpayerTinLookup({
         </button>}
       </div>
       <div ref={searchRowRef} className="taxpayer-tin-lookup__search-row taxpay-taxpayer-row__tin-search tin-lookup__row">
-        <div className={['taxpayer-tin-lookup__tin-entry', 'taxpay-taxpayer-row__tin-entry', segmented ? 'taxpayer-tin-lookup__tin-entry--segmented' : '', segmented && directDigitEdit ? 'taxpayer-tin-lookup__tin-entry--direct-edit' : ''].filter(Boolean).join(' ')}
-          data-testid={segmented ? segmentsTestId ?? 'taxpayer-tin-digits' : undefined}
-          style={segmented ? ({'--taxpay-tin-digit-count': maxTinLength} as React.CSSProperties) : undefined}
-          onPointerDown={event => {
-            if (!directDigitEdit || locked || event.button !== 0) return;
-            const input = tinRef.current;
-            if (!input) return;
-            // Prevent the transparent full-width input from resetting the
-            // selection after the user explicitly chooses a digit cell.
-            event.preventDefault();
-            const cells = Array.from(event.currentTarget.querySelectorAll(':scope > span'));
-            // On narrow phones the 12 visible cells wrap to two rows of
-            // six: X-only matching aliases digit 7 to digit 1.
-            const hit = cells.findIndex(cell => {
-              const rect = cell.getBoundingClientRect();
-              return event.clientX >= rect.left && event.clientX <= rect.right &&
-                event.clientY >= rect.top && event.clientY <= rect.bottom;
-            });
-            const index = Math.min(hit < 0 ? maxTinLength - 1 : hit, tin.length);
-            pointerDigitRef.current = index;
-            input.focus();
-            input.setSelectionRange(index, index < tin.length ? index + 1 : index);
-            setActiveDigit(Math.min(index, maxTinLength - 1));
+        <SegmentedTinInput
+          inputRef={tinRef}
+          id={tinId}
+          inputTestId={inputTestId}
+          segmentsTestId={segmentsTestId ?? 'taxpayer-tin-digits'}
+          maxLength={maxTinLength}
+          segmented={segmented}
+          directDigitEdit={directDigitEdit}
+          value={tin}
+          required={requiredTin}
+          autoFocus={autofocusTin}
+          readOnly={readonlyTin}
+          disabled={disabled}
+          role={validSuggestions.length ? 'combobox' : undefined}
+          ariaAutocomplete={validSuggestions.length ? 'list' : undefined}
+          ariaControls={validSuggestions.length ? tinId + '-suggestions' : undefined}
+          ariaExpanded={validSuggestions.length ? showSuggestions : undefined}
+          ariaInvalid={invalidTin || undefined}
+          ariaDescribedBy={tinDescribedBy || undefined}
+          placeholder={tinPlaceholder ?? (bn ? '১২ সংখ্যার টিআইএন' : '12-digit TIN')}
+          onFocus={() => {
+            // Entering a fresh Add beneficiary modal must NOT expose all TINs.
+            if (suppressNextFocusOpen.current) suppressNextFocusOpen.current = false;
           }}
-          onPointerUp={() => {
-            // Mobile emulation may move the native caret during pointerup.
-            // Reassert the chosen cell after the browser processes the pointer.
-            const index = pointerDigitRef.current;
-            pointerDigitRef.current = null;
-            if (!directDigitEdit || locked || index === null) return;
-            const input = tinRef.current;
-            if (!input) return;
-            input.setSelectionRange(index, index < tin.length ? index + 1 : index);
-            setActiveDigit(Math.min(index, maxTinLength - 1));
+          onPasteDigits={(pasted) => {
+            if (directDigitEdit && pasted.length === maxTinLength) {
+              setShowSuggestions(false);
+            }
           }}
-          onPointerCancel={() => { pointerDigitRef.current = null; }}>
-          {segmented && Array.from({length: maxTinLength}, (_, index) => <span key={index}
-            className={[index < tin.length ? 'is-filled' : '', directDigitEdit && activeDigit === index ? 'is-active' : ''].filter(Boolean).join(' ')} aria-hidden="true">{tin[index] ?? ''}</span>)}
-          <input ref={tinRef} id={tinId} data-testid={inputTestId} type="text" inputMode="numeric" autoComplete="off"
-            maxLength={maxTinLength} value={tin} required={requiredTin} autoFocus={autofocusTin}
-            readOnly={readonlyTin} disabled={disabled} aria-readonly={readonlyTin || undefined}
-            role={validSuggestions.length ? 'combobox' : undefined} aria-autocomplete={validSuggestions.length ? 'list' : undefined}
-            aria-controls={validSuggestions.length ? tinId + '-suggestions' : undefined}
-            aria-expanded={validSuggestions.length ? showSuggestions : undefined}
-            onFocus={() => {
-              // Entering a fresh Add beneficiary modal must NOT expose all TINs.
-              if (suppressNextFocusOpen.current) suppressNextFocusOpen.current = false;
-              if (directDigitEdit) setActiveDigit(Math.min(tinRef.current?.selectionStart ?? tin.length, maxTinLength - 1));
-            }}
-            onBlur={() => { if (directDigitEdit) setActiveDigit(null); }}
-            onKeyUp={event => {
-              if (directDigitEdit) setActiveDigit(Math.min(event.currentTarget.selectionStart ?? tin.length, maxTinLength - 1));
-            }}
-            onPaste={event => {
-              if (!directDigitEdit || locked) return;
-              const pasted = event.clipboardData.getData('text').replace(/\D/g, '');
-              if (pasted.length === maxTinLength) {
-                event.preventDefault();
-                change(pasted);
-                setShowSuggestions(false);
-                setActiveDigit(maxTinLength - 1);
-              }
-            }}
-            onKeyDown={event => {
-              if (event.key === 'Escape' && showSuggestions) {
-                event.preventDefault();
-                event.stopPropagation(); // Dismiss the dropdown, not its parent payment modal.
-                setShowSuggestions(false);
-              }
-              if (event.key === 'ArrowDown' && showSuggestions) {
-                event.preventDefault();
-                suggestionsRef.current?.querySelector<HTMLButtonElement>('[role="option"]')?.focus();
-              }
-              if (event.key === 'Enter' && submitOnEnter && searchReady) {
-                event.preventDefault();
-                setShowSuggestions(false);
-                onSearch();
-              }
-            }}
-            aria-invalid={invalidTin || undefined} aria-describedby={tinDescribedBy || undefined}
-            placeholder={tinPlaceholder ?? (bn ? '১২ সংখ্যার টিআইএন' : '12-digit TIN')}
-            onChange={event => {
-              const next = event.target.value.replace(/\D/g, '').slice(0, maxTinLength);
-              change(next);
-              if (directDigitEdit) setActiveDigit(Math.min(event.target.selectionStart ?? next.length, maxTinLength - 1));
-              // A full-length 12- or 13-digit TIN is ready for the separate Search action.
-              // Close the optional popup so it cannot cover that action in a
-              // narrow dialog; partial TINs still offer suggestions/keyboard use.
-              setShowSuggestions(Boolean(next && validSuggestions.length && next.length < maxTinLength));
-            }} />
-          
-        </div>
+          onKeyDown={event => {
+            if (event.key === 'Escape' && showSuggestions) {
+              event.preventDefault();
+              event.stopPropagation(); // Dismiss the dropdown, not its parent payment modal.
+              setShowSuggestions(false);
+            }
+            if (event.key === 'ArrowDown' && showSuggestions) {
+              event.preventDefault();
+              suggestionsRef.current?.querySelector<HTMLButtonElement>('[role="option"]')?.focus();
+            }
+            if (event.key === 'Enter' && submitOnEnter && searchReady) {
+              event.preventDefault();
+              setShowSuggestions(false);
+              onSearch();
+            }
+          }}
+          onChange={next => {
+            change(next);
+            // A full-length 12- or 13-digit TIN is ready for the separate Search action.
+            // Close the optional popup so it cannot cover that action in a
+            // narrow dialog; partial TINs still offer suggestions/keyboard use.
+            setShowSuggestions(Boolean(next && validSuggestions.length && next.length < maxTinLength));
+          }}
+        />
         {showInlineClear ? (
           <button type="button"
             className="tin-lookup__search taxpayer-tin-lookup__search taxpayer-tin-lookup__search--clear is-ready"

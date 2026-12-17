@@ -349,7 +349,9 @@ describe('Group 26 & 28 modal, card, and notification certificate footer contrac
     assert.match(receiptView, /receivedNotificationActions\.onReport/);
     assert.match(receiptView, /receivedNotificationActions\.onCorrection/);
     assert.match(receiptView, /ReceivedRegisterActionRow/);
-    assert.match(receiptView, /onClick=\{printDocument\}/);
+    assert.doesNotMatch(receiptView, /Print certificate/);
+    const exportEngine = readFileSync('src/services/universalCertificateExport.ts', 'utf8');
+    assert.match(exportEngine, /export async function printUniversalCertificate/);
 
     const registerSource = readFileSync('src/components/screens/ReceivedPaymentNoticeRegister.tsx', 'utf8');
     assert.match(registerSource, /ReceivedRegisterActionRow/);

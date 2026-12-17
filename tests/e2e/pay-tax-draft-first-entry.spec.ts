@@ -4,7 +4,7 @@ import { enterTaxPayService, openLegacyTaxServiceChoice } from './pay-tax-entry-
 
 test('signed-in Pay Tax offers saved drafts before original journey and restores the selected form', async ({ page }) => {
   await page.goto('/?action=taxpayer_login');
-  const login = page.getByRole('dialog', { name: 'Login to your sohojkor account' });
+  const login = page.getByRole('dialog', { name: 'Log In to your Shohojkor Account' });
   await login.getByLabel('TIN',{exact:true}).fill(testLoginTin('user28'));
   await login.getByLabel('Password', { exact: true }).fill('user28');
   await login.getByRole('button', { name: 'Login' }).click();
@@ -147,7 +147,7 @@ test('dashboard Pay Tax draft action typography uses body role in EN and BN at n
   test.skip(info.project.name !== 'desktop-1280', 'One session covers explicit mobile and desktop widths');
   test.setTimeout(120000);
   await page.goto('/?action=taxpayer_login');
-  const login = page.getByRole('dialog', {name: 'Login to your sohojkor account'});
+  const login = page.getByRole('dialog', {name: 'Log In to your Shohojkor Account'});
   await login.getByLabel('TIN',{exact:true}).fill(testLoginTin('user1'));
   await login.getByLabel('Password', {exact: true}).fill('user1');
   await login.getByRole('button', {name: 'Login'}).click();
