@@ -25,6 +25,9 @@ function demoTinForAccount(id: DemoUserId): string {
 }
 function resolveDemoAccountId(input: string): DemoUserId | null {
   const trimmed = input.trim();
+  // Accept only registered fictional aliases or an exact TIN. The shared lookup strips non-digits.
+  const alias = getDemoUser(trimmed.toLowerCase());
+  if (alias) return alias.id;
   if (!/^\d{12}$/.test(trimmed)) return null;
   const byTin = resolveDemoUserIdFromTin(trimmed);
   return byTin ? (getDemoUser(byTin)?.id ?? null) : null;
