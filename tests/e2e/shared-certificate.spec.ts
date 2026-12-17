@@ -1,3 +1,4 @@
+import { expectApprovedPaymentCertificate } from './approved-payment-certificate-checks';
 import { readFile } from 'node:fs/promises';
 import { test, expect } from '@playwright/test';
 
@@ -31,10 +32,8 @@ test('transaction-linked certificate uses the real TaxPay ReceiptView document',
  await expect(page.locator('.receipt-view__paper').getByRole('heading', {name:'Payment Certificate'})).toBeVisible();
  await expect(page.getByTestId('universal-certificate-header')).toBeVisible();
  await expect(page.getByTestId('certificate-simulation-disclaimer')).toHaveCount(0);
- await expect(page.getByTestId('certificate-record-type')).toContainText('Simulated payment');
+ await expectApprovedPaymentCertificate(page.getByTestId('payment-certificate-document'));
  await expect(page.getByRole('button',{name:/View receipt|Print receipt|View payment certificate/})).toHaveCount(0);
- await expect(page.getByTestId('universal-certificate-footer')).toContainText('not a government tax-credit certificate');
- await expect(page.getByTestId('universal-certificate-footer')).toContainText('No Treasury scroll issued');
  await expect(page.getByTestId('payment-certificate-reference')).toContainText('SK-PC-'+id);
  const link=page.getByTestId('certificate-verification-link');
  const url=new URL((await link.getAttribute('href'))!);
@@ -87,7 +86,8 @@ test('long certificate export repeats the formal header and never cuts a row or 
    total:!!p.querySelector('[data-testid="payment-certificate-total-row"]'),
    subtotals:p.querySelectorAll('.payment-certificate-document__group-subtotal').length,
    identity:!!p.querySelector('.payment-certificate-document__cell-taxpayer'),
-   simulation:!!p.querySelector('[data-testid="certificate-record-type"]'),
+   verification:!!p.querySelector('[data-testid="certificate-verification"], [data-testid="certificate-local-preview"]'),
+   legacyDisclosure:!!p.querySelector('[data-testid="certificate-record-type"]'),
    reference:p.querySelector('[data-testid="payment-certificate-reference"]')?.textContent,
    number:p.querySelector('.payment-certificate-document__page-number')?.textContent,
    height:p.getBoundingClientRect().height,
@@ -100,7 +100,8 @@ test('long certificate export repeats the formal header and never cuts a row or 
  expect(result.reduce((n,p)=>n+p.subtotals,0)).toBe(1);
  for(const [index,p] of result.entries()){
    expect(p.rows).toBeGreaterThan(0);
-   expect(p.header&&p.simulation&&p.identity).toBe(true);
+   expect(p.header&&p.verification&&p.identity).toBe(true);
+   expect(p.legacyDisclosure).toBe(false);
    expect(p.reference).toContain('SK-PC-'+id);
    expect(p.number).toBe('Page '+(index+1)+' / '+result.length);
    expect(p.height).toBeLessThanOrEqual(1031);

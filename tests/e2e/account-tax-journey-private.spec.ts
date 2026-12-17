@@ -379,7 +379,7 @@ for(const language of ['en','bn'] as const){
       // session while keeping the opaque guest session that was claimed above.
       await page.goto('/?action=account_profile&lang='+language);
       if(mobile)await page.getByRole('button',{name:language==='bn'?'মেনু খুলুন':'Open menu',exact:true}).click();
-      const signOut=(mobile?page.locator('#citizen-menu-dialog'):page.locator('.taxpayer-reference-rail-bottom')).getByRole('button',{name:language==='bn'?'লগআউট':'Log out',exact:true});
+      const signOut=(mobile?page.locator('#citizen-menu-dialog'):page.locator('.taxpayer-reference-rail-bottom')).getByRole('button',{name:language==='bn'?'লগআউট':'Logout',exact:true});
       await expect(signOut).toBeVisible();
       await signOut.click();
       await expect(page).toHaveURL(/(?:[?&]action=home-2|\/$)/);

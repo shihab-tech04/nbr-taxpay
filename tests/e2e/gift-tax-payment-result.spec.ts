@@ -577,7 +577,8 @@ test('Gift Tax bank branch simulation completes with the approved result, then z
       return nativeAppend(node);
     };
   });
-  await sampleDocument.getByRole('button',{name:'Print sample'}).click();
+  await expect(sampleDocument.getByRole('button',{name:'Print sample'})).toHaveCount(0);
+  await gift.locator('.taxpay-modal__footer').getByRole('button',{name:'Print sample'}).click();
   await expect.poll(()=>page.evaluate(()=>(window as Window & {giftSamplePrintText?:string}).giftSamplePrintText??'')).toContain('NOT AN OFFICIAL CERTIFICATE');
   const printed=await page.evaluate(()=>(window as Window & {giftSamplePrintText?:string}).giftSamplePrintText??'');
   expect(printed).toContain('no payment initiated');

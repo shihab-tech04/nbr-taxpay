@@ -400,7 +400,7 @@ test('Home 2 retains its heading, one header login action and white payment sear
     for (const removed of ['Login to your dashboard','Log in to your dashboard','ড্যাশবোর্ড দেখতে লগইন করুন','Open dashboard','ড্যাশবোর্ড দেখুন']) {
       await expect(root.getByRole('button',{name:removed,exact:true})).toHaveCount(0);
     }
-    const login=root.getByRole('banner').getByRole('button',{name:lang==='en'?'Log in':'লগইন',exact:true});
+    const login=root.getByRole('banner').getByRole('button',{name:lang==='en'?'Login':'লগইন',exact:true});
     await expect(login).toHaveCount(1);
     await expect(login).toBeVisible();
     await login.focus();

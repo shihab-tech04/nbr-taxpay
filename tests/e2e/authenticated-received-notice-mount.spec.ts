@@ -1,3 +1,4 @@
+import { expectApprovedPaymentCertificate } from './approved-payment-certificate-checks';
 import { expect, test } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 
@@ -178,9 +179,7 @@ for (const language of ['en', 'bn'] as const) {
       await expect(line.locator('td').nth(3)).toHaveText(fixture!.assessmentYear);
       await expect(line.locator('td').nth(4)).toHaveText(amount);
       await expect(document.getByTestId('payment-certificate-total-row')).toHaveText(amount);
-      await expect(document.getByTestId('certificate-record-type')).toBeVisible();
-      await expect(document).toContainText(bangla?'ট্রেজারি স্ক্রল ইস্যু হয়নি':'No Treasury scroll issued');
-      await expect(document).toContainText(bangla?'সরকারি কর-ক্রেডিট সনদ':'not a government tax-credit certificate');
+      await expectApprovedPaymentCertificate(document);
       await expect(details.getByRole('button',{name:bangla?'সংশোধনের আবেদন':'Apply for correction',exact:true})).toBeVisible();
       await expect(details.getByRole('button',{name:bangla?'আবার পরিশোধ':'Pay again',exact:true})).toHaveCount(0);
       const download=details.getByRole('button',{name:bangla?'ডাউনলোড':'Download',exact:true});

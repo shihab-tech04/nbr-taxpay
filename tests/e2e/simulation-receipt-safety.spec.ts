@@ -1,3 +1,4 @@
+import { expectApprovedPaymentCertificate } from './approved-payment-certificate-checks';
 import { testLoginTin } from '../testLoginTin';
 import { openLegacyTaxServiceChoice } from './pay-tax-entry-helper';
 import { fillTravelDetails } from './travel-tax-test-helper';
@@ -100,7 +101,7 @@ test('guest submission and receipt use only synthetic references', async ({ page
   expectSafeSnapshot(submissions[0]);
   await expect(dialog.getByText('Payment reference', { exact: true }).first()).toBeVisible();
   await dialog.getByRole('button', { name: 'Payment certificate' }).click();
-  await expect(dialog.locator('.receipt-view')).toContainText('No Treasury scroll issued');
+  await expectApprovedPaymentCertificate(dialog.getByTestId('payment-certificate-document'));
   await expect(dialog.locator('.receipt-view')).not.toContainText('BB-SCRL');
 });
 
@@ -143,7 +144,7 @@ test('retired wizard normalizes to Home2 while Pay Tax enforces remarks limit an
   expect(submissions).toHaveLength(1);
   expectSafeSnapshot(submissions[0]);
   await dialog.getByRole('button', { name: 'Payment certificate' }).click();
-  await expect(dialog.locator('.receipt-view')).toContainText('No Treasury scroll issued');
+  await expectApprovedPaymentCertificate(dialog.getByTestId('payment-certificate-document'));
 });
 
 test('travel online records simulation only, with no Treasury scroll', async ({ page }) => {
@@ -157,8 +158,7 @@ test('travel online records simulation only, with no Treasury scroll', async ({ 
   await expect(page.locator('.receipt-view')).toBeVisible();
   expect(submissions).toHaveLength(1);
   expectSafeSnapshot(submissions[0]);
-  await expect(page.locator('.receipt-view')).toContainText('No Treasury scroll issued');
-  await expect(page.locator('.receipt-view')).toContainText('Record type: Simulated payment');
+  await expectApprovedPaymentCertificate(page.getByTestId('payment-certificate-document'));
   await expect(page.locator('.receipt-view')).not.toContainText('BB-SCRL');
 });
 
@@ -176,7 +176,7 @@ test('travel bank-slip simulation cannot instruct a real bank payment', async ({
   await expect(page.locator('.receipt-view')).toBeVisible();
   expect(submissions).toHaveLength(1);
   expectSafeSnapshot(submissions[0]);
-  await expect(page.locator('.receipt-view')).toContainText('No Treasury scroll issued');
+  await expectApprovedPaymentCertificate(page.getByTestId('payment-certificate-document'));
 });
 
 for (const language of ['en', 'bn'] as const) test(`legacy ${language} receipt stays searchable but hides a sample Treasury scroll`, async ({ page }) => {
@@ -210,7 +210,7 @@ for (const language of ['en', 'bn'] as const) test(`legacy ${language} receipt s
   await page.locator('.receipt-lookup__submit').click();
   const receipt = page.locator('.receipt-view');
   await expect(receipt).toContainText(reference);
-  await expect(receipt).toContainText(language === 'bn' ? 'ট্রেজারি স্ক্রল ইস্যু হয়নি' : 'No Treasury scroll issued');
+  await expectApprovedPaymentCertificate(receipt.getByTestId('payment-certificate-document'));
   await expect(receipt).not.toContainText('BB-SCRL-2026-99999');
   await expect(receipt.getByRole('button', { name: language === 'bn' ? 'পেমেন্ট সনদ দেখুন' : 'View payment certificate' })).toHaveCount(0);
   await expect(receipt.getByTestId('payment-certificate-document')).toBeVisible();

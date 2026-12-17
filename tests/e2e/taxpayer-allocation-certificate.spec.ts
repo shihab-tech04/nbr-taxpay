@@ -1,3 +1,4 @@
+import { expectApprovedPaymentCertificate } from './approved-payment-certificate-checks';
 import { readFile } from 'node:fs/promises';
 import { expect, test, type Page } from '@playwright/test';
 
@@ -364,7 +365,7 @@ for (const [language, project] of [['en', 'desktop-1280'], ['bn', 'mobile-320']]
     const certificate = page.getByTestId('payment-certificate-document');
     await expect(certificate).toBeVisible();
     await expect(certificate.getByTestId('certificate-simulation-disclaimer')).toHaveCount(0);
-    await expect(certificate.getByTestId('certificate-record-type')).toBeVisible();
+    await expectApprovedPaymentCertificate(certificate);
     const metadata=certificate.locator('.payment-certificate-document__paid-by-card');
     await expect(metadata).toBeVisible();
     await expect(metadata.locator('dt')).toHaveCount(4);
