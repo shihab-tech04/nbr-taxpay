@@ -187,7 +187,7 @@ for(const language of ['en','bn'] as const){
   await expect(firstReceived(register)).toBeVisible();
   await expect(firstReceived(register).locator('button')).toHaveCount(0);
   await firstReceived(register).click();
-  const firstDetails=page.getByRole('dialog',{name:tr('Payment details','পেমেন্টের বিস্তারিত')});
+  const firstDetails=page.getByRole('dialog',{name:tr('Payment certificate','পেমেন্ট সনদ'),exact:true});
   await expect(firstDetails).toContainText('FIXTURE-5511');
   await firstDetails.getByRole('button',{name:tr('Report payment','পেমেন্ট রিপোর্ট করুন'),exact:true}).click();
   await expect(dialog).toContainText(reportId);
@@ -199,8 +199,8 @@ for(const language of ['en','bn'] as const){
   await expect(activity.getByTestId('recipient-register-payment-status').filter({visible:true}).first()).toHaveText(tr('Report resolved','রিপোর্ট নিষ্পত্তিকৃত'));
   await expect(firstReceived(activity).locator('button')).toHaveCount(0);
   await firstReceived(activity).click();
-  await expect(page.getByRole('dialog',{name:tr('Payment details','পেমেন্টের বিস্তারিত')}).getByRole('button',{name:tr('Apply for correction','সংশোধনের আবেদন'),exact:true})).toBeVisible();
-  await page.getByRole('dialog',{name:tr('Payment details','পেমেন্টের বিস্তারিত')}).getByRole('button',{name:tr('Report payment','পেমেন্ট রিপোর্ট করুন'),exact:true}).click();
+  await expect(page.getByRole('dialog',{name:tr('Payment certificate','পেমেন্ট সনদ'),exact:true}).getByRole('button',{name:tr('Apply for correction','সংশোধনের আবেদন'),exact:true})).toBeVisible();
+  await page.getByRole('dialog',{name:tr('Payment certificate','পেমেন্ট সনদ'),exact:true}).getByRole('button',{name:tr('Report payment','পেমেন্ট রিপোর্ট করুন'),exact:true}).click();
   await expect(dialog).toContainText(reportId);
   expect(posts).toBe(3);
   // Existing report flow above remains unchanged. Exercise the shared register
@@ -251,7 +251,7 @@ for(const language of ['en','bn'] as const){
   await paged.getByRole('searchbox',{name:tr('Find a received payment','প্রাপ্ত পেমেন্ট খুঁজুন')}).fill('FIXTURE-5511');
   await expect(paging).toContainText('1–1');
   await firstReceived(paged).click();
-  await expect(page.getByRole('dialog',{name:tr('Payment details','পেমেন্টের বিস্তারিত')})).toContainText('FIXTURE-5511');
+  await expect(page.getByRole('dialog',{name:tr('Payment certificate','পেমেন্ট সনদ'),exact:true})).toContainText('FIXTURE-5511');
   expect(posts).toBe(3);
  });
 }
