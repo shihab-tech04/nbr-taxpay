@@ -5,7 +5,7 @@ import {assertAccountDraftFooter} from './account-draft-footer-assertion';
 
 async function previewLogin(page:Page) {
   await page.goto('/?action=taxpayer_login');
-  const login=page.getByRole('dialog',{name:'Login to your sohojkor account'});
+  const login=page.getByRole('dialog',{name:'Log in to your Sohojkor account'});
   await login.getByLabel('TIN',{exact:true}).fill(testLoginTin('user2'));
   await login.getByLabel('Password',{exact:true}).fill('user2');
   await login.getByRole('button',{name:'Login'}).click();

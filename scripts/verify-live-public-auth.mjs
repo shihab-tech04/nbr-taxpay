@@ -4,7 +4,7 @@ import { mkdir } from 'node:fs/promises';
 
 // PR preflight reads the previously published Pages build. Strict new copy remains required after deployment.
 const hostedLoginTitle = process.env.GITHUB_EVENT_NAME === 'pull_request'
-  ? /^(?:Login to your sohojkor account|Sign In To Your Sohojkor Account)$/ : 'Login to your sohojkor account';
+  ? /^(?:Log in to your Sohojkor account|Sign In To Your Sohojkor Account)$/ : 'Log in to your Sohojkor account';
 const hostedLoginAction = process.env.GITHUB_EVENT_NAME === 'pull_request' ? /^(?:Login|Sign In)$/ : 'Login';
 
 const pageUrl = process.env.TAXPAY_LIVE_URL;

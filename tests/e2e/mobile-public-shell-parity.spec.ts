@@ -215,7 +215,7 @@ test('public desktop header is unchanged, with no mobile navigation duplication'
 test('signed-in mobile continues to use its existing private shell after login', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto('/?action=taxpayer_login');
-  const login = page.getByRole('dialog', { name: 'Login to your sohojkor account' });
+  const login = page.getByRole('dialog', { name: 'Log in to your Sohojkor account' });
   await login.locator('#taxpayer-login-user-id').fill(testLoginTin('user1'));
   await login.getByLabel('Password', { exact: true }).fill('user1');
   await login.getByRole('button', { name: 'Login' }).click();

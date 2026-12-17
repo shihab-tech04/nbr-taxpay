@@ -314,7 +314,7 @@ test('Home 2 matches the new uploaded Bento palette and monoline artwork',async(
       await expect(artwork).toHaveCount(1);
       await expect(artwork).toBeVisible();
     }
-    await expect(root.getByRole('heading',{name:lang==='en'?'New to paying online?':'অনলাইনে কর দেওয়া নতুন?',exact:true})).toBeVisible();
+    await expect(root.getByRole('heading',{name:lang==='en'?'New to Sohojkor?':'অনলাইনে কর দেওয়া নতুন?',exact:true})).toBeVisible();
     await expect(root.getByTestId('home2-card-guide-action')).toBeVisible();
     await expect(root.getByTestId('home2-card-chat-action')).toBeVisible();
     if(desktop){
@@ -657,7 +657,7 @@ test('Home 2 Other Tax and Help retain bilingual action access',async({page})=>{
   for(const lang of ['en','bn']){
     await page.goto('/?action=home-2&lang='+lang);
     const root=page.getByTestId('home2-root');
-    const card=root.getByRole('heading',{name:lang==='en'?'New to paying online?':'অনলাইনে কর দেওয়া নতুন?',exact:true}).locator('..').locator('..');
+    const card=root.getByRole('heading',{name:lang==='en'?'New to Sohojkor?':'অনলাইনে কর দেওয়া নতুন?',exact:true}).locator('..').locator('..');
     await expect(card).toContainText(lang==='en'?'Our step-by-step guide walks you through your first payment.':'ধাপে ধাপে নির্দেশিকা আপনার প্রথম পেমেন্টে সাহায্য করবে।');
     const hero=root.getByTestId('home2-desktop-hero');
     const actions=hero.locator('.home2-slider2__actions');

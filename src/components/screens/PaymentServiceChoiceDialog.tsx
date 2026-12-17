@@ -306,7 +306,7 @@ export function PaymentServiceChoiceDialog({ initialService = null, initialDraft
   return (
     <TaxPayModal
       title={showLoginEntryModal
-        ? tr('Login to your sohojkor account', `আপনার ${taxpayerBrandName(language)} অ্যাকাউন্টে লগইন করুন`)
+        ? tr('Log in to your Sohojkor account', `আপনার ${taxpayerBrandName(language)} অ্যাকাউন্টে লগইন করুন`)
         : view === 'entry'
         ? tr('Pay Tax', 'কর পরিশোধ')
         : view === 'payment' && stage === 4

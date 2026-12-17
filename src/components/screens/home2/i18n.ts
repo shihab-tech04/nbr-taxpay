@@ -38,7 +38,7 @@ const en = {
     clear: 'Clear search',
   },
   help: {
-    title: 'New to paying online?',
+    title: 'New to Sohojkor?',
     body: 'Our step-by-step guide walks you through your first payment.',
     guide: 'Read the guide',
     chat: 'Chat with us',

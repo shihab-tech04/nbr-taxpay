@@ -305,7 +305,7 @@ export function TaxpayerLoginDialog({ onClose, onSuccess, preservePaymentJourney
 
   const returnToCredentials=()=>{setStep('credentials');setOtpCode('');setError(null);};
 
-  const title = bn ? `আপনার ${taxpayerBrandName(language)} অ্যাকাউন্টে লগইন করুন` : 'Login to your sohojkor account';
+  const title = bn ? `আপনার ${taxpayerBrandName(language)} অ্যাকাউন্টে লগইন করুন` : 'Log in to your Sohojkor account';
   const suggestionsPortal = showSampleTinSuggestions && suggestionsOpen && dropdownLayout && createPortal(
     <ul
       ref={suggestionListRef}

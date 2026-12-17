@@ -147,8 +147,8 @@ test('REV6 regression guards: Login title, in-modal bounded Test accounts listbo
   const demoActivity = readFileSync('src/components/screens/DemoPaymentActivity.tsx', 'utf8');
   const user1Modals = readFileSync('src/components/screens/user1-demo/User1LedgerAndModals.tsx', 'utf8');
 
-  assert.match(login, /'Login to your sohojkor account'/);
-  assert.match(choice, /'Login to your sohojkor account'/);
+  assert.match(login, /'Log in to your Sohojkor account'/);
+  assert.match(choice, /'Log in to your Sohojkor account'/);
   assert.match(login, /closest\('\.taxpay-modal'\)/);
   assert.match(login, /position:\s*dropdownLayout\.inDialog\s*\?\s*'absolute'\s*:\s*'fixed'/);
   assert.match(login, /taxpayer-login-recovery-row/);

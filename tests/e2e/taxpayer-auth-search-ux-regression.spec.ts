@@ -4,7 +4,7 @@ import {expect, test} from '@playwright/test';
 test('decommissioned manage_authorization redirects cleanly back to Home 2', async ({page}, info) => {
   test.skip(info.project.name !== 'desktop-1280', 'One representative account journey');
   await page.goto('/?action=taxpayer_login');
-  const login=page.getByRole('dialog',{name:'Login to your sohojkor account'});
+  const login=page.getByRole('dialog',{name:'Log in to your Sohojkor account'});
   await login.getByLabel('TIN',{exact:true}).fill(testLoginTin('user1'));
   await login.getByRole('textbox',{name:'Password'}).fill('user1');
   await login.getByRole('button',{name:'Login'}).click();
