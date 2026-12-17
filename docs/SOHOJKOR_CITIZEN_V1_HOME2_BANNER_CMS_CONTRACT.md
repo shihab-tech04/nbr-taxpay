@@ -1,6 +1,6 @@
 # Sohojkor Citizen V1 — Authoritative Home 2 Banner Rendering Contract for Office Management CMS
 
-**Status:** Authoritative Frontend Specification (REV03 FINAL + ZIP56 Compact Height Correction)  
+**Status:** Authoritative Frontend Specification (REV03 FINAL + ZIP56 Compact Height + ZIP58 REV02 Exact Desktop Recreation)  
 **Target Consumer:** Office Management CMS Preview & Banner Editor (Prompt 02)  
 **Scope:** Citizen V1 presentation contract only — Office Management code, Supabase SQL schema, Edge Functions, uploaded CMS artwork dimensions (`2172×724`, `768×520`), and Original CMS database (`eyqhoavnitkrajvyqvxn`) are unchanged.
 
@@ -60,11 +60,11 @@ DesktopView / MobileView (src/components/screens/home2/views/*.tsx)
 | `--slider2-heading` | `.home2-slider2__copy h1`, `.home2-slider2__control-surface` | Heading text and icon glyph color |
 | `--slider2-body` | `.home2-slider2__copy p` | Supporting description text color |
 | `--slider2-outline` | `.home2-slider2__frame` border, `.home2-slider2__other` text & border, `:focus-visible` outline | Banner 1px border, secondary CTA outline/label, and focus ring |
-| `--slider2-copy-width` | `.home2-slider2__frame` | Content column width (`52%` standard desktop, `60%` narrow desktop `960–1100px`, `55%` tablet `768–959px`, `59%` narrow tablet `640–767px`, `100%` mobile `<640px`) |
-| `--slider2-copy-start` | `.home2-slider2__frame` | Left padding (`32px` single-slide desktop, `46px` multi-slide desktop, `44px` multi-slide narrow desktop & tablet) to guarantee zero overlap with the hover/focus left arrow |
-| `--slider2-copy-end` | `.home2-slider2__frame` | Right content padding (`12px` desktop, `16px` tablet `768–959px`, `10px` narrow tablet `640–767px`) |
+| `--slider2-copy-width` | `.home2-slider2__frame` | Content column width (`50%` standard & narrow desktop `>=960px`, `55%` tablet `768–959px`, `59%` narrow tablet `640–767px`, `100%` mobile `<640px`) |
+| `--slider2-copy-start` | `.home2-slider2__frame` | Left padding (`28px` single-slide desktop, `44px` multi-slide desktop, narrow desktop & tablet) to guarantee zero overlap with the hover/focus left arrow |
+| `--slider2-copy-end` | `.home2-slider2__frame` | Right content padding (`12px` desktop & tablet `768–959px`, `10px` narrow tablet `640–767px`) |
 | `--slider2-body-max` | `.home2-slider2__frame` | Maximum body paragraph measure (`360px` desktop, `100%` tablet/mobile) |
-| `--slider2-text-edge` | `.home2-slider2__frame` | Computed horizontal gradient solid-zone edge: `calc(var(--slider2-copy-width) - var(--slider2-copy-end) + 4px)` |
+| `--slider2-text-edge` | `.home2-slider2__frame` | Computed horizontal gradient solid-zone edge: `calc(var(--slider2-copy-width) - var(--slider2-copy-end))` |
 
 ---
 
@@ -72,44 +72,48 @@ DesktopView / MobileView (src/components/screens/home2/views/*.tsx)
 
 | Property | Standard Desktop (`>= 1101px`) | Narrow Desktop (`960px–1100px`) | Tablet (`640px–959px`) | Mobile (`<= 639px`) |
 |---|---|---|---|---|
-| **Outer Page Container** | `max-w-[1240px]`, `px-6` / `xl:px-8`, grid `1fr` + right col `clamp(340px, 31vw, 388px)`, `gap: 16px` | Same desktop grid | `max-w-[920px]`, `sm:px-6` (24px each side) | `max-w-[920px]`, `px-4` (16px each side) |
-| **Orientation** | Horizontal (`50:50` target; `52:48` copy/artwork) | Horizontal (`60:40` adaptive) | Horizontal (`55:45`; `59:41` at `640–767px`) | Vertical (`~35:40:25` copy/artwork/actions) |
+| **Outer Page Container** | `max-w-[1224px]`, `px-6` (`1176px` inner), outer hero `70:30` grid (`minmax(0,7fr) minmax(0,3fr)`), `gap: 12px` | Same desktop `70:30` grid (`gap: 12px`) | `max-w-[920px]`, `sm:px-6` (24px each side) | `max-w-[920px]`, `px-4` (16px each side) |
+| **Orientation** | Horizontal (`50:50` copy/artwork) | Horizontal (`50:50` copy/artwork) | Horizontal (`55:45`; `59:41` at `640–767px`) | Vertical (`~35:40:25` copy/artwork/actions) |
 | **Banner Border & Radius** | `1px solid var(--slider2-outline)`, `border-radius: 20px` | `1px`, `20px` | `1px`, `20px` | `1px`, `20px` |
-| **Min Height / Height** | `min-height: 320px; height: 100%` (aligned to compact adjacent Find Record + New to Paying Online column, targeting `320–340px`) | `min-height: 320px; height: 100%` | `min-height: 278px; height: auto` (`280px` rendered with 2px border) | `min-height: clamp(276px, calc(204px + 22.5vw), 308px); height: auto` (content-driven `.home2-slider2__copy` with `min-height: 0`) |
+| **Min Height / Height** | `min-height: 0; height: 100%` (content-driven, aligned `<=4px` with right search+help stack; `298px` / `~2.73:1` at `1280–1920px`) | `min-height: 0; height: 100%` (`328px` at `1024px`, `357px` at `960px`) | `min-height: 278px; height: auto` (`280px` rendered with 2px border) | `min-height: clamp(276px, calc(204px + 22.5vw), 308px); height: auto` (content-driven `.home2-slider2__copy` with `min-height: 0`) |
 | **Copy Source Fields** | `heading_en/bn`, `description_en/bn` | `heading_en/bn`, `description_en/bn` | `heading_en/bn`, `description_en/bn` | `mobile_heading_en/bn`, `mobile_description_en/bn` |
 | **Artwork Source Selection** | Desktop (`desktop_image_path`, `2172×724`, `3:1`) | Desktop (`desktop_image_path`, `2172×724`, `3:1`) | Desktop (`desktop_image_path`, `2172×724`, `3:1`) | Mobile (`mobile_image_path`, `768×520`, `1.477:1`) via `<source media="(max-width: 639px)">` |
 | **Heading Font Size** | `32px` | `28px` | `28px` | `clamp(22px, 5.8vw, 24px)` (`22px` at `320–375px`, `22.6px` at `390px`, `24px` at `414–639px`) |
-| **Heading Weight & Line Height** | `700`, `1.2` (`letter-spacing: -0.02em` EN / `0` BN) | `700`, `1.2` | `700`, `1.2` | `700`, `1.2` |
+| **Heading Weight & Line Height** | `600`, `1.18` EN / `1.2` BN (`letter-spacing: -0.02em` EN / `0` BN) | `600`, `1.18` EN / `1.2` BN | `600`, `1.18` EN / `1.2` BN | `700`, `1.2` |
 | **Description Font Size & LH** | `14px`, `1.5` | `14px`, `1.5` | `14px`, `1.5` | `14px`, `1.5` |
 | **Font Families** | EN: `'Poppins', 'Noto Sans Bengali', ui-sans-serif, system-ui, sans-serif`<br>BN: `'Noto Sans Bengali', 'Poppins', sans-serif` | Same | Same | Same |
-| **Content Padding** | `24px 12px 24px 46px` (multi-slide) / `24px 12px 24px 32px` (single-slide) | `24px 12px 24px 44px` (multi) / `24px 12px 24px 24px` (single) | `22px 16px 22px 44px` (multi) / `22px 16px 22px 28px` (single) | `16px 16px 12px` (`14px 14px 10px` at `<=359px`); description `margin-bottom: clamp(68px, 21vw, 94px)` (`62px` at `<=359px`) |
-| **Button Geometry** | `min-height: 44px`, `padding: 8px 14px`, `gap: 8px`, `border-radius: 12px`, `14px / 600` | `min-height: 44px`, `padding: 8px 13px`, `gap: 6px` | `min-height: 44px`, `padding: 8px 14px` (`8px 11px` at `640–767px`) | Equal 2-col grid `minmax(0,1fr) minmax(0,1fr)`, `gap: 8px`, `min-height: 44px`, `padding: 8px 8px` (`8px 6px` at `<=359px`), inside translucent dock (`rgba(255,255,255,0.78)`, `blur(8px)`, `radius: 16px`, `padding: 6px`) |
+| **Content Padding** | `24px 12px 24px 44px` (multi-slide) / `24px 12px 24px 28px` (single-slide) | `24px 12px 24px 44px` (multi) / `24px 12px 24px 24px` (single) | `20px 12px 20px 44px` (multi) / `20px 12px 20px 24px` (single) | `16px 16px 12px` (`14px 14px 10px` at `<=359px`); description `margin-bottom: clamp(68px, 21vw, 94px)` (`62px` at `<=359px`) |
+| **Button Geometry** | `min-height: 44px`, `padding: 8px 14px`, `gap: 12px`, `border-radius: 12px`, `14px / 500`, no shadow | `min-height: 44px`, `padding: 8px 12px`, `gap: 10px`, `14px / 500` | `min-height: 44px`, `padding: 8px 12px` (`8px 11px` at `640–767px`), `14px / 500` | Equal 2-col grid `minmax(0,1fr) minmax(0,1fr)`, `gap: 8px`, `min-height: 44px`, `padding: 8px 8px` (`8px 6px` at `<=359px`), `14px / 600`, inside translucent dock (`rgba(255,255,255,0.78)`, `blur(8px)`, `radius: 16px`, `padding: 6px`) |
 
 ---
 
 ## 4. Actual Measured Rendered Browser Geometry (Playwright Chromium, EN & BN)
 
-### 4.1 Approved ZIP56 Compact Geometry (Current Authoritative Baseline)
+### 4.1 Approved ZIP58 REV02 Geometry (Current Authoritative Baseline)
 
 Measured directly in headless Chromium on `/?action=home-2` across all 5 published slides in EN and BN:
 
-| Viewport | Lang | Banner W × H | Height Delta vs REV03 | Right-Col Align Diff | Heading / Body | Min Button H / Same Row | Overflow |
+| Viewport | Lang | Banner W × H | Copy Ratio | Right-Col Align Diff | Heading / Body | Min Button H / Same Row | Overflow |
 |---|---|---:|---:|---:|---:|---:|---:|
-| **320px** (Mobile) | EN / BN | **`288 × 276px`** | `-82px` | — | `22px` / `14px` | `56px` / `75px` (Yes) | `0px` |
-| **360px** (Mobile) | EN / BN | `328 × 285px` | `-77px` | — | `22px` / `14px` | `>=44px` (Yes) | `0px` |
-| **375px** (Mobile) | EN / BN | **`343 × 288px`** | `-89px` | — | `22px` / `14px` | `56px` (Yes) | `0px` |
-| **390px** (Mobile) | EN / BN | **`358 × 292px`** | `-100px` | — | `22.6px` / `14px` | `56px` (Yes) | `0px` |
-| **414px** (Mobile) | EN / BN | `382 × 297px` | `-119px` | — | `24px` / `14px` | `>=44px` (Yes) | `0px` |
-| **430px** (Mobile) | EN / BN | **`398 × 301px`** | `-117px` | — | `24px` / `14px` | `44px` / `56px` (Yes) | `0px` |
-| **640px** (Tablet) | EN / BN | `592 × 280px` | `-18px` | — | `28px` / `14px` | `44px` (Yes) | `0px` |
-| **768px** (Tablet) | EN / BN | **`720 × 280px`** | `-18px` | — | `28px` / `14px` | `44px` (Yes) | `0px` |
-| **820px** (Tablet) | EN / BN | `772 × 280px` | `-18px` | — | `28px` / `14px` | `44px` (Yes) | `0px` |
-| **959px** (Tablet) | EN / BN | `872 × 280px` | `-18px` | — | `28px` / `14px` | `44px` (Yes) | `0px` |
-| **960px** (Narrow Desktop) | EN / BN | `556 × 357px` (EN) / `336px` (BN) | `-18px` / `-36px` | `0px` | `28px` / `14px` | `44px` | `0px` |
-| **1024px** (Narrow Desktop) | EN / BN | `620 × 339px` (EN) / `336px` (BN) | `-36px` / `-36px` | `<=1px` | `28px` / `14px` | `44px` (Yes) | `0px` |
-| **1280–1920px** (Desktop) | EN / BN | **`772 × 339px`** (EN) / **`772 × 322px`** (BN) | `-36px` / `-31px` | `<=1px` | **`32px` / `14px`** | `44px` (Yes) | `0px` |
+| **320px** (Mobile) | EN / BN | **`288 × 276px`** | `100%` | — | `22px / 700` & `14px` | `56px` / `75px` (Yes) | `0px` |
+| **360px** (Mobile) | EN / BN | `328 × 285px` | `100%` | — | `22px / 700` & `14px` | `>=44px` (Yes) | `0px` |
+| **375px** (Mobile) | EN / BN | **`343 × 288px`** | `100%` | — | `22px / 700` & `14px` | `56px` (Yes) | `0px` |
+| **390px** (Mobile) | EN / BN | **`358 × 292px`** | `100%` | — | `22.6px / 700` & `14px` | `56px` (Yes) | `0px` |
+| **414px** (Mobile) | EN / BN | `382 × 297px` | `100%` | — | `24px / 700` & `14px` | `>=44px` (Yes) | `0px` |
+| **430px** (Mobile) | EN / BN | **`398 × 301px`** | `100%` | — | `24px / 700` & `14px` | `44px` / `56px` (Yes) | `0px` |
+| **640px** (Tablet) | EN / BN | `592 × 280px` | `59%` | — | `28px / 600` & `14px` | `44px` (Yes) | `0px` |
+| **768px** (Tablet) | EN / BN | **`720 × 280px`** | `55%` | — | `28px / 600` & `14px` | `44px` (Yes) | `0px` |
+| **820px** (Tablet) | EN / BN | `772 × 280px` | `55%` | — | `28px / 600` & `14px` | `44px` (Yes) | `0px` |
+| **959px** (Tablet) | EN / BN | `872 × 280px` | `55%` | — | `28px / 600` & `14px` | `44px` (Yes) | `0px` |
+| **960px** (Narrow Desktop) | EN / BN | `630 × 357px` | `50%` | `0px` | `28px / 600` & `14px` | `44px` | `0px` |
+| **1024px** (Narrow Desktop) | EN / BN | `675 × 328px` | `50%` | `0px` | `28px / 600` & `14px` | `44px` (Yes) | `0px` |
+| **1280–1920px** (Desktop) | EN / BN | **`815 × 298px`** (`2.73:1`) | **`50%`** | **`0px`** | **`32px / 600` & `14px`** | `44px` (Yes) | `0px` |
 
-> **CMS Preview Sizing Recommendation (ZIP56/ZIP57):** Render the Office Management CMS preview frames at **`772 × 339px`** (Desktop), **`720 × 280px`** (Tablet), and **`358 × 292px`** (Mobile) — or scale those exact aspect ratios proportionally — so text wrapping, gradient edges, and illustration framing match Citizen V1 1:1.
+> **CMS Preview Sizing Recommendation (ZIP58 REV02):** Render the Office Management CMS preview frames at **`815 × 298px`** (Desktop, `~2.73:1`, `50:50` copy/artwork), **`720 × 280px`** (Tablet), and **`358 × 292px`** (Mobile) — or scale those exact aspect ratios proportionally — so text wrapping, tighter center gradient edges, and illustration framing match Citizen V1 1:1.
+
+### 4.1b Historical ZIP56/ZIP57 Baseline (Preserved for Audit Continuity)
+
+- Desktop `1280–1920px`: `772 × 339px` (EN) / `772 × 322px` (BN), `52:48` copy ratio, `min-height: 320px`. Mobile (`276/288/292/301px`) and Tablet (`280px`) heights were preserved unchanged in ZIP58 REV02.
 
 ### 4.2 Historical Pre-ZIP56 REV03 Measured Baseline (Preserved for Audit Continuity)
 
@@ -158,26 +162,15 @@ Measured directly in headless Chromium on `/?action=home-2` across all 5 publish
 ### 5.4 Single Controlled Blending Gradients (`.home2-slider2__layer::after`)
 No `-webkit-mask-image` / `mask-image` double fading is permitted anywhere.
 
-- **Desktop (`>= 960px`):**
+- **Desktop & Tablet (`>= 640px`):**
   ```css
   linear-gradient(
     to right,
     var(--slider2-bg) 0%,
     var(--slider2-bg) var(--slider2-text-edge),
-    color-mix(in srgb, var(--slider2-bg) 86%, transparent) calc(var(--slider2-text-edge) + 6%),
-    color-mix(in srgb, var(--slider2-bg) 40%, transparent) calc(var(--slider2-text-edge) + 13%),
-    transparent calc(var(--slider2-text-edge) + 21%)
-  )
-  ```
-- **Tablet (`640px–959px`):**
-  ```css
-  linear-gradient(
-    to right,
-    var(--slider2-bg) 0%,
-    var(--slider2-bg) var(--slider2-text-edge),
-    color-mix(in srgb, var(--slider2-bg) 84%, transparent) calc(var(--slider2-text-edge) + 7%),
-    color-mix(in srgb, var(--slider2-bg) 38%, transparent) calc(var(--slider2-text-edge) + 15%),
-    transparent calc(var(--slider2-text-edge) + 23%)
+    color-mix(in srgb, var(--slider2-bg) 78%, transparent) calc(var(--slider2-text-edge) + 4%),
+    color-mix(in srgb, var(--slider2-bg) 30%, transparent) calc(var(--slider2-text-edge) + 9%),
+    transparent calc(var(--slider2-text-edge) + 14%)
   )
   ```
 - **Mobile (`<= 639px`):**

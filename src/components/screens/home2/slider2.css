@@ -12,22 +12,22 @@
   overflow: hidden;
   min-width: 0;
   height: 100%;
-  min-height: 320px;
+  min-height: 0;
   border: 1px solid var(--slider2-outline);
   border-radius: 20px;
   background: var(--slider2-bg);
   touch-action: pan-y;
-  --slider2-copy-width: 52%;
-  --slider2-copy-start: 32px;
+  --slider2-copy-width: 50%;
+  --slider2-copy-start: 28px;
   --slider2-copy-end: 12px;
   --slider2-body-max: 360px;
-  /* Single controlled horizontal blend: keeps the left text-safe zone solid
-   * while revealing full-bleed right-aligned artwork without a hard boundary. */
-  --slider2-text-edge: calc(var(--slider2-copy-width) - var(--slider2-copy-end) + 4px);
+  /* Single controlled horizontal blend: keeps the left 50% text-safe zone solid
+   * while revealing full-bleed right-aligned artwork across the right half. */
+  --slider2-text-edge: calc(var(--slider2-copy-width) - var(--slider2-copy-end));
   transition: background-color 750ms ease-in-out, border-color 750ms ease-in-out;
 }
 .home2-import-root .home2-slider2[data-has-controls="true"] .home2-slider2__frame {
-  --slider2-copy-start: 46px;
+  --slider2-copy-start: 44px;
 }
 .home2-import-root .home2-slider2__artwork,
 .home2-import-root .home2-slider2__layer {
@@ -72,9 +72,9 @@
     to right,
     var(--slider2-bg) 0%,
     var(--slider2-bg) var(--slider2-text-edge),
-    color-mix(in srgb, var(--slider2-bg) 86%, transparent) calc(var(--slider2-text-edge) + 6%),
-    color-mix(in srgb, var(--slider2-bg) 40%, transparent) calc(var(--slider2-text-edge) + 13%),
-    transparent calc(var(--slider2-text-edge) + 21%)
+    color-mix(in srgb, var(--slider2-bg) 78%, transparent) calc(var(--slider2-text-edge) + 4%),
+    color-mix(in srgb, var(--slider2-bg) 30%, transparent) calc(var(--slider2-text-edge) + 9%),
+    transparent calc(var(--slider2-text-edge) + 14%)
   );
 }
 .home2-import-root .home2-slider2__copy {
@@ -83,7 +83,7 @@
   display: flex;
   flex-direction: column;
   justify-content: center;
-  min-height: 320px;
+  min-height: 0;
   height: 100%;
   width: var(--slider2-copy-width);
   min-width: 0;
@@ -96,8 +96,8 @@
   margin: 0;
   color: var(--slider2-heading);
   font-size: 32px;
-  font-weight: 700;
-  line-height: 1.2;
+  font-weight: 600;
+  line-height: 1.18;
   letter-spacing: -0.02em;
   overflow-wrap: anywhere;
   transition: color 750ms ease-in-out;
@@ -111,6 +111,7 @@
   max-width: var(--slider2-body-max);
   min-width: 0;
   font-size: 14px;
+  font-weight: 400;
   line-height: 1.5;
   color: var(--slider2-body);
   white-space: normal;
@@ -125,7 +126,7 @@
 .home2-import-root .home2-slider2__actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 12px;
   margin-top: 16px;
 }
 .home2-import-root .home2-slider2__actions button {
@@ -138,7 +139,7 @@
   padding: 8px 14px;
   border-radius: 12px;
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1.35;
   text-align: center;
   cursor: pointer;
@@ -151,7 +152,7 @@
   color: #fff;
   background: #2f55a4;
   border: 1px solid transparent;
-  box-shadow: 0 12px 24px -12px rgba(47, 85, 164, 0.85);
+  box-shadow: none;
 }
 .home2-import-root .home2-slider2__pay:hover {
   background: #1f3c7a;
@@ -270,10 +271,10 @@
   outline-offset: -3px;
 }
 
-/* Narrow Desktop (960px–1100px): adapt heading to 28px and preserve side-by-side actions */
+/* Narrow Desktop (960px–1100px): retain genuine 50:50 ratio and adapt heading to 28px */
 @media (min-width: 960px) and (max-width: 1100px) {
   .home2-import-root .home2-slider2__frame {
-    --slider2-copy-width: 60%;
+    --slider2-copy-width: 50%;
     --slider2-copy-start: 24px;
     --slider2-copy-end: 12px;
   }
@@ -282,10 +283,13 @@
   }
   .home2-import-root .home2-slider2__copy h1 {
     font-size: 28px;
-    line-height: 1.2;
+    line-height: 1.18;
+  }
+  .home2-import-root .home2-slider2__actions {
+    gap: 10px;
   }
   .home2-import-root .home2-slider2__actions button {
-    padding: 8px 13px;
+    padding: 8px 12px;
     gap: 6px;
   }
 }
@@ -299,10 +303,10 @@
     min-height: 278px;
     height: auto;
     --slider2-copy-width: 55%;
-    --slider2-copy-start: 28px;
-    --slider2-copy-end: 16px;
+    --slider2-copy-start: 24px;
+    --slider2-copy-end: 12px;
     --slider2-body-max: 100%;
-    --slider2-text-edge: calc(var(--slider2-copy-width) - var(--slider2-copy-end) + 4px);
+    --slider2-text-edge: calc(var(--slider2-copy-width) - var(--slider2-copy-end));
   }
   .home2-import-root .home2-slider2[data-has-controls="true"] .home2-slider2__frame {
     --slider2-copy-start: 44px;
@@ -310,11 +314,11 @@
   .home2-import-root .home2-slider2__copy {
     min-height: 278px;
     height: auto;
-    padding: 22px var(--slider2-copy-end) 22px var(--slider2-copy-start);
+    padding: 20px var(--slider2-copy-end) 20px var(--slider2-copy-start);
   }
   .home2-import-root .home2-slider2__copy h1 {
     font-size: 28px;
-    line-height: 1.2;
+    line-height: 1.18;
   }
   .home2-import-root .home2-slider2__copy p {
     font-size: 14px;
@@ -329,24 +333,23 @@
       to right,
       var(--slider2-bg) 0%,
       var(--slider2-bg) var(--slider2-text-edge),
-      color-mix(in srgb, var(--slider2-bg) 84%, transparent) calc(var(--slider2-text-edge) + 7%),
-      color-mix(in srgb, var(--slider2-bg) 38%, transparent) calc(var(--slider2-text-edge) + 15%),
-      transparent calc(var(--slider2-text-edge) + 23%)
+      color-mix(in srgb, var(--slider2-bg) 78%, transparent) calc(var(--slider2-text-edge) + 4%),
+      color-mix(in srgb, var(--slider2-bg) 30%, transparent) calc(var(--slider2-text-edge) + 9%),
+      transparent calc(var(--slider2-text-edge) + 14%)
     );
   }
   .home2-import-root .home2-slider2__actions {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
+    gap: 10px;
     margin-top: 14px;
   }
   .home2-import-root .home2-slider2__actions button {
-    padding: 8px 14px;
+    padding: 8px 12px;
     gap: 6px;
     border-radius: 12px;
   }
 }
-
 @media (min-width: 640px) and (max-width: 767px) {
   .home2-import-root .home2-slider2__frame {
     --slider2-copy-width: 59%;
@@ -355,10 +358,10 @@
   .home2-import-root .home2-slider2__actions {
     width: max-content;
     max-width: calc(100% + 44px);
+    gap: 8px;
   }
   .home2-import-root .home2-slider2__actions button {
     padding: 8px 11px;
-    gap: 5px;
   }
 }
 

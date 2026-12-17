@@ -201,8 +201,8 @@ test('desktop keeps full-width service artwork, equal intro buttons, and a consi
       background: getComputedStyle(element).backgroundColor,
     };
   });
-  expect(metrics.height).toBeGreaterThanOrEqual(315);
-  expect(metrics.height).toBeLessThanOrEqual(350);
+  expect(metrics.height).toBeGreaterThanOrEqual(275);
+  expect(metrics.height).toBeLessThanOrEqual(340);
   expect(metrics.imageWidthRatio).toBeCloseTo(1, 2);
   expect(metrics.buttonCount).toBe(2);
   expect(metrics.sameRow).toBe(true);

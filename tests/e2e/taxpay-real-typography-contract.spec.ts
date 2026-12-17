@@ -44,13 +44,13 @@ test('public homepage uses balanced lighter type roles without crowding footer i
       }
       await size(page,'.home2-slider2__copy p',14);
       await size(page,'[data-testid="home2-other"]',14);
-      // Decision ref: public-homepage-redesign.spec.ts:158-159 locks 18px record heading (desktop & mobile) and 24px/22px #features-title; Rev17/Rev18/Rev22 ID 03 locks 14px minimum for body/footer/help roles.
+      // Desktop Home2 adopts the approved ZIP58 hierarchy (28px #features-title, 18px bento card titles) while preserving mobile sizes and 14px minimum floor.
       await size(page,'[data-testid="home2-record-heading"] h2',18);
       await size(page,'[data-testid="home2-record-heading"] p',14);
-      await size(page,'#features-title',desktop ? 24 : 22);
+      await size(page,'#features-title',desktop ? 28 : 22);
       await size(page,'[data-benefit="payments"] h3',desktop ? 26 : 20);
       await size(page,'[data-benefit="payments"] p',14);
-      await size(page,'[data-benefit="certificates"] h3',16);
+      await size(page,'[data-benefit="certificates"] h3',desktop ? 18 : 16);
       await size(page,'footer[role="contentinfo"] p',14);
       if (desktop) {
         await size(page,'footer[role="contentinfo"] nav button',14);
@@ -115,14 +115,15 @@ test('public semantic font weights stay hierarchical across EN/BN phones, tablet
       await page.setViewportSize({width,height:900});
       await page.goto('/?action=landing&lang='+lang);
       const desktop = width >= 960;
+      const horizontalBanner = width >= 640;
       await expect(page.locator('#features-title')).toBeVisible();
-      expect(await fontWeight(page,'#public-home-title')).toBe(700);
-      expect(await fontWeight(page,'#features-title')).toBe(700);
-      expect(await fontWeight(page,'[data-testid="home2-record-heading"] h2')).toBe(700);
-      expect(await fontWeight(page,'[data-benefit="payments"] h3')).toBe(700);
+      expect(await fontWeight(page,'#public-home-title')).toBe(horizontalBanner ? 600 : 700);
+      expect(await fontWeight(page,'#features-title')).toBe(desktop ? 600 : 700);
+      expect(await fontWeight(page,'[data-testid="home2-record-heading"] h2')).toBe(desktop ? 600 : 700);
+      expect(await fontWeight(page,'[data-benefit="payments"] h3')).toBe(desktop ? 600 : 700);
       expect(await fontWeight(page,'[data-testid="home2-record-heading"] p')).toBe(400);
       expect(await fontWeight(page,'[data-benefit="payments"] p')).toBe(400);
-      expect(await fontWeight(page,'[data-testid="home2-other"]')).toBe(600);
+      expect(await fontWeight(page,'[data-testid="home2-other"]')).toBe(horizontalBanner ? 500 : 600);
       if (desktop) {
         expect(await fontWeight(page,'footer[role="contentinfo"] nav button')).toBe(500);
         expect(await fontWeight(page,'[data-testid="home2-help-trigger"]')).toBe(600);

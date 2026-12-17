@@ -646,8 +646,8 @@ test('HP-MB-01: Mobile and desktop homepage banners enforce REV03 full-width art
     };
   });
   expect(desktopMetrics.objectFit).toBe('cover');
-  expect(desktopMetrics.frameHeight).toBeGreaterThanOrEqual(315);
-  expect(desktopMetrics.frameHeight).toBeLessThanOrEqual(350);
+  expect(desktopMetrics.frameHeight).toBeGreaterThanOrEqual(275);
+  expect(desktopMetrics.frameHeight).toBeLessThanOrEqual(340);
   expect(desktopMetrics.borderRadius).toBe('20px');
   expect(desktopMetrics.headingSize).toBe(32);
 

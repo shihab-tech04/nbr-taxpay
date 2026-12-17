@@ -229,24 +229,23 @@ test('record search and benefits share a restrained, left-aligned desktop headin
       const root = document.querySelector('[data-testid="home2-root"]')!;
       const headingWrap = root.querySelector('[data-testid="home2-record-heading"]')!;
       const recordTitle = headingWrap.querySelector('h2')!.getBoundingClientRect();
-      const recordDescription = headingWrap.querySelector('p')!.getBoundingClientRect();
-      const search = root.querySelector('[data-testid="home2-reference"]')!.parentElement!.getBoundingClientRect();
+      const searchInput = root.querySelector<HTMLInputElement>('[data-testid="home2-reference"]')!;
+      const search = searchInput.parentElement!.getBoundingClientRect();
       const searchSection = headingWrap.parentElement!.getBoundingClientRect();
       return {
         recordTitleX: recordTitle.left,
-        recordDescriptionX: recordDescription.left,
-        recordDescriptionY: recordDescription.top,
+        searchX: search.left,
         recordTitleBottom: recordTitle.bottom,
         searchY: search.top,
-        recordDescriptionBottom: recordDescription.bottom,
         searchWidth: search.width,
         sectionWidth: searchSection.width,
+        describedBy: searchInput.getAttribute('aria-describedby') || '',
         documentWidthOverflow: document.documentElement.scrollWidth - innerWidth,
       };
     });
-    expect(Math.abs(measurements.recordTitleX - measurements.recordDescriptionX)).toBeLessThanOrEqual(2);
-    expect(measurements.recordDescriptionY).toBeGreaterThanOrEqual(measurements.recordTitleBottom);
-    expect(measurements.searchY).toBeGreaterThan(measurements.recordDescriptionBottom);
+    expect(Math.abs(measurements.recordTitleX - measurements.searchX)).toBeLessThanOrEqual(2);
+    expect(measurements.searchY).toBeGreaterThan(measurements.recordTitleBottom);
+    expect(measurements.describedBy).toContain('home2-desktop-search-desc');
     expect(measurements.searchWidth).toBeGreaterThanOrEqual(measurements.sectionWidth * .8);
     expect(measurements.documentWidthOverflow).toBeLessThanOrEqual(2);
   }

@@ -8,13 +8,14 @@ test('search uses the established heading and concise help on Home 2', async ({ 
   const heading = headingWrap.getByRole('heading', { name: 'Find a payment record' });
   const description = headingWrap.getByText('Search by challan, token or transaction reference.');
   await expect(heading).toBeVisible();
-  await expect(description).toBeVisible();
+  await expect(description).toHaveAttribute('id', 'home2-desktop-search-desc');
   await expect(headingWrap.locator('svg')).toHaveCount(1);
   await expect(headingWrap.locator('[aria-hidden="true"] svg, svg[aria-hidden="true"]')).toHaveCount(1);
   await expect(heading.locator('svg')).toHaveCount(0);
   await expect(headingWrap.getByText(/For guest-payment records/)).toHaveCount(0);
   const search = page.getByTestId('home2-reference');
   await expect(search).toBeVisible();
+  await expect(search).toHaveAttribute('aria-describedby', /home2-desktop-search-desc/);
   await expect(search).toHaveAttribute('placeholder', 'Challan, token or reference');
 });
 

@@ -91,7 +91,7 @@ test('H01–H13, H18, H22, H25, H30: full responsive viewport matrix across EN a
       expect(metrics.overflow, `H09 no horizontal overflow (${ctx})`).toBeLessThanOrEqual(2);
       expect(metrics.borderRadius, `20px radius (${ctx})`).toBe('20px');
       expect(metrics.borderTopWidth, `1px border (${ctx})`).toBe('1px');
-      expect(metrics.headingWeight, `700 heading weight (${ctx})`).toBe(700);
+      expect(metrics.headingWeight, `heading weight (${ctx})`).toBe(width >= 640 ? 600 : 700);
       expect(metrics.descSize, `14px description (${ctx})`).toBe(14);
       expect(metrics.payBg, `H25 fixed primary blue (${ctx})`).toBe('rgb(47, 85, 164)');
       expect(metrics.payHeight, `>=44px Pay button (${ctx})`).toBeGreaterThanOrEqual(44);
@@ -107,8 +107,8 @@ test('H01–H13, H18, H22, H25, H30: full responsive viewport matrix across EN a
       expect(metrics.picFullWidth, `H07/H12 full-width artwork (${ctx})`).toBe(true);
 
       if (width >= 960) {
-        expect(metrics.frameHeight, `H04 desktop compact min height (${ctx})`).toBeGreaterThanOrEqual(315);
-        expect(metrics.frameHeight, `H04 desktop compact max height (${ctx})`).toBeLessThanOrEqual(width >= 1024 ? 350 : 365);
+        expect(metrics.frameHeight, `H04 desktop compact min height (${ctx})`).toBeGreaterThanOrEqual(275);
+        expect(metrics.frameHeight, `H04 desktop compact max height (${ctx})`).toBeLessThanOrEqual(width >= 1024 ? 340 : 365);
         expect(metrics.rightColDiff, `H04 desktop height aligned with right cards (${ctx})`).toBeLessThanOrEqual(4);
         if (width > 1100) {
           expect(metrics.headingSize, `H02 desktop 32px heading (${ctx})`).toBe(32);
@@ -265,4 +265,148 @@ test('H20, H21, H23, H28: single-banner hides controls, tablet selects desktop a
   await expect(page.getByTestId('slider2').locator('.home2-slider2__controls')).toHaveCount(0);
   await expect(page.getByTestId('home2-pay')).toBeVisible();
   await expect(page.getByTestId('home2-other')).toBeVisible();
+});
+
+test('ZIP58 1:1 desktop Home2 hero, search/help cards, and bento geometry acceptance across EN and BN', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop-1280', 'Runs measurable desktop geometry verification once');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+
+  for (const width of [1280, 1440] as const) {
+    for (const lang of ['en', 'bn'] as const) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto('/?action=home-2&lang=' + lang);
+      await page.evaluate(() => document.fonts.ready);
+
+      const audit = await page.evaluate(() => {
+        const heroFrame = document.querySelector<HTMLElement>('.home2-slider2__frame')!;
+        const heroCopy = document.querySelector<HTMLElement>('.home2-slider2__copy')!;
+        const heroGrid = heroFrame.closest<HTMLElement>('.grid')!;
+        const rightStack = heroGrid.children[1] as HTMLElement;
+        const heroRect = heroFrame.getBoundingClientRect();
+        const copyRect = heroCopy.getBoundingClientRect();
+        const rightRect = rightStack.getBoundingClientRect();
+        const heroTitle = document.getElementById('public-home-title')!;
+        const payBtn = document.querySelector<HTMLElement>('[data-testid="home2-pay"]')!;
+        const otherBtn = document.querySelector<HTMLElement>('[data-testid="home2-other"]')!;
+        const actions = document.querySelector<HTMLElement>('.home2-slider2__actions')!;
+        const searchHeadingWrap = document.querySelector<HTMLElement>('[data-testid="home2-record-heading"]')!;
+        const searchCard = searchHeadingWrap.parentElement as HTMLElement;
+        const searchInput = document.querySelector<HTMLInputElement>('[data-testid="home2-reference"]')!;
+        const guideCard = rightStack.children[1].querySelector<HTMLElement>('div.rounded-\\[20px\\]')!;
+        const guideBtn = document.querySelector<HTMLElement>('[data-testid="home2-card-guide-action"]')!;
+        const chatBtn = document.querySelector<HTMLElement>('[data-testid="home2-card-chat-action"]')!;
+        const featuresTitle = document.getElementById('features-title')!;
+        const bPay = document.querySelector<HTMLElement>('[data-benefit="payments"]')!;
+        const bHist = document.querySelector<HTMLElement>('[data-benefit="history"]')!;
+        const bCert = document.querySelector<HTMLElement>('[data-benefit="certificates"]')!;
+        const bCorr = document.querySelector<HTMLElement>('[data-benefit="corrections"]')!;
+        const bAgain = document.querySelector<HTMLElement>('[data-benefit="pay-again"]')!;
+        const bDrafts = document.querySelector<HTMLElement>('[data-benefit="saved-drafts"]')!;
+        const bSec = document.querySelector<HTMLElement>('[data-benefit="security"]')!;
+        const mainBento = bPay.closest<HTMLElement>('.grid')!;
+        const bottomBento = mainBento.nextElementSibling as HTMLElement;
+        const rPay = bPay.getBoundingClientRect();
+        const rHist = bHist.getBoundingClientRect();
+        const rCert = bCert.getBoundingClientRect();
+        const rCorr = bCorr.getBoundingClientRect();
+        const rAgain = bAgain.getBoundingClientRect();
+        const rDrafts = bDrafts.getBoundingClientRect();
+        const rSec = bSec.getBoundingClientRect();
+        const searchCs = getComputedStyle(searchCard);
+        return {
+          overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+          heroGap: getComputedStyle(heroGrid).columnGap,
+          heroTrackPct: heroRect.width / (heroRect.width + rightRect.width),
+          rightTrackPct: rightRect.width / (heroRect.width + rightRect.width),
+          copyRatio: copyRect.width / heroRect.width,
+          heroAspect: heroRect.width / heroRect.height,
+          heroTopDiff: Math.abs(heroRect.top - rightRect.top),
+          heroBottomDiff: Math.abs(heroRect.bottom - rightRect.bottom),
+          titleSize: parseFloat(getComputedStyle(heroTitle).fontSize),
+          titleWeight: Number(getComputedStyle(heroTitle).fontWeight),
+          payWeight: Number(getComputedStyle(payBtn).fontWeight),
+          otherWeight: Number(getComputedStyle(otherBtn).fontWeight),
+          payShadow: getComputedStyle(payBtn).boxShadow,
+          actionsGap: getComputedStyle(actions).columnGap || getComputedStyle(actions).gap,
+          searchPad: [searchCs.paddingTop, searchCs.paddingRight, searchCs.paddingBottom, searchCs.paddingLeft],
+          searchRadius: searchCs.borderTopLeftRadius,
+          searchDescribedBy: searchInput.getAttribute('aria-describedby') || '',
+          guideBg: getComputedStyle(guideCard).backgroundColor,
+          guideArrowCount: guideBtn.querySelectorAll('svg').length,
+          chatIconCount: chatBtn.querySelectorAll('svg').length,
+          guideBtnWeight: Number(getComputedStyle(guideBtn).fontWeight),
+          guideBtnClip: guideBtn.scrollWidth - guideBtn.clientWidth,
+          chatBtnClip: chatBtn.scrollWidth - chatBtn.clientWidth,
+          featuresSize: parseFloat(getComputedStyle(featuresTitle).fontSize),
+          featuresWeight: Number(getComputedStyle(featuresTitle).fontWeight),
+          mainBentoGap: getComputedStyle(mainBento).columnGap,
+          mainBentoRatios: [
+            rPay.width / (rPay.width + rHist.width + rCert.width),
+            rHist.width / (rPay.width + rHist.width + rCert.width),
+            rCert.width / (rPay.width + rHist.width + rCert.width),
+          ],
+          mainBentoTopDiff: Math.max(Math.abs(rPay.top - rHist.top), Math.abs(rPay.top - rCert.top)),
+          mainBentoBottomDiff: Math.max(Math.abs(rPay.bottom - rHist.bottom), Math.abs(rPay.bottom - rCorr.bottom)),
+          bottomBentoGap: getComputedStyle(bottomBento).columnGap,
+          bottomWidthSpread: Math.max(rAgain.width, rDrafts.width, rSec.width) - Math.min(rAgain.width, rDrafts.width, rSec.width),
+          bottomHeightSpread: Math.max(rAgain.height, rDrafts.height, rSec.height) - Math.min(rAgain.height, rDrafts.height, rSec.height),
+          colors: {
+            payments: getComputedStyle(bPay).backgroundColor,
+            history: getComputedStyle(bHist).backgroundColor,
+            certificates: getComputedStyle(bCert).backgroundColor,
+            corrections: getComputedStyle(bCorr).backgroundColor,
+            payAgain: getComputedStyle(bAgain).backgroundColor,
+            savedDrafts: getComputedStyle(bDrafts).backgroundColor,
+            security: getComputedStyle(bSec).backgroundColor,
+          },
+        };
+      });
+
+      const ctx = `${width}px/${lang}`;
+      expect(audit.overflow, ctx).toBeLessThanOrEqual(2);
+      expect(audit.heroGap, ctx).toBe('12px');
+      expect(audit.heroTrackPct, `70:30 hero track (${ctx})`).toBeCloseTo(0.7, 2);
+      expect(audit.rightTrackPct, `70:30 right track (${ctx})`).toBeCloseTo(0.3, 2);
+      expect(audit.copyRatio, `50:50 inner banner (${ctx})`).toBeCloseTo(0.5, 2);
+      expect(audit.heroAspect, `desktop ~2.8:1 aspect ratio (${ctx})`).toBeGreaterThanOrEqual(2.5);
+      expect(audit.heroAspect, `desktop ~2.8:1 aspect ratio (${ctx})`).toBeLessThanOrEqual(3.1);
+      expect(audit.heroTopDiff, ctx).toBeLessThanOrEqual(2);
+      expect(audit.heroBottomDiff, ctx).toBeLessThanOrEqual(4);
+      expect(audit.titleSize, ctx).toBe(32);
+      expect(audit.titleWeight, ctx).toBe(600);
+      expect(audit.payWeight, ctx).toBe(500);
+      expect(audit.otherWeight, ctx).toBe(500);
+      expect(audit.payShadow, ctx).toBe('none');
+      expect(audit.actionsGap, ctx).toBe('12px');
+      expect(audit.searchPad, ctx).toEqual(['24px', '24px', '24px', '24px']);
+      expect(audit.searchRadius, ctx).toBe('20px');
+      expect(audit.searchDescribedBy, ctx).toContain('home2-desktop-search-desc');
+      expect(audit.guideBg, ctx).toBe('rgb(219, 237, 240)');
+      expect(audit.guideArrowCount, ctx).toBe(0);
+      expect(audit.chatIconCount, ctx).toBe(1);
+      expect(audit.guideBtnWeight, ctx).toBe(500);
+      expect(audit.guideBtnClip, ctx).toBeLessThanOrEqual(2);
+      expect(audit.chatBtnClip, ctx).toBeLessThanOrEqual(2);
+      expect(audit.featuresSize, ctx).toBe(28);
+      expect(audit.featuresWeight, ctx).toBe(600);
+      expect(audit.mainBentoGap, ctx).toBe('12px');
+      expect(audit.mainBentoRatios[0], `50:25:25 col1 (${ctx})`).toBeCloseTo(0.5, 2);
+      expect(audit.mainBentoRatios[1], `50:25:25 col2 (${ctx})`).toBeCloseTo(0.25, 2);
+      expect(audit.mainBentoRatios[2], `50:25:25 col3 (${ctx})`).toBeCloseTo(0.25, 2);
+      expect(audit.mainBentoTopDiff, ctx).toBeLessThanOrEqual(2);
+      expect(audit.mainBentoBottomDiff, ctx).toBeLessThanOrEqual(4);
+      expect(audit.bottomBentoGap, ctx).toBe('12px');
+      expect(audit.bottomWidthSpread, ctx).toBeLessThanOrEqual(2);
+      expect(audit.bottomHeightSpread, ctx).toBeLessThanOrEqual(2);
+      expect(audit.colors, ctx).toEqual({
+        payments: 'rgb(201, 216, 236)',
+        history: 'rgb(235, 227, 218)',
+        certificates: 'rgb(224, 224, 242)',
+        corrections: 'rgb(237, 223, 225)',
+        payAgain: 'rgb(235, 227, 218)',
+        savedDrafts: 'rgb(225, 237, 224)',
+        security: 'rgb(221, 232, 247)',
+      });
+    }
+  }
 });

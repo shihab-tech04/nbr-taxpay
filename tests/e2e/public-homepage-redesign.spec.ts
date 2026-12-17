@@ -156,7 +156,7 @@ test('Home search and six-benefit panel share readable typography, spacing and c
       };
     });
     expect(computed.titleSizes[0]).toBe(18);
-    expect(computed.titleSizes[1]).toBe(desktop ? 24 : 22);
+    expect(computed.titleSizes[1]).toBe(desktop ? 28 : 22);
     expect(computed.bodySizes[0]).toBe(14);
     expect(computed.bodySizes[1]).toBe(14);
     expect(computed.radii).toEqual([20, 20]);
@@ -302,7 +302,9 @@ test('Home 2 matches the new uploaded Bento palette and monoline artwork',async(
     const root=page.getByTestId('home2-root');
     const desktop=(page.viewportSize()?.width??1280)>=960;
     const labels=lang==='en'?['All tax payments','Payment history','Tax certificates','Corrections & requests','Pay again','Saved drafts']:['সকল কর পরিশোধ','পেমেন্টের ইতিহাস','কর সনদ','সংশোধন ও অনুরোধ','আবার পরিশোধ','সংরক্ষিত খসড়া'];
-    const colors=['rgb(207, 220, 242)','rgb(235, 229, 220)','rgb(224, 223, 242)','rgb(239, 224, 226)','rgb(236, 230, 220)','rgb(224, 237, 224)'];
+    const colors = desktop
+      ? ['rgb(201, 216, 236)','rgb(235, 227, 218)','rgb(224, 224, 242)','rgb(237, 223, 225)','rgb(235, 227, 218)','rgb(225, 237, 224)']
+      : ['rgb(207, 220, 242)','rgb(235, 229, 220)','rgb(224, 223, 242)','rgb(239, 224, 226)','rgb(236, 230, 220)','rgb(224, 237, 224)'];
     for(const [i,label] of labels.entries()){
       const tile=root.getByRole('button').filter({has:page.getByRole('heading',{name:label,exact:true})});
       await expect(tile).toBeVisible();

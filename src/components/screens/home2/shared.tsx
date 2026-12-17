@@ -80,12 +80,21 @@ export function Tile({ className = '', children, delay = 0 }: { className?: stri
 
 type SearchState = { status: 'idle' } | { status: 'error' }
 
-export function SearchPanel({ c, size = 'md', onSearch }: { c: Copy; size?: 'md' | 'lg'; onSearch: (reference: string) => void }) {
+export function SearchPanel({
+  c,
+  size = 'md',
+  onSearch,
+  describedById,
+}: {
+  c: Copy
+  size?: 'md' | 'lg'
+  onSearch: (reference: string) => void
+  describedById?: string
+}) {
   const id = useId()
   const [query, setQuery] = useState('')
   const [state, setState] = useState<SearchState>({ status: 'idle' })
   const lg = size === 'lg'
-
 
   const submit = (e: FormEvent) => {
     e.preventDefault()
@@ -101,13 +110,16 @@ export function SearchPanel({ c, size = 'md', onSearch }: { c: Copy; size?: 'md'
     setState({ status: 'idle' })
   }
 
+  const describedBy =
+    [describedById, state.status === 'error' ? `${id}-error` : null].filter(Boolean).join(' ') || undefined
+
   return (
     <form onSubmit={submit} noValidate role="search">
       <label htmlFor={id} className="sr-only">
         {c.find.title}
       </label>
       <div
-        className={`flex items-center gap-2 rounded-2xl bg-white pr-1.5 pl-4 ring-1 transition duration-200 ease-in-out focus-within:ring-2 focus-within:ring-[#7497cd]/60 shadow-[0_1px_2px_rgba(21,32,51,0.04)] ${lg ? 'h-14' : 'h-[52px]'} ${state.status === 'error' ? 'ring-[#e5484d]/60' : 'ring-[#dfe5ee]'}`}
+        className={`flex items-center gap-2 rounded-2xl bg-white pr-1.5 pl-4 ring-1 transition duration-200 ease-in-out focus-within:ring-2 focus-within:ring-[#7497cd]/60 shadow-[0_1px_2px_rgba(21,32,51,0.04)] ${lg ? 'h-14' : 'h-[50px]'} ${state.status === 'error' ? 'ring-[#e5484d]/60' : 'ring-[#dfe5ee]'}`}
       >
         <Search className="size-[18px] shrink-0 text-[#5d697e]" aria-hidden />
         <input
@@ -119,7 +131,7 @@ export function SearchPanel({ c, size = 'md', onSearch }: { c: Copy; size?: 'md'
           }}
           placeholder={c.find.placeholder}
           aria-invalid={state.status === 'error'}
-          aria-describedby={state.status === 'error' ? `${id}-error` : undefined}
+          aria-describedby={describedBy}
           autoComplete="off"
           spellCheck={false}
           type="search"
@@ -163,7 +175,7 @@ export function SearchPanel({ c, size = 'md', onSearch }: { c: Copy; size?: 'md'
 
 const bentoSurface = 'rounded-[20px] ring-1 ring-black/[0.04]'
 const bentoHover =
-  'transition duration-200 ease-in-out hover:ring-black/[0.1] hover:shadow-[0_14px_30px_-18px_rgba(15,29,52,0.28)]'
+  'transition duration-200 ease-in-out hover:ring-black/[0.1] hover:shadow-[0_6px_16px_-10px_rgba(15,29,52,0.16)]'
 
 export type BentoHorizontalTileProps = {
   benefit: string
@@ -179,6 +191,7 @@ export type BentoHorizontalTileProps = {
   className?: string
   compact?: boolean
   stackOnMobile?: boolean
+  desktop?: boolean
 }
 
 /** Shared bento tile matching the approved desktop design while supporting a crisp 2-column bento grid on phones. */
@@ -196,10 +209,17 @@ export function BentoHorizontalTile({
   className = '',
   compact = false,
   stackOnMobile = false,
+  desktop = false,
 }: BentoHorizontalTileProps) {
   const layoutClass = stackOnMobile
     ? 'flex h-full w-full flex-col justify-between gap-3.5 p-3.5 sm:flex-row sm:items-center sm:justify-between sm:gap-3 sm:px-5 sm:py-4.5'
-    : `flex h-full w-full items-center justify-between gap-3 ${compact ? 'px-4 py-4 sm:px-5 sm:py-4.5' : 'px-5 py-4.5'}`
+    : desktop
+      ? 'flex h-full w-full items-center justify-between gap-3 p-5'
+      : `flex h-full w-full items-center justify-between gap-3 ${compact ? 'px-4 py-4 sm:px-5 sm:py-4.5' : 'px-5 py-4.5'}`
+
+  const headingClass = desktop
+    ? 'break-words text-[18px] leading-snug font-semibold tracking-[-0.015em] text-[#0f1d34]'
+    : 'break-words text-[16px] leading-snug font-bold tracking-[-0.015em] text-[#0f1d34]'
 
   return (
     <Tile delay={delay} className={className}>
@@ -217,7 +237,7 @@ export function BentoHorizontalTile({
         }
       >
         <div className={`min-w-0 flex-1 ${stackOnMobile ? 'order-2 sm:order-1' : ''}`}>
-          <h3 className="break-words text-[16px] leading-snug font-bold tracking-[-0.015em] text-[#0f1d34]">{title}</h3>
+          <h3 className={headingClass}>{title}</h3>
           {mobileBody ? (
             <>
               <p className={`mt-1 break-words text-[14px] font-normal leading-snug sm:hidden ${bodyTone}`}>{mobileBody}</p>
@@ -238,10 +258,18 @@ export function BentoHorizontalTile({
 }
 
 /** Connected 3-step horizontal dotted stepper inside All tax payments (responsive across desktop and mobile). */
-export function PaymentStepsTrack({ all, compact = false }: { all: Copy['features']['all']; compact?: boolean }) {
+export function PaymentStepsTrack({
+  all,
+  compact = false,
+  desktop = false,
+}: {
+  all: Copy['features']['all']
+  compact?: boolean
+  desktop?: boolean
+}) {
   const icons = [FileText, CreditCard, FileCheck]
   return (
-    <div className={`relative pt-1 pb-0.5 ${compact ? 'mt-4.5 sm:mt-6' : 'mt-6'}`}>
+    <div className={`relative pt-1 pb-0.5 ${desktop ? 'mt-4' : compact ? 'mt-4.5 sm:mt-6' : 'mt-6'}`}>
       <div
         aria-hidden="true"
         className={`pointer-events-none absolute right-[17%] left-[17%] border-t-2 border-dotted border-[#8ea5cb] ${compact ? 'top-[26px] sm:top-[30px]' : 'top-[30px]'}`}
@@ -254,16 +282,18 @@ export function PaymentStepsTrack({ all, compact = false }: { all: Copy['feature
             <li key={step} className="flex min-w-0 flex-col items-center px-0.5 text-center">
               <span
                 aria-hidden="true"
-                className={`grid shrink-0 place-items-center bg-white text-[#162d53] shadow-[0_2px_8px_rgba(15,29,52,0.06)] ring-1 ring-black/[0.04] ${compact ? 'size-[44px] rounded-[13px] sm:size-[52px] sm:rounded-[14px]' : 'size-[52px] rounded-[14px]'}`}
+                className={`grid shrink-0 place-items-center bg-white text-[#162d53] ring-1 ring-black/[0.04] ${desktop ? 'size-[52px] rounded-[14px]' : compact ? 'size-[44px] rounded-[13px] shadow-[0_2px_8px_rgba(15,29,52,0.06)] sm:size-[52px] sm:rounded-[14px]' : 'size-[52px] rounded-[14px] shadow-[0_2px_8px_rgba(15,29,52,0.06)]'}`}
               >
                 <Icon className={compact ? 'size-[20px] stroke-[1.75] sm:size-[22px]' : 'size-[22px] stroke-[1.75]'} />
               </span>
               <span
-                className={`block text-[14px] leading-tight font-medium tracking-[0.03em] text-[#4a5c78] uppercase ${compact ? 'mt-2.5 sm:mt-3' : 'mt-3'}`}
+                className={`block text-[14px] leading-tight font-medium tracking-[0.03em] text-[#4a5c78] uppercase ${desktop ? 'mt-2.5' : compact ? 'mt-2.5 sm:mt-3' : 'mt-3'}`}
               >
                 {tag}
               </span>
-              <span className="mt-0.5 block min-w-0 break-words text-[14px] leading-[1.25] font-bold text-[#0f1d34]">
+              <span
+                className={`mt-0.5 block min-w-0 break-words text-[14px] leading-[1.25] text-[#0f1d34] ${desktop ? 'font-medium' : 'font-bold'}`}
+              >
                 {step}
               </span>
             </li>
@@ -275,26 +305,39 @@ export function PaymentStepsTrack({ all, compact = false }: { all: Copy['feature
 }
 
 /** Clean 2-row inline summary inside the Payment history card (responsive across desktop and mobile). */
-export function HistoryRecordInfo({ history, compact = false }: { history: Copy['features']['history']; compact?: boolean }) {
+export function HistoryRecordInfo({
+  history,
+  compact = false,
+  desktop = false,
+}: {
+  history: Copy['features']['history']
+  compact?: boolean
+  desktop?: boolean
+}) {
   const icons = [History, FileText]
   return (
-    <div data-testid="home2-history-record-info" className={`divide-y divide-[#dcd4c7] ${compact ? 'mt-4 sm:mt-5' : 'mt-5'}`}>
+    <div
+      data-testid="home2-history-record-info"
+      className={`divide-y divide-[#dcd4c7] ${desktop ? 'mt-3.5' : compact ? 'mt-4 sm:mt-5' : 'mt-5'}`}
+    >
       {history.desktopRecords.map((record, index) => {
         const Icon = icons[index] ?? FileText
         return (
           <div
             key={record.title}
             data-testid="home2-history-record-row"
-            className={`flex min-w-0 items-center gap-3.5 ${index === 0 ? 'pb-3.5' : 'pt-3.5'}`}
+            className={`flex min-w-0 items-center gap-3 ${desktop ? (index === 0 ? 'pb-3' : 'pt-3') : index === 0 ? 'pb-3.5' : 'pt-3.5'}`}
           >
             <span
               aria-hidden="true"
-              className="grid size-10 shrink-0 place-items-center rounded-[12px] bg-white text-[#162d53] shadow-[0_1px_4px_rgba(15,29,52,0.05)] ring-1 ring-black/[0.04]"
+              className={`grid size-10 shrink-0 place-items-center rounded-[12px] bg-white text-[#162d53] ring-1 ring-black/[0.04] ${desktop ? '' : 'shadow-[0_1px_4px_rgba(15,29,52,0.05)]'}`}
             >
               <Icon className="size-[19px] stroke-[1.8]" />
             </span>
             <span className="min-w-0 flex-1 break-words">
-              <span className="block text-[14px] leading-snug font-bold text-[#0f1d34]">{record.title}</span>
+              <span className={`block text-[14px] leading-snug text-[#0f1d34] ${desktop ? 'font-semibold' : 'font-bold'}`}>
+                {record.title}
+              </span>
               <span className="mt-0.5 block text-[14px] leading-snug text-[#564e44]">{record.body}</span>
             </span>
           </div>
