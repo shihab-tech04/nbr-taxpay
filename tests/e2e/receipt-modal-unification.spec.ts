@@ -32,7 +32,7 @@ test('public payment status opens in the existing light-shell modal, not the leg
   await expect(modal.locator('.taxpay-modal__footer .receipt-view__actions')).toBeVisible();
   await expect(modal.locator('.taxpay-modal__body .receipt-view__actions')).toHaveCount(0);
   await expect(modal.locator('.receipt-lookup__form')).toHaveCount(0);
-  await expect(modal.getByRole('button', { name:'Print certificate' })).toBeVisible();
+  await expect(modal.getByRole('button', { name:'Print certificate' })).toHaveCount(0);
   await expect(modal.getByRole('button', { name: 'Download' })).toBeVisible();
   await expect(modal.locator('.receipt-view__notice')).toHaveCount(0);
   await expect(modal.getByTestId('payment-certificate-document')).toContainText('Sample payment certificate');
@@ -42,7 +42,7 @@ test('public payment status opens in the existing light-shell modal, not the leg
   await expect(modal.locator('.receipt-view__paper')).not.toContainText('Simulation record');
   await expect(modal.getByTestId('certificate-record-type')).toContainText('Simulated payment');
   await expect(modal.getByRole('button', { name: 'Back to search' })).toHaveCount(0);
-  await expect(modal.locator('.receipt-view__action-group button')).toHaveCount(2);
+  await expect(modal.locator('.receipt-view__action-group button')).toHaveCount(1);
   await modal.getByRole('button', { name: 'Close modal' }).click();
   await expect(page).toHaveURL(/action=home-2/);
   await expect(home2).toBeVisible();
@@ -105,12 +105,12 @@ test('receipt modal has exactly one action footer and a readable reference on ea
   await expect(modal.locator('.payment-certificate-document__references')).toBeVisible();
   const footer = modal.locator('.taxpay-modal__footer');
   await expect(footer.getByRole('button', { name: 'Back to search' })).toHaveCount(0);
-  await expect(footer.getByRole('button', { name:'Print certificate' })).toBeVisible();
+  await expect(footer.getByRole('button', { name:'Print certificate' })).toHaveCount(0);
   await expect(footer.getByRole('button', { name: 'Download' })).toBeVisible();
   await expect(modal.locator('.receipt-view__actions')).toHaveCount(1);
   await expect(modal.locator('.receipt-lookup__back')).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
-  await expect(footer.locator('.receipt-view__action-group button')).toHaveCount(2);
+  await expect(footer.locator('.receipt-view__action-group button')).toHaveCount(1);
   await modal.getByRole('button', { name: 'Close modal' }).click();
   await expect(page).toHaveURL(/action=home-2/);
   await expect(page.getByTestId('home2-root')).toBeVisible();

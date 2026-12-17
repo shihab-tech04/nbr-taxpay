@@ -368,7 +368,7 @@ test('EN and BN Login and Logout labels stay aligned across public headers, navi
   assert.match(home2I18n, /login:\s*'লগইন'/);
 
   const loginDialog = readFileSync('src/components/screens/TaxpayerLoginDialog.tsx', 'utf8');
-  assert.match(loginDialog, /'Log In to your Shohojkor Account'/);
+  assert.match(loginDialog, /'Login to your sohojkor account'/);
 
   const accountCenter = readFileSync('src/components/screens/AccountCenter.tsx', 'utf8');
   assert.match(accountCenter, /logout:\s*'Logout'/);

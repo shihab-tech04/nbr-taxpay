@@ -190,35 +190,7 @@ for (const language of ['en', 'bn'] as const) {
       const bytes=await readFile((await pdf.path())!);
       expect(bytes.subarray(0,5).toString()).toBe('%PDF-');
       expect(bytes.length).toBeGreaterThan(1000);
-      const print=details.getByRole('button',{name:bangla?'সনদ প্রিন্ট':'Print certificate',exact:true});
-      await expect(print).toBeEnabled();
-      // Capture the actual document handed to the browser print iframe without opening a system dialog.
-      await page.evaluate(()=>{
-        const original=Element.prototype.append;
-        Element.prototype.append=function(...nodes:(Node|string)[]){
-          for(const node of nodes){
-            if(node instanceof HTMLIFrameElement&&node.title==='Payment certificate print'){
-              node.addEventListener('load',()=>{
-                const target=node.contentWindow;
-                if(target)target.print=()=>{
-                  const images=Array.from(node.contentDocument!.images);
-                  document.documentElement.dataset.recipientPrint=JSON.stringify(images.map(image=>({width:image.naturalWidth,height:image.naturalHeight,source:image.src.startsWith('data:image/png;')})));
-                  target.dispatchEvent(new Event('afterprint'));
-                };
-              },{once:true});
-            }
-          }
-          original.apply(this,nodes);
-        };
-      });
-      await print.click();
-      await expect.poll(async()=>page.locator('html').getAttribute('data-recipient-print'),{timeout:60000}).not.toBeNull();
-      const printed=JSON.parse((await page.locator('html').getAttribute('data-recipient-print'))!);
-      expect(printed).toHaveLength(1);
-      expect(printed[0].width).toBeGreaterThan(0);
-      expect(printed[0].height).toBeGreaterThan(0);
-      expect(printed[0].source).toBe(true);
-      await expect(print).toBeEnabled();
+      await expect(details.getByRole('button',{name:bangla?'সনদ প্রিন্ট':'Print certificate',exact:true})).toHaveCount(0);
     }else{
     await expect(details.locator('dt')).toHaveText(bangla?['যার মাধ্যমে পরিশোধ করা হয়েছে','করের ধরন','করবর্ষ','পেমেন্টের পরিমাণ','পেমেন্ট রেফারেন্স নম্বর','তারিখ ও সময়','পেমেন্টের অবস্থা']:['Facilitated by','Tax type','Assessment year','Payment amount','Payment reference number','Date and time','Payment status']);
       await expect(details.getByTestId('payment-certificate-document')).toHaveCount(0);

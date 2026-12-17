@@ -86,14 +86,21 @@ for (const locale of ['en', 'bn'] as const) {
 
     await gift.getByRole('button', {name: bn ? 'আগের দানকর স্ক্রিনে ফিরুন' : 'Back to previous Gift Tax screen'}).click();
     await expect(gift.getByTestId('gift-tax-entry-form')).toBeVisible();
-    await donee.getByRole('button', {name: bn ? 'পরিবর্তন করুন' : 'Change'}).click();
+    await donee.getByRole('button', {name: bn ? 'গ্রহীতা সম্পাদনা করুন' : 'Edit donee'}).click();
     await donee.getByTestId('gift-tax-claim-exemption').check();
     await donee.getByRole('button', {name: bn ? 'পরিবর্তন সংরক্ষণ করুন' : 'Save changes'}).click();
     await expect(donee.getByTestId('gift-committed-exemption')).toContainText(bn ? 'শুধু নমুনার জন্য নিশ্চিত' : 'Confirmed for sample only');
+    await expect(donee.getByTestId('gift-withdraw-exemption')).toHaveCount(0);
     await nextDetails.click();
     await expect(gift.getByTestId('gift-tax-estimate')).toHaveText(bn ? '৳ ০.০০' : '৳ 0.00');
     await gift.getByRole('button', {name: bn ? 'আগের দানকর স্ক্রিনে ফিরুন' : 'Back to previous Gift Tax screen'}).click();
-    await donee.getByTestId('gift-withdraw-exemption').click();
+    await donee.getByRole('button', {name: bn ? 'গ্রহীতা সম্পাদনা করুন' : 'Edit donee'}).click();
+    await donee.getByTestId('gift-tax-claim-exemption').uncheck();
+    await donee.getByRole('button', {name: bn ? 'সম্পাদনা বাতিল' : 'Cancel editing'}).click();
+    await expect(donee.getByTestId('gift-committed-exemption')).toContainText(bn ? 'শুধু নমুনার জন্য নিশ্চিত' : 'Confirmed for sample only');
+    await donee.getByRole('button', {name: bn ? 'গ্রহীতা সম্পাদনা করুন' : 'Edit donee'}).click();
+    await donee.getByTestId('gift-tax-claim-exemption').uncheck();
+    await donee.getByRole('button', {name: bn ? 'পরিবর্তন সংরক্ষণ করুন' : 'Save changes'}).click();
     await expect(donee.getByTestId('gift-committed-exemption')).toContainText(bn ? 'দাবি করা হয়নি' : 'Not claimed');
     await nextDetails.click();
     await expect(gift.locator('#gift-tax-amount')).toHaveValue('2500000');
@@ -269,7 +276,7 @@ for (const language of ['en', 'bn'] as const) {
     await expect(donor.getByTestId('gift-confirmed-donor').locator('strong').first()).toHaveText(bn?'ই*** *':'U*** *');
     await expect(donor.getByTestId('gift-confirmed-donor')).toContainText('111*********');
 
-    await donor.getByRole('button', {name: bn ? 'পরিবর্তন করুন' : 'Change'}).click();
+    await donor.getByRole('button', {name: bn ? 'দাতা সম্পাদনা করুন' : 'Edit donor'}).click();
     await expect(donor.locator('#gift-donor-tin')).toHaveValue('111111111111');
     await donor.locator('#gift-donor-tin').fill('333333333333');
     await donor.getByRole('button', {name: bn ? 'সম্পাদনা বাতিল' : 'Cancel editing'}).click();
@@ -277,7 +284,7 @@ for (const language of ['en', 'bn'] as const) {
     await expect(donor.getByTestId('gift-confirmed-donor').locator('strong').first()).toHaveText(bn?'ই*** *':'U*** *');
     await expect(donor.getByTestId('gift-confirmed-donor')).toContainText('111*********');
 
-    await donor.getByRole('button', {name: bn ? 'পরিবর্তন করুন' : 'Change'}).click();
+    await donor.getByRole('button', {name: bn ? 'দাতা সম্পাদনা করুন' : 'Edit donor'}).click();
     await donor.locator('#gift-donor-tin').fill('333333333333');
     await donor.getByRole('button', {name: bn ? /খুঁজুন:/ : /Search Donor/i}).click();
     await donor.getByRole('button', {name: bn ? 'পরিবর্তন সংরক্ষণ করুন' : 'Save changes'}).click();
@@ -713,7 +720,7 @@ test('GT01/GT02 Step 1 candidate/committed declaration transitions, Cancel, dono
   await expect(donee.getByTestId('gift-committed-exemption')).toContainText('Confirmed for sample only');
 
   // Edit Donee -> Cancel editing preserves original pair (222, Mother) & valid claim
-  await donee.getByRole('button', {name: 'Change'}).click();
+  await donee.getByRole('button', {name: 'Edit donee'}).click();
   await expect(donee.getByTestId('gift-tax-claim-exemption')).toBeChecked();
   await donee.locator('#gift-donee-relationship').click();
   await page.getByRole('option', {name: 'Friends', exact: true}).click();
@@ -730,13 +737,13 @@ test('GT01/GT02 Step 1 candidate/committed declaration transitions, Cancel, dono
   await expect(donee.getByTestId('gift-committed-exemption')).toContainText('Not claimed');
   await expect(donee.getByTestId('gift-withdraw-exemption')).toHaveCount(0);
 
-  // Re-claim via Change -> Save changes, then replace Donor -> invalidates relationship & clears claim
-  await donee.getByRole('button', {name: 'Change'}).click();
+  // Re-claim via Edit donee -> Save changes, then replace Donor -> invalidates relationship & clears claim
+  await donee.getByRole('button', {name: 'Edit donee'}).click();
   await donee.getByTestId('gift-tax-claim-exemption').check();
   await donee.getByRole('button', {name: 'Save changes'}).click();
   await expect(donee.getByTestId('gift-committed-exemption')).toContainText('Confirmed for sample only');
 
-  await donor.getByRole('button', {name: 'Change'}).click();
+  await donor.getByRole('button', {name: 'Edit donor'}).click();
   await expect(donee).toHaveCount(0);
   await donor.locator('#gift-donor-tin').fill('333333333333');
   await donor.getByRole('button', {name: /Search Donor/i}).click();

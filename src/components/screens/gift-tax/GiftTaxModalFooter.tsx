@@ -54,6 +54,8 @@ export const GiftTaxModalFooter: React.FC<GiftTaxModalFooterProps> = ({
   const t = (en: string, bd: string) => (language === 'bn' ? bd : en);
   const payerLabels = giftTaxPayerLabels(declaredRole, language);
 
+  if (step === 4) return null;
+
   return (
     <div className="payment-flow-embedded__footer-actions">
       {step === 1 ? (

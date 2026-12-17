@@ -84,21 +84,21 @@ test('failed preference write keeps profile signed in, retries, and restores sav
   if (isDesktopRail) {
     await expect(railBottom).toBeVisible();
     await railBottom.getByRole('button',{name:/ভাষা/}).click();
-    await railBottom.getByRole('button',{name:'Log out',exact:true}).click();
+    await railBottom.getByRole('button',{name:'Logout',exact:true}).click();
     await expect(railBottom.getByRole('alert')).toContainText('Retry logging out');
     expect(await page.evaluate(()=>sessionStorage.getItem('taxpay-taxpayer-preview-user'))).toBe('user9');
     rejectSettingWrites=false;
-    await railBottom.getByRole('button',{name:'Log out',exact:true}).click();
+    await railBottom.getByRole('button',{name:'Logout',exact:true}).click();
   } else {
     await page.locator('[data-mobile-dock-more="true"]').click();
     const bnSheet=page.getByRole('dialog',{name:'সেবা ও মেনু'});
     await bnSheet.getByRole('button',{name:'English',exact:true}).click();
     const enSheet=page.getByRole('dialog',{name:'Services & menu'});
-    await enSheet.getByRole('button',{name:'Log out',exact:true}).click();
+    await enSheet.getByRole('button',{name:'Logout',exact:true}).click();
     await expect(enSheet.getByRole('alert')).toContainText('Retry logging out');
     expect(await page.evaluate(()=>sessionStorage.getItem('taxpay-taxpayer-preview-user'))).toBe('user9');
     rejectSettingWrites=false;
-    await enSheet.getByRole('button',{name:'Log out',exact:true}).click();
+    await enSheet.getByRole('button',{name:'Logout',exact:true}).click();
   }
   await expect(page).toHaveURL(/action=home-2/);
   await expect(page.getByTestId('home2-root')).toBeVisible();

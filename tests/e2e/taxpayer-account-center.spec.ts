@@ -11,7 +11,7 @@ test('sample taxpayer can navigate a fictional profile and personal settings wit
   await page.getByRole('dialog',{name:'Services & menu'}).getByRole('button',{name:'Profile',exact:true}).click();
   await expect(page.getByRole('heading',{name:'Profile',exact:true,level:1})).toBeVisible();
   await expect(page.getByText('Account details')).toBeVisible();
-  await expect(page.getByRole('button',{name:'Log out'})).toHaveCount(0);
+  await expect(page.getByRole('button',{name:'Logout'})).toHaveCount(0);
   await page.locator('[data-mobile-dock-more="true"]').click();
   await page.getByRole('dialog',{name:'Services & menu'}).getByRole('button',{name:'বাংলা'}).click();
   await page.getByRole('dialog',{name:'সেবা ও মেনু'}).getByRole('button',{name:'বন্ধ করুন'}).click();
@@ -63,7 +63,7 @@ test('desktop taxpayer rail keeps profile and language above its final sign-out 
   await expect(page).toHaveURL(/action=home-2/);
   await expect(home2).toBeVisible();
   // An exploratory sample role is not a signed-in account.
-  await expect(home2.getByRole('banner').getByRole('button',{name:'Log in',exact:true})).toBeVisible();
+  await expect(home2.getByRole('banner').getByRole('button',{name:'Login',exact:true})).toBeVisible();
   await expect(home2.getByRole('banner').getByRole('button',{name:'Dashboard',exact:true})).toHaveCount(0);
   await expect(page.getByRole('button',{name:'Profile menu'})).toHaveCount(0);
   await page.goBack();
@@ -85,12 +85,12 @@ test('a signed-in account returning to public home sees notification and profile
   const home2=page.getByTestId('home2-root');
   await expect(home2).toBeVisible();
   await expect(home2.getByRole('banner').getByRole('button',{name:'Dashboard',exact:true})).toBeVisible();
-  await expect(home2.getByRole('banner').getByRole('button',{name:'Log in',exact:true})).toHaveCount(0);
+  await expect(home2.getByRole('banner').getByRole('button',{name:'Login',exact:true})).toHaveCount(0);
   // Home2 intentionally shows Dashboard; the unified public header
   // retains the signed-in Notifications and Profile controls.
   await openPublicInformationFromDefaultHome(page);
   const header=page.getByTestId('unified-top-nav');
-  await expect(header.getByRole('button',{name:'Log in'})).toHaveCount(0);
+  await expect(header.getByRole('button',{name:'Login'})).toHaveCount(0);
   await expect(header.getByRole('button',{name:'Notifications'})).toBeVisible();
   await expect(header.getByRole('button',{name:'Profile'})).toBeVisible();
   await expect(page.getByRole('heading',{name:'Sohojkor user guide'})).toBeVisible();
@@ -105,9 +105,9 @@ test('a signed-in account returning to public home sees notification and profile
 
   await openPublicInformationFromDefaultHome(page);
   await header.getByRole('button',{name:'Profile'}).click();
-  await page.getByRole('complementary',{name:'Taxpayer desktop navigation'}).getByRole('button',{name:'Log out'}).click();
+  await page.getByRole('complementary',{name:'Taxpayer desktop navigation'}).getByRole('button',{name:'Logout'}).click();
   await expect(page).toHaveURL(/action=home-2/);
-  await expect(home2.getByRole('banner').getByRole('button',{name:'Log in',exact:true})).toBeVisible();
+  await expect(home2.getByRole('banner').getByRole('button',{name:'Login',exact:true})).toBeVisible();
   await expect(home2.getByRole('banner').getByRole('button',{name:'Dashboard',exact:true})).toHaveCount(0);
   await expect(page.getByTestId('unified-nav-profile')).toHaveCount(0);
   expect(await page.evaluate(()=>sessionStorage.getItem('taxpay-taxpayer-preview-user'))).toBeNull();
@@ -147,7 +147,7 @@ test('signed-in public mobile uses the existing private-style header, shared she
     await page.getByTestId('unified-top-nav').getByRole('button',{name:'Open menu',exact:true}).click();
     await expect(menu).toBeVisible();
     await expect(menu.getByRole('button',{name:'Beneficiaries'})).toBeVisible();
-    await expect(menu.getByRole('button',{name:'Log out'})).toBeVisible();
+    await expect(menu.getByRole('button',{name:'Logout'})).toBeVisible();
     await menu.getByRole('button',{name:'Close'}).click();
     const overflow=await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);
     expect(overflow,'horizontal overflow at '+width).toBeLessThanOrEqual(2);

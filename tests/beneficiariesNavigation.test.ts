@@ -111,7 +111,7 @@ test('Beneficiaries uses shared controls without the retired two-card page struc
 
 test('saved-beneficiary payment action uses shared controls without authorization CSS',()=>{
   const picker=readFileSync('src/components/screens/SavedBeneficiaryPicker.tsx','utf8');
-  assert.match(picker,/import\s+\{\s*UiButton\s*\}\s+from\s+'\.\.\/ui\/Controls'/);
+  assert.match(picker,/import\s+\{[^}]*\bUiButton\b[^}]*\}\s+from\s+'\.\.\/ui\/Controls'/);
   assert.match(picker,/<UiButton[^>]*variant="outline"/);
   assert.doesNotMatch(picker,/taxpay-auth-outline/);
 });

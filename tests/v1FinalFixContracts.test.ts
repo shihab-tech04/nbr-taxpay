@@ -96,3 +96,71 @@ test('GT: Hosted Gift Tax splits donorIdentityLoading from registration profileL
   assert.match(modal, /\{!\(signedIn && donorIdentityLoading\) && partyLookup\('donor'\)\}/);
   assert.match(modal, /if \(profileLoading\)/);
 });
+
+test('DS-01/DS-02/DS-03: Shared 44x44 UiIconButton powers taxpayer & Gift Tax identity card actions with zero Withdraw claim button', () => {
+  const controls = readFileSync('src/components/ui/Controls.tsx', 'utf8');
+  const giftParty = readFileSync('src/components/screens/gift-tax/GiftTaxConfirmedPartyCard.tsx', 'utf8');
+  const unifiedWorkspace = readFileSync('src/components/screens/UnifiedTaxpayerWorkspace.tsx', 'utf8');
+  const travelWorkspace = readFileSync('src/components/screens/travel-tax/TravelTaxPassengerWorkspace.tsx', 'utf8');
+  const savedPicker = readFileSync('src/components/screens/SavedBeneficiaryPicker.tsx', 'utf8');
+
+  assert.match(controls, /export type ButtonVariant = 'primary' \| 'secondary' \| 'outline' \| 'quiet' \| 'danger';/);
+  assert.match(controls, /export const UiIconButton\s*=/);
+  assert.match(controls, /h-11 w-11 min-h-11 min-w-11/);
+  assert.match(controls, /data-icon-only="true"/);
+
+  assert.match(giftParty, /UiIconButton/);
+  assert.match(giftParty, /<Pencil\b/);
+  assert.match(giftParty, /<Trash2\b/);
+  assert.doesNotMatch(giftParty, /gift-withdraw-exemption|Withdraw claim|onWithdrawClaim|claimRequested/);
+
+  assert.match(unifiedWorkspace, /UiIconButton/);
+  assert.match(travelWorkspace, /UiIconButton/);
+  assert.match(savedPicker, /UiIconButton/);
+});
+
+test('DS-04/DS-06: Gift Tax Step 4 result uses shared confirmation primitives and portalled modal footer without hiding footer or duplicating Back', () => {
+  const giftResult = readFileSync('src/components/screens/GiftTaxPaymentResult.tsx', 'utf8');
+  const giftSample = readFileSync('src/components/screens/GiftTaxSampleDocument.tsx', 'utf8');
+  const giftEntry = readFileSync('src/components/screens/GiftTaxEntryModal.tsx', 'utf8');
+  const giftFooter = readFileSync('src/components/screens/gift-tax/GiftTaxModalFooter.tsx', 'utf8');
+
+  assert.match(giftResult, /PaymentConfirmationLayout/);
+  assert.match(giftResult, /PaymentConfirmationHeading/);
+  assert.match(giftResult, /PaymentConfirmationOverview/);
+  assert.match(giftResult, /WalkInResultBenefits/);
+  assert.match(giftResult, /TaxPayModalFooterTarget/);
+  assert.match(giftResult, /PaymentJourneyFooter/);
+
+  assert.match(giftSample, /TaxPayModalFooterTarget/);
+  assert.match(giftSample, /PaymentJourneyFooter/);
+
+  assert.doesNotMatch(giftEntry, /hideFooter=\{step === 4\}/);
+  assert.match(giftEntry, /resultDocumentOpen/);
+  assert.match(giftEntry, /step === 4[\s\S]*resultDocumentOpen[\s\S]*setResultDocumentOpen\(false\)[\s\S]*undefined/);
+  assert.match(giftFooter, /if \(step === 4\) return null;/);
+});
+
+test('REV6 regression guards: Login title, in-modal bounded Test accounts listbox, Payments heading, and external beneficiary profile links', () => {
+  const login = readFileSync('src/components/screens/TaxpayerLoginDialog.tsx', 'utf8');
+  const choice = readFileSync('src/components/screens/PaymentServiceChoiceDialog.tsx', 'utf8');
+  const demoActivity = readFileSync('src/components/screens/DemoPaymentActivity.tsx', 'utf8');
+  const user1Modals = readFileSync('src/components/screens/user1-demo/User1LedgerAndModals.tsx', 'utf8');
+
+  assert.match(login, /'Login to your sohojkor account'/);
+  assert.match(choice, /'Login to your sohojkor account'/);
+  assert.match(login, /closest\('\.taxpay-modal'\)/);
+  assert.match(login, /position:\s*dropdownLayout\.inDialog\s*\?\s*'absolute'\s*:\s*'fixed'/);
+  assert.match(login, /taxpayer-login-recovery-row/);
+  assert.match(login, /bn \? 'পরীক্ষামূলক অ্যাকাউন্ট' : 'Test accounts'/);
+  assert.match(demoActivity, /txt\('Payments and transaction history',\s*'পেমেন্ট ও লেনদেনের ইতিহাস'\)/);
+
+  assert.match(user1Modals, /data-testid="certificate-beneficiary-profile-links"/);
+  assert.match(user1Modals, /Open beneficiary profile for/);
+  const sqlCertBranch = user1Modals.slice(
+    user1Modals.indexOf('selected.sql.receipts.length ? ('),
+    user1Modals.indexOf("Original allocations unavailable; payment cannot be repeated."),
+  );
+  assert.doesNotMatch(sqlCertBranch, /<StatusHistoryTimeline|renderBeneficiaries/);
+});
+

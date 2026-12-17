@@ -49,7 +49,7 @@ async function openSignedInPayment(page:Page,service='OTHER_TAX_PAYMENT'){
     return route.fallback();
   });
   await page.goto('/?action=taxpayer_login');
-  const login=page.getByRole('dialog',{name:'Log In to your Shohojkor Account'});
+  const login=page.getByRole('dialog',{name:'Login to your sohojkor account'});
   await login.getByLabel('TIN',{exact:true}).fill(testLoginTin('user1'));
   await login.getByLabel('Password',{exact:true}).fill('user1');
   await login.getByRole('button',{name:'Login'}).click();

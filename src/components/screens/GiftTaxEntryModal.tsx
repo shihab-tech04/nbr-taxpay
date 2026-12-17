@@ -588,9 +588,7 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
             doneeClassLabel={doneeClassLabel}
             eligibilityLabel={eligibilityLabel}
             claimStatusLabel={claimStatusLabel}
-            claimRequested={claimRequested}
             onBeginEdit={beginEdit}
-            onWithdrawClaim={() => changeClaim(false)}
             onRemoveParty={removeParty}
           />
         ) : (
@@ -702,13 +700,42 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
     />
   );
 
+  const [resultDocumentOpen, setResultDocumentOpen] = useState(false);
+  useEffect(() => {
+    if (step === 4) {
+      setResultDocumentOpen(paymentOutcome?.kind === 'SIMULATED_NO_TAX');
+    } else {
+      setResultDocumentOpen(false);
+    }
+  }, [step, paymentOutcome?.kind]);
+
   return (
     <>
       <TaxPayModal
-        title={step === 4 ? t('Payment result', 'পেমেন্টের ফলাফল') : step === 5 ? contactHeading : step === 3 ? (checkoutOpen ? t('Payment channel', 'পেমেন্ট চ্যানেল') : t('Final preview', 'চূড়ান্ত পর্যালোচনা')) : t('Gift tax', 'দানকর')}
+        title={
+          step === 4
+            ? resultDocumentOpen
+              ? t('Sample Gift Tax certificate', 'নমুনা দানকর সনদ')
+              : t('Payment result', 'পেমেন্টের ফলাফল')
+            : step === 5
+              ? contactHeading
+              : step === 3
+                ? checkoutOpen
+                  ? t('Payment channel', 'পেমেন্ট চ্যানেল')
+                  : t('Final preview', 'চূড়ান্ত পর্যালোচনা')
+                : t('Gift tax', 'দানকর')
+        }
         ariaLabel={t('Gift tax', 'দানকর')}
         service="gift"
-        className={'gift-tax-dialog taxpay-v5-locked' + (step === 1 ? ' gift-tax-entry-stage' : '') + (step === 2 ? ' gift-tax-details-stage' : '') + (step >= 3 ? ' gift-tax-approved-stage' : '') + (step === 5 ? ' gift-tax-payer-stage' : '') + (step === 4 ? ' gift-tax-result-stage' : '')}
+        className={
+          'gift-tax-dialog taxpay-v5-locked' +
+          (step === 1 ? ' gift-tax-entry-stage' : '') +
+          (step === 2 ? ' gift-tax-details-stage' : '') +
+          (step >= 3 ? ' gift-tax-approved-stage' : '') +
+          (step === 5 ? ' gift-tax-payer-stage' : '') +
+          (step === 4 ? ' gift-tax-result-stage' : '') +
+          (step === 4 && resultDocumentOpen ? ' gift-tax-sample-document-stage' : '')
+        }
         progress={
           step === 4 || (step === 3 && checkoutOpen)
             ? undefined
@@ -726,25 +753,27 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
         onBack={
           paymentOutcome?.kind === 'SIMULATED_SYNC_PENDING' || paymentBusy
             ? undefined
-            : step === 1
-              ? onBack
-              : () => {
-                  if (recovered && step === 4) {
-                    onClose();
-                    return;
+            : step === 4
+              ? resultDocumentOpen
+                ? () => setResultDocumentOpen(false)
+                : undefined
+              : step === 1
+                ? onBack
+                : () => {
+                    if (step === 3 && checkoutOpen) setCheckoutOpen(false);
+                    else if (step === 5) {
+                      setStep(remarksReturnToPreview ? 3 : 2);
+                      setRemarksReturnToPreview(false);
+                    } else setStep(step === 3 ? (payerStageUsed ? 5 : 2) : 1);
                   }
-                  if (step === 4) {
-                    setStep(3);
-                    setCheckoutOpen(false);
-                  } else if (step === 3 && checkoutOpen) setCheckoutOpen(false);
-                  else if (step === 5) {
-                    setStep(remarksReturnToPreview ? 3 : 2);
-                    setRemarksReturnToPreview(false);
-                  } else setStep(step === 3 ? (payerStageUsed ? 5 : 2) : 1);
-                }
         }
-        backLabel={step === 1 ? t('Back to Other tax payments', 'অন্যান্য কর পরিশোধে ফিরুন') : t('Back to previous Gift Tax screen', 'আগের দানকর স্ক্রিনে ফিরুন')}
-        hideFooter={step === 4}
+        backLabel={
+          step === 4 && resultDocumentOpen
+            ? t('Back to payment result', 'পেমেন্টের ফলে ফিরুন')
+            : step === 1
+              ? t('Back to Other tax payments', 'অন্যান্য কর পরিশোধে ফিরুন')
+              : t('Back to previous Gift Tax screen', 'আগের দানকর স্ক্রিনে ফিরুন')
+        }
         footer={
           <GiftTaxModalFooter
             language={language}
@@ -854,14 +883,17 @@ export function GiftTaxEntryModal({onClose, onBack, signedIn = false}: {onClose:
               language={language}
               input={paymentInput}
               outcome={paymentOutcome}
+              showSampleDocument={resultDocumentOpen}
+              onShowSampleDocumentChange={setResultDocumentOpen}
               onBack={() => {
                 dismissGiftTaxPending(guestSimulation);
                 if (recovered) { onClose(); return; }
                 if (paymentOutcome.kind === 'SIMULATED_PENDING') { setPaymentInput(null); setPaymentOutcome(null); setPaymentAttemptKey(null); }
+                setResultDocumentOpen(false);
                 setCheckoutOpen(false);
                 setStep(3);
               }}
-              onRetry={() => { setCheckoutOpen(true); setStep(3); setPaymentAcknowledged(false); }}
+              onRetry={() => { setResultDocumentOpen(false); setCheckoutOpen(true); setStep(3); setPaymentAcknowledged(false); }}
               onContinueBank={continueSimulatedBankPayment}
               onRefresh={retryGiftSync}
               busy={paymentBusy}

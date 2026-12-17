@@ -51,9 +51,25 @@ export function PaymentChannelScreen({ language, children, actions, testId = 'un
     </div>
   </section>;
 }
-export function PaymentConfirmationLayout({ children }: { children: Content }) {
+export function PaymentConfirmationLayout({
+  children,
+  sectionTestId,
+  ariaLabel,
+}: {
+  children: Content;
+  sectionTestId?: string;
+  ariaLabel?: string;
+}) {
   return <div className="payment-flow-embedded__confirmation-layout">
-    <section className="payment-lifecycle" aria-labelledby="payment-lifecycle-title">{children}</section>
+    <section
+      className="payment-lifecycle"
+      data-testid={sectionTestId}
+      aria-label={ariaLabel}
+      aria-labelledby={ariaLabel ? undefined : 'payment-lifecycle-title'}
+      aria-live={sectionTestId ? 'polite' : undefined}
+    >
+      {children}
+    </section>
   </div>;
 }
 export function WalkInChallanAction({ language, onOpen, children }: { language: Language; onOpen: () => void; children?: Content }) {
@@ -64,7 +80,17 @@ export function WalkInChallanAction({ language, onOpen, children }: { language: 
     {children}
   </div>;
 }
-export function WalkInResultBenefits({ language, onSignIn, onSkip }: { language: Language; onSignIn: () => void; onSkip: () => void }) {
+export function WalkInResultBenefits({
+  language,
+  onSignIn,
+  onSkip,
+  footnote,
+}: {
+  language: Language;
+  onSignIn: () => void;
+  onSkip: () => void;
+  footnote?: Content;
+}) {
   return <aside className="walkin-result-benefits no-print" data-testid="walkin-result-benefits" aria-labelledby="walkin-result-benefits-title">
     <h3 id="walkin-result-benefits-title">{language === 'bn' ? 'সহজকর অ্যাকাউন্টে আরও সুবিধা' : 'Get more with a Sohojkor account'}</h3>
     <ul>
@@ -76,7 +102,7 @@ export function WalkInResultBenefits({ language, onSignIn, onSkip }: { language:
       <button type="button" className="walkin-postpayment-login__signin" onClick={onSignIn}>{language === 'bn' ? 'লগইন' : 'Login'} <ArrowRight size={16} aria-hidden="true" /></button>
       <button type="button" className="walkin-postpayment-login__skip" onClick={onSkip}>{language === 'bn' ? 'লগইন ছাড়াই চালিয়ে যান' : 'Continue without login'}</button>
     </div>
-    <p>{language === 'bn' ? 'এই ওয়াক-ইন পেমেন্ট স্বয়ংক্রিয়ভাবে কোনো অ্যাকাউন্টে যুক্ত হবে না।' : 'This walk-in payment is not automatically linked to an account.'}</p>
+    <p>{footnote ?? (language === 'bn' ? 'এই ওয়াক-ইন পেমেন্ট স্বয়ংক্রিয়ভাবে কোনো অ্যাকাউন্টে যুক্ত হবে না।' : 'This walk-in payment is not automatically linked to an account.')}</p>
   </aside>;
 }
 

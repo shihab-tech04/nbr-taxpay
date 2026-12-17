@@ -431,7 +431,7 @@ export const DemoPaymentActivity:React.FC<{activityTabs?:boolean}>=({activityTab
   });
   if(!id)return null;
   return <TaxpayerPageShell data-taxpay-register-page="true" className="taxpayer-workspace mx-auto max-w-7xl space-y-5 pb-12" lang={language}>
-    <TaxpayerPageHeading title={txt('Payments & activity','পেমেন্ট ও লেনদেন')}
+    <TaxpayerPageHeading title={txt('Payments and transaction history','পেমেন্ট ও লেনদেনের ইতিহাস')}
       description={txt('Review payments recorded on your account and payments made on your behalf.','আপনার অ্যাকাউন্টে নথিভুক্ত ও আপনার পক্ষে পরিশোধিত পেমেন্ট দেখুন।')} />
     {activityTabs && <TaxpayerActivityTabs />}
 

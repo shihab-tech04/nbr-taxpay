@@ -15,7 +15,7 @@ test('guest mobile uses unified header, 5-slot public bottom nav, and Help chat 
   const brand = header.getByTestId('home2-header-brand');
   const nbrLogo = header.getByTestId('home2-nbr-logo');
   const sohojkorLogo = header.getByTestId('home2-sohojkor-logo');
-  const login = header.getByRole('button', { name: 'Log in', exact: true });
+  const login = header.getByRole('button', { name: 'Login', exact: true });
   await expect(brand).toBeVisible();
   await expect(nbrLogo).toBeVisible();
   await expect(sohojkorLogo).toBeVisible();
@@ -205,7 +205,7 @@ test('public desktop header is unchanged, with no mobile navigation duplication'
   await expect(desktopFooter.getByRole('navigation', { name: 'Footer' })).toBeVisible();
   await expect(header.getByRole('navigation')).toHaveCount(0);
   await expect(header.getByRole('link', { name: 'Sohojkor home' })).toBeVisible();
-  await expect(header.getByRole('button', { name: 'Log in' })).toBeVisible();
+  await expect(header.getByRole('button', { name: 'Login' })).toBeVisible();
   await expect(header.getByTestId('unified-nav-language')).toBeVisible();
   await expect(header.getByRole('button')).toHaveCount(2);
   await expect(page.getByTestId('public-unified-bottom-nav')).toHaveCount(0);
@@ -215,7 +215,7 @@ test('public desktop header is unchanged, with no mobile navigation duplication'
 test('signed-in mobile continues to use its existing private shell after login', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto('/?action=taxpayer_login');
-  const login = page.getByRole('dialog', { name: 'Log In to your Shohojkor Account' });
+  const login = page.getByRole('dialog', { name: 'Login to your sohojkor account' });
   await login.locator('#taxpayer-login-user-id').fill(testLoginTin('user1'));
   await login.getByLabel('Password', { exact: true }).fill('user1');
   await login.getByRole('button', { name: 'Login' }).click();

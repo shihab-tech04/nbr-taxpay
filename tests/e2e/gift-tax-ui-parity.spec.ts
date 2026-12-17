@@ -176,9 +176,10 @@ for (const sample of [
     await details.locator('#gift-tax-amount').fill('2500000');
     // Verify Step 1 exemption claim carries through to Step 2 summary and withdrawal resets cleanly
     await gift.getByRole('button', {name: bn ? 'আগের দানকর স্ক্রিনে ফিরুন' : 'Back to previous Gift Tax screen'}).click();
-    await donee.getByRole('button', {name: bn ? 'পরিবর্তন করুন' : 'Change'}).click();
+    await donee.getByRole('button', {name: bn ? 'গ্রহীতা সম্পাদনা করুন' : 'Edit donee'}).click();
     await donee.getByTestId('gift-tax-claim-exemption').check();
     await donee.getByRole('button', {name: bn ? 'পরিবর্তন সংরক্ষণ করুন' : 'Save changes'}).click();
+    await expect(donee.getByTestId('gift-withdraw-exemption')).toHaveCount(0);
     await continueButton.click();
     await toggle.click();
     await expect(slab.getByTestId('gift-tax-slab-exempt-rate')).toBeVisible();
@@ -186,7 +187,9 @@ for (const sample of [
     await expect(summary.getByTestId('gift-summary-taxable')).toHaveText(money(0));
     await expect(gift.getByTestId('gift-tax-estimate')).toHaveText(money(0));
     await gift.getByRole('button', {name: bn ? 'আগের দানকর স্ক্রিনে ফিরুন' : 'Back to previous Gift Tax screen'}).click();
-    await donee.getByTestId('gift-withdraw-exemption').click();
+    await donee.getByRole('button', {name: bn ? 'গ্রহীতা সম্পাদনা করুন' : 'Edit donee'}).click();
+    await donee.getByTestId('gift-tax-claim-exemption').uncheck();
+    await donee.getByRole('button', {name: bn ? 'পরিবর্তন সংরক্ষণ করুন' : 'Save changes'}).click();
     await continueButton.click();
     await expect(gift.getByTestId('gift-tax-estimate')).toHaveText(money(272000));
     expect(await gift.locator('.taxpay-modal__body').evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(2);

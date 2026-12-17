@@ -145,7 +145,7 @@ test('after a saved walk-in record, Login is optional and opens the existing log
   const invitation = dialog.getByTestId('walkin-postpayment-login');
   await expect(invitation).toBeVisible();
   await expect(dialog.locator('.payment-certificate-document__references')).toBeVisible();
-  await invitation.getByRole('button', { name: 'Log in', exact: true }).click();
+  await invitation.getByRole('button', { name: 'Login', exact: true }).click();
   await expect(page).toHaveURL(/action=taxpayer_login/);
   await expect(page.getByRole('dialog').getByLabel('TIN',{exact:true})).toBeVisible();
 });

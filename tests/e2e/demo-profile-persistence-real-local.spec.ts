@@ -111,7 +111,7 @@ test('demo User ID retains nonempty lists, tagged beneficiary and language acros
   const signOut=async(page:Page)=>{
     const rail=page.locator('.taxpayer-reference-rail-bottom');
     if(await rail.isVisible()){
-      await rail.getByRole('button',{name:/^(?:Log out|লগআউট)$/}).click();
+      await rail.getByRole('button',{name:/^(?:Logout|লগআউট)$/}).click();
     }else{
       const dialog=await openMobileAccountMenu(page);
       await dialog.locator('.citizen-dialog-signout').click();

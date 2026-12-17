@@ -3,7 +3,9 @@ import {readFile} from 'node:fs/promises';
 
 /** The application's sample PDF only: never assert official certificate issuance. */
 export async function assertGiftSamplePdf(page:Page,sample:Locator,bn:boolean,path:string){
-  const [file]=await Promise.all([page.waitForEvent('download'),sample.getByRole('button',{name:bn?'নমুনা ডাউনলোড':'Download sample'}).click()]);
+  const label=bn?'নমুনা ডাউনলোড':'Download sample';
+  const scope=(await sample.getByRole('button',{name:label}).count())>0?sample:page.getByRole('dialog');
+  const [file]=await Promise.all([page.waitForEvent('download'),scope.getByRole('button',{name:label}).click()]);
   expect(file.suggestedFilename()).toBe('Sohojkor-GIFT_TAX_SAMPLE_ONLY.pdf');
   expect(await file.failure()).toBeNull();
   const pdf=await readFile((await file.path())!);
@@ -38,7 +40,9 @@ export async function assertGiftSamplePrint(page:Page,sample:Locator,bn:boolean,
       return original.call(body,node) as T;
     };
   });
-  await sample.getByRole('button',{name:bn?'নমুনা প্রিন্ট':'Print sample'}).click();
+  const label=bn?'নমুনা প্রিন্ট':'Print sample';
+  const scope=(await sample.getByRole('button',{name:label}).count())>0?sample:page.getByRole('dialog');
+  await scope.getByRole('button',{name:label}).click();
   await expect.poll(()=>page.evaluate(()=>document.body.dataset.giftSamplePrintedText??'')).toContain(bn?'সরকারি সনদ নয়':'NOT AN OFFICIAL CERTIFICATE');
   const printed=await page.evaluate(()=>document.body.dataset.giftSamplePrintedText??'');
   if(positive)expect(printed).toContain('SIM-GIFT-');

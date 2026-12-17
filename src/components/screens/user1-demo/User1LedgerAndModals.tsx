@@ -147,6 +147,8 @@ export interface User1TransactionDetailModalProps {
   onPayAgain: (item: StoryRecordItem) => void;
   beneficiaryCount: number;
   renderBeneficiaries: (item: StoryRecordItem) => React.ReactNode;
+  beneficiaryProfileLinks?: ReadonlyArray<{ name: string; tin: string }>;
+  onOpenBeneficiaryProfile?: (tin: string) => void;
 }
 
 export const User1TransactionDetailModal: React.FC<User1TransactionDetailModalProps> = ({
@@ -160,6 +162,8 @@ export const User1TransactionDetailModal: React.FC<User1TransactionDetailModalPr
   onPayAgain,
   beneficiaryCount,
   renderBeneficiaries,
+  beneficiaryProfileLinks = [],
+  onOpenBeneficiaryProfile,
 }) => {
   const tr = (en: string, bengali: string) => (language === 'bn' ? bengali : en);
 
@@ -202,6 +206,27 @@ export const User1TransactionDetailModal: React.FC<User1TransactionDetailModalPr
                 onApplyForCorrection={index === 0 ? () => onApplyForCorrection(selected) : undefined}
               />
             ))}
+            {onOpenBeneficiaryProfile && beneficiaryProfileLinks.length > 0 && (
+              <nav
+                className="no-print flex flex-wrap items-center gap-2 pt-1"
+                aria-label={tr('Saved beneficiary profiles', 'সংরক্ষিত উপকারভোগী প্রোফাইল')}
+                data-testid="certificate-beneficiary-profile-links"
+              >
+                {beneficiaryProfileLinks.map((person) => (
+                  <UiButton
+                    key={person.tin}
+                    type="button"
+                    variant="outline"
+                    className="min-h-11 text-sm"
+                    aria-label={tr('Open beneficiary profile for ', 'উপকারভোগীর প্রোফাইল খুলুন: ') + person.name}
+                    onClick={() => onOpenBeneficiaryProfile(person.tin)}
+                  >
+                    {tr('Beneficiary profile: ', 'উপকারভোগীর প্রোফাইল: ')}
+                    {person.name}
+                  </UiButton>
+                ))}
+              </nav>
+            )}
           </section>
         ) : (
           <section className="space-y-4">

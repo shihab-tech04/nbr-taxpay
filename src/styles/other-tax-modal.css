@@ -354,11 +354,11 @@
   border-top: 1px solid #e6dff1;
 }
 .taxpay-citizen-shell .gift-tax-confirmed-person__content {
-  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;
-  gap:10px 12px;min-width:0;
+  display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:nowrap;
+  gap:12px;min-width:0;
 }
 .taxpay-citizen-shell .gift-tax-confirmed-person__identity {
-  flex:1 1 220px;min-width:0;
+  flex:1 1 0;min-width:0;
 }
 .taxpay-citizen-shell .gift-tax-confirmed-person__name {
   display:block;color:#17243c;font-size:14px;font-weight:700;line-height:1.4;overflow-wrap:anywhere;
@@ -367,13 +367,13 @@
   display:block;margin-top:3px;color:#68788e;font-size:14px;line-height:1.45;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;
 }
 .taxpay-citizen-shell .gift-tax-confirmed-person__actions {
-  display:flex;flex-wrap:wrap;align-items:center;gap:8px;flex:none;
+  display:flex;flex-wrap:nowrap;align-items:center;gap:8px;flex:none;
 }
 .taxpay-citizen-shell .gift-tax-confirmed-person__actions > button {
-  min-height:44px;margin:0;
+  margin:0;
 }
 .taxpay-citizen-shell .gift-tax-confirmed-person__remove {
-  gap:6px;
+  gap:0;
 }
 .taxpay-citizen-shell .gift-tax-confirmed-person__meta {
   display:grid;gap:4px;margin-top:6px;
@@ -439,8 +439,7 @@
   .taxpay-citizen-shell .gift-tax-donee-completion__footer {align-items:stretch}
   .taxpay-citizen-shell .gift-tax-donee-completion__helper {flex-basis:100%}
   .taxpay-citizen-shell .gift-tax-donee-completion .gift-tax-add-donee {width:100%}
-  .taxpay-citizen-shell .gift-tax-confirmed-person__actions {width:100%}
-  .taxpay-citizen-shell .gift-tax-confirmed-person__actions > button {flex:1 1 auto}
+  .taxpay-citizen-shell .gift-tax-confirmed-person__actions {flex:none}
   .taxpay-citizen-shell .gift-tax-confirmed-person__content > button {width:100%}
 }
 

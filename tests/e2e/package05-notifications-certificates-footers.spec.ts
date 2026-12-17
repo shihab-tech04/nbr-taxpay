@@ -598,7 +598,7 @@ for (const language of ['en', 'bn'] as const) {
     await expect(detailModal.locator('.taxpay-modal__footer').getByRole('button', { name: tr('Close', 'বন্ধ করুন'), exact: true })).toHaveCount(0);
 
     const registerFooterRow = detailModal.locator('.taxpay-modal__footer .receipt-view__actions--register');
-    const expectedEligibleRegisterButtons = independentReadState ? 5 : 4;
+    const expectedEligibleRegisterButtons = independentReadState ? 4 : 3;
     if (independentReadState) {
       await expect(
         registerFooterRow.getByRole('button', { name: tr('Mark as unread', 'অপঠিত করুন'), exact: true })
@@ -626,48 +626,10 @@ for (const language of ['en', 'bn'] as const) {
     ).toBeVisible();
     await expect(
       registerFooterRow.getByRole('button', { name: tr('Print certificate', 'সনদ প্রিন্ট'), exact: true })
-    ).toBeVisible();
+    ).toHaveCount(0);
     await expect(
       registerFooterRow.getByRole('button', { name: tr('Apply for correction', 'সংশোধনের আবেদন'), exact: true })
     ).toBeVisible();
-
-    // Verify Print certificate builds print iframe with A4 portrait rule + certificate image pages and invokes print()
-    await page.evaluate(() => {
-      const w = window as unknown as { __printCalls?: number; __printImages?: number; __printSrcdoc?: string };
-      w.__printCalls = 0;
-      w.__printImages = 0;
-      w.__printSrcdoc = '';
-      const obs = new MutationObserver(mutations => {
-        for (const m of mutations) {
-          for (const node of m.addedNodes) {
-            if (node instanceof HTMLIFrameElement && node.title === 'Payment certificate print') {
-              w.__printSrcdoc = node.srcdoc || '';
-              node.addEventListener('load', () => {
-                const win = node.contentWindow;
-                if (win) {
-                  w.__printImages = node.contentDocument?.images.length ?? 0;
-                  win.print = () => {
-                    w.__printCalls = (w.__printCalls ?? 0) + 1;
-                    win.dispatchEvent(new Event('afterprint'));
-                  };
-                }
-              });
-            }
-          }
-        }
-      });
-      obs.observe(document.body, { childList: true });
-    });
-    await registerFooterRow.getByRole('button', { name: tr('Print certificate', 'সনদ প্রিন্ট'), exact: true }).click();
-    await expect
-      .poll(async () => page.evaluate(() => (window as unknown as { __printCalls?: number }).__printCalls ?? 0))
-      .toBe(1);
-    const printResult = await page.evaluate(() => {
-      const w = window as unknown as { __printImages?: number; __printSrcdoc?: string };
-      return { images: w.__printImages ?? 0, srcdoc: w.__printSrcdoc ?? '' };
-    });
-    expect(printResult.images).toBeGreaterThanOrEqual(1);
-    expect(printResult.srcdoc).toContain('@page{size:A4 portrait;margin:12mm}');
 
     // Independent read/unread toggle persists across page reload without re-opening dismissed popup
     if (independentReadState) {
@@ -945,41 +907,7 @@ for (const language of ['en', 'bn'] as const) {
     expect(singleBoxes.length).toBe(1);
     expect(singleBoxes.every(box => /\[\s*0\s+0\s+595\.2[78]\d*\s+841\.8[89]\d*\s*\]/.test(box))).toBe(true);
 
-    const installPrintProbe = async (target: import('@playwright/test').Page) => target.evaluate(() => {
-      const w = window as unknown as { __multiPrintCalls?: number; __multiPrintImages?: number; __multiPrintSrcdoc?: string };
-      w.__multiPrintCalls = 0;
-      w.__multiPrintImages = 0;
-      w.__multiPrintSrcdoc = '';
-      const obs = new MutationObserver(mutations => {
-        for (const m of mutations) {
-          for (const node of m.addedNodes) {
-            if (node instanceof HTMLIFrameElement && node.title === 'Payment certificate print') {
-              w.__multiPrintSrcdoc = node.srcdoc || '';
-              node.addEventListener('load', () => {
-                const win = node.contentWindow;
-                if (win) {
-                  w.__multiPrintImages = node.contentDocument?.images.length ?? 0;
-                  win.print = () => {
-                    w.__multiPrintCalls = (w.__multiPrintCalls ?? 0) + 1;
-                    win.dispatchEvent(new Event('afterprint'));
-                  };
-                }
-              });
-            }
-          }
-        }
-      });
-      obs.observe(document.body, { childList: true });
-    });
-    await installPrintProbe(page);
-    await detailModal.locator('.taxpay-modal__footer').getByRole('button', { name: tr('Print certificate', 'সনদ প্রিন্ট'), exact: true }).click();
-    await expect.poll(async () => page.evaluate(() => (window as unknown as { __multiPrintCalls?: number }).__multiPrintCalls ?? 0)).toBe(1);
-    const singlePrint = await page.evaluate(() => {
-      const w = window as unknown as { __multiPrintImages?: number; __multiPrintSrcdoc?: string };
-      return { images: w.__multiPrintImages ?? 0, srcdoc: w.__multiPrintSrcdoc ?? '' };
-    });
-    expect(singlePrint.images).toBe(singleBoxes.length);
-    expect(singlePrint.srcdoc).toContain('@page{size:A4 portrait;margin:12mm}');
+    await expect(detailModal.locator('.taxpay-modal__footer').getByRole('button', { name: tr('Print certificate', 'সনদ প্রিন্ট'), exact: true })).toHaveCount(0);
 
     // Preserve the multipage Print requirement on an actual print-enabled
     // certificate context (both public verify receipt-lookup and payment_details).
@@ -1030,16 +958,7 @@ for (const language of ['en', 'bn'] as const) {
       expect(publicBoxes.every(box => /\[\s*0\s+0\s+595\.2[78]\d*\s+841\.8[89]\d*\s*\]/.test(box))).toBe(true);
       const publicCounts = Array.from(publicPdf.matchAll(/\/Count\s+(\d+)/g), m => Number(m[1]));
       expect(Math.max(0, ...publicCounts)).toBe(publicBoxes.length);
-      await installPrintProbe(printPage);
-      await printFooter.getByRole('button', { name: tr('Print certificate', 'সনদ প্রিন্ট'), exact: true }).click();
-      await expect.poll(() => printPage.evaluate(() => (window as unknown as { __multiPrintCalls?: number }).__multiPrintCalls ?? 0)).toBe(1);
-      const publicPrint = await printPage.evaluate(() => {
-        const w = window as unknown as { __multiPrintImages?: number; __multiPrintSrcdoc?: string };
-        return { images: w.__multiPrintImages ?? 0, srcdoc: w.__multiPrintSrcdoc ?? '' };
-      });
-      expect(publicPrint.images).toBeGreaterThanOrEqual(2);
-      expect(publicPrint.images).toBe(publicBoxes.length);
-      expect(publicPrint.srcdoc).toContain('@page{size:A4 portrait;margin:12mm}');
+      await expect(printFooter.getByRole('button', { name: tr('Print certificate', 'সনদ প্রিন্ট'), exact: true })).toHaveCount(0);
     } finally { await printPage.close(); }
 
     await page.evaluate(() => {
@@ -1063,16 +982,7 @@ for (const language of ['en', 'bn'] as const) {
     const multiDetailCounts = Array.from(multiDetailPdf.matchAll(/\/Count\s+(\d+)/g), m => Number(m[1]));
     expect(Math.max(0, ...multiDetailCounts)).toBe(multiDetailBoxes.length);
 
-    await installPrintProbe(page);
-    await multiDetailDialog.locator('.taxpay-modal__footer').getByRole('button', { name: tr('Print certificate', 'সনদ প্রিন্ট'), exact: true }).click();
-    await expect.poll(async () => page.evaluate(() => (window as unknown as { __multiPrintCalls?: number }).__multiPrintCalls ?? 0)).toBe(1);
-    const multiPrint = await page.evaluate(() => {
-      const w = window as unknown as { __multiPrintImages?: number; __multiPrintSrcdoc?: string };
-      return { images: w.__multiPrintImages ?? 0, srcdoc: w.__multiPrintSrcdoc ?? '' };
-    });
-    expect(multiPrint.images).toBeGreaterThanOrEqual(2);
-    expect(multiPrint.images).toBe(multiDetailBoxes.length);
-    expect(multiPrint.srcdoc).toContain('@page{size:A4 portrait;margin:12mm}');
+    await expect(multiDetailDialog.locator('.taxpay-modal__footer').getByRole('button', { name: tr('Print certificate', 'সনদ প্রিন্ট'), exact: true })).toHaveCount(0);
   });
 
   test(`Signed-in CorrectionInquiries full lifecycle: allocation handoff, error mapping, attribution change, persistence & direct Super Admin APPROVE/REJECT timeline (${language})`, async ({ page }) => {

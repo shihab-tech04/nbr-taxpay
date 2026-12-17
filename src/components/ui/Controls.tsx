@@ -33,6 +33,40 @@ export const UiButton = React.forwardRef<HTMLButtonElement, UiButtonProps>(
 );
 UiButton.displayName = 'UiButton';
 
+export type IconButtonVariant = 'secondary' | 'danger' | 'quiet';
+type UiIconButtonProps = Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, 'aria-label'> & {
+  'aria-label': string;
+  variant?: IconButtonVariant;
+};
+const iconButtonVariants: Record<IconButtonVariant, string> = {
+  secondary:
+    'border border-taxpay-border bg-taxpay-surface text-taxpay-primary hover:border-taxpay-primary/50 hover:bg-taxpay-light active:bg-taxpay-light',
+  quiet:
+    'border border-transparent bg-transparent text-taxpay-muted hover:border-taxpay-border hover:bg-taxpay-light hover:text-taxpay-primary active:bg-taxpay-light',
+  danger:
+    'border border-taxpay-error/35 bg-taxpay-surface text-taxpay-error hover:border-taxpay-error hover:bg-taxpay-error/10 active:bg-taxpay-error/15',
+};
+export const UiIconButton = React.forwardRef<HTMLButtonElement, UiIconButtonProps>(
+  ({ variant = 'secondary', type = 'button', className = '', ...props }, ref) => (
+    <button
+      ref={ref}
+      type={type}
+      data-icon-only="true"
+      data-button-style="icon"
+      data-button-tone={variant === 'danger' ? 'destructive' : undefined}
+      className={
+        'inline-flex h-11 w-11 min-h-11 min-w-11 shrink-0 items-center justify-center rounded-[12px] p-0 transition-all duration-200 ease-in-out ' +
+        'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-taxpay-primary ' +
+        'disabled:cursor-not-allowed disabled:opacity-50 ' +
+        iconButtonVariants[variant] +
+        (className ? ' ' + className : '')
+      }
+      {...props}
+    />
+  ),
+);
+UiIconButton.displayName = 'UiIconButton';
+
 export const UiInput = React.forwardRef<HTMLInputElement, React.InputHTMLAttributes<HTMLInputElement>>(
   ({ className = '', ...props }, ref) =>
     <input ref={ref} className={controlClass + ' ' + className} {...props} />

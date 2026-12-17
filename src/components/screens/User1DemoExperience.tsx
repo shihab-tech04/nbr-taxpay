@@ -857,6 +857,21 @@ export const User1DemoExperience: React.FC<{
           onApplyForCorrection={applyForCorrection}
           onPayAgain={payAgain}
           beneficiaryCount={transactionBeneficiaries(selected).length}
+          beneficiaryProfileLinks={
+            authorizedPreviewScenario
+              ? transactionBeneficiaries(selected)
+                  .filter((person) => person.saved && Boolean(person.tin))
+                  .map((person) => ({ name: person.name, tin: person.tin }))
+              : []
+          }
+          onOpenBeneficiaryProfile={
+            authorizedPreviewScenario
+              ? (tin) => {
+                  setSelected(null);
+                  navigate('beneficiaries', { openBeneficiaryTin: tin, returnTo: 'history' });
+                }
+              : undefined
+          }
           renderBeneficiaries={(item) => (
             <User1TransactionBeneficiaryCell
               language={language}

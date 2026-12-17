@@ -161,24 +161,51 @@ export function TaxpayerLoginDialog({ onClose, onSuccess, preservePaymentJourney
     document.addEventListener('pointerdown', onPointerDown);
     return () => document.removeEventListener('pointerdown', onPointerDown);
   }, [suggestionsOpen]);
-  // Anchor the fictional TIN list directly below the segmented TIN input, portalled
-  // to the modal shell so it never clips or reflows Password / Recovery / Footer.
+  // Anchor the fictional TIN list directly below the segmented TIN input inside
+  // the dialog shell so it uses position: absolute, never clips outside the modal,
+  // and leaves the Recover account row unobstructed.
   useLayoutEffect(() => {
     if (!suggestionsOpen || !showSampleTinSuggestions) return;
     const anchorEl = tinWrapRef.current;
     if (!anchorEl) return;
+    const modal = anchorEl.closest<HTMLElement>('.taxpay-modal');
     const body = anchorEl.closest<HTMLElement>('.taxpay-modal__body');
     const measure = () => {
       const anchor = anchorEl.getBoundingClientRect();
+      const recoveryRow = anchorEl
+        .closest('form')
+        ?.querySelector<HTMLElement>('.taxpayer-login-recovery-row')
+        ?.getBoundingClientRect();
       const viewportBottom = (window.visualViewport?.offsetTop ?? 0)
         + (window.visualViewport?.height ?? window.innerHeight);
-      const roomBelow = Math.max(120, viewportBottom - anchor.bottom - 18);
-      const desired = Math.min(232, Math.round(window.innerHeight * 0.36));
+      if (modal) {
+        const modalRect = modal.getBoundingClientRect();
+        const roomInsideModal = Math.max(72, modalRect.bottom - anchor.bottom - 14);
+        const roomBeforeRecovery = recoveryRow
+          ? Math.max(72, recoveryRow.top - anchor.bottom - 10)
+          : roomInsideModal;
+        const desired = Math.min(204, Math.round(window.innerHeight * 0.32));
+        const next = {
+          top: Math.round(anchor.bottom - modalRect.top + 6),
+          left: Math.round(anchor.left - modalRect.left),
+          width: Math.round(anchor.width),
+          maxHeight: Math.round(Math.min(desired, roomInsideModal, roomBeforeRecovery)),
+          inDialog: true,
+        };
+        setDropdownLayout(previous => previous && Object.keys(next).every(key =>
+          previous[key as keyof typeof next] === next[key as keyof typeof next]) ? previous : next);
+        return;
+      }
+      const roomBelow = Math.max(88, viewportBottom - anchor.bottom - 18);
+      const roomBeforeRecovery = recoveryRow
+        ? Math.max(72, recoveryRow.top - anchor.bottom - 10)
+        : roomBelow;
+      const desired = Math.min(204, Math.round(window.innerHeight * 0.32));
       const next = {
-        top: anchor.bottom + 6,
-        left: anchor.left,
-        width: anchor.width,
-        maxHeight: Math.min(desired, roomBelow),
+        top: Math.round(anchor.bottom + 6),
+        left: Math.round(anchor.left),
+        width: Math.round(anchor.width),
+        maxHeight: Math.round(Math.min(desired, roomBelow, roomBeforeRecovery)),
         inDialog: false,
       };
       setDropdownLayout(previous => previous && Object.keys(next).every(key =>
@@ -216,7 +243,6 @@ export function TaxpayerLoginDialog({ onClose, onSuccess, preservePaymentJourney
   // The shared TaxPayModal owns Escape, focus containment, overlay and focus restoration.
   // Embedded login still focuses the first field when entered from the payment stepper.
   useEffect(() => {
-    suppressNextFocusOpen.current = true;
     inputRef.current?.focus();
   }, []);
   useEffect(() => { if(step==='otp')otpRef.current?.focus(); }, [step]);
@@ -279,14 +305,14 @@ export function TaxpayerLoginDialog({ onClose, onSuccess, preservePaymentJourney
 
   const returnToCredentials=()=>{setStep('credentials');setOtpCode('');setError(null);};
 
-  const title = bn ? `আপনার ${taxpayerBrandName(language)} অ্যাকাউন্টে লগইন করুন` : 'Log In to your Shohojkor Account';
+  const title = bn ? `আপনার ${taxpayerBrandName(language)} অ্যাকাউন্টে লগইন করুন` : 'Login to your sohojkor account';
   const suggestionsPortal = showSampleTinSuggestions && suggestionsOpen && dropdownLayout && createPortal(
     <ul
       ref={suggestionListRef}
       id="taxpayer-login-account-options"
       className="taxpayer-login-suggestions taxpayer-login-suggestions--portal"
       role="listbox"
-      aria-label={bn ? 'পরীক্ষামূলক টিআইএন তালিকা' : 'Sample TIN accounts'}
+      aria-label={bn ? 'পরীক্ষামূলক অ্যাকাউন্ট' : 'Test accounts'}
       style={{
         position: dropdownLayout.inDialog ? 'absolute' : 'fixed',
         top: dropdownLayout.top,
@@ -312,11 +338,11 @@ export function TaxpayerLoginDialog({ onClose, onSuccess, preservePaymentJourney
       ))}
       {!suggestions.length && (
         <li role="presentation" className="taxpayer-login-suggestions__empty">
-          {bn ? 'কোনো পরীক্ষামূলক টিআইএন পাওয়া যায়নি' : 'No sample TIN accounts found'}
+          {bn ? 'কোনো পরীক্ষামূলক অ্যাকাউন্ট পাওয়া যায়নি' : 'No test accounts found'}
         </li>
       )}
     </ul>,
-    fieldRef.current?.closest('.taxpay-modal__overlay') ?? document.body,
+    fieldRef.current?.closest('.taxpay-modal') ?? document.body,
   );
   const content = <section className="taxpayer-login-dialog taxpayer-login-dialog--embedded">
       <form id={embedded ? 'taxpay-embedded-login-form' : 'taxpay-standalone-login-form'}
@@ -402,7 +428,7 @@ export function TaxpayerLoginDialog({ onClose, onSuccess, preservePaymentJourney
                 setUserId(next);
                 setPassword('');
                 setHighlighted(0);
-                if (showSampleTinSuggestions) setSuggestionsOpen(next.length < 12);
+                if (showSampleTinSuggestions) setSuggestionsOpen(next.length < 12 || !resolveDemoAccountId(next));
                 setError(null);
               }}
             />
@@ -432,7 +458,7 @@ export function TaxpayerLoginDialog({ onClose, onSuccess, preservePaymentJourney
         </div>
         {showRecovery && <p id="taxpayer-login-recovery" className="taxpayer-login-recovery" role="status">
           {showPreviewRecoveryHint
-            ? (bn ? 'যেকোনো পরীক্ষামূলক টিআইএন নির্বাচন করুন; পাসওয়ার্ড হলো অ্যাকাউন্টের ডেমো আইডি।' : 'Choose any sample TIN; its password is its demo ID.')
+            ? (bn ? 'যেকোনো পরীক্ষামূলক টিআইএন (user1–user30) নির্বাচন করুন; পাসওয়ার্ড হলো অ্যাকাউন্টের ডেমো আইডি।' : 'Choose any sample TIN (user1–user30); its password is its demo ID.')
             : (bn ? 'আপনার লগইন তথ্য পুনরুদ্ধারের জন্য সংশ্লিষ্ট কর অফিস বা অ্যাকাউন্ট প্রশাসকের সাথে যোগাযোগ করুন।' : 'Contact your tax office or account administrator to recover your login details.')}
         </p>}
         </>}

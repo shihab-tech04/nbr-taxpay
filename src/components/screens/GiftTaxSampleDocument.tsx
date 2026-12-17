@@ -1,5 +1,6 @@
-import {useRef,useState} from 'react';
-import {Download,Printer} from 'lucide-react';
+import {useContext, useRef, useState} from 'react';
+import {createPortal} from 'react-dom';
+import {Download, Printer} from 'lucide-react';
 import {CertificateBrandHeader} from '../common/CertificateBrandHeader';
 import {CertificateDocumentFooter} from '../common/CertificateDocumentFooter';
 import '../../styles/payment-certificate-document.css';
@@ -9,6 +10,8 @@ import {giftTaxAssessmentYear} from '../../services/giftTaxDate';
 import {maskTinForDisplay} from '../../services/tinDisplay';
 import {downloadDisplayedGiftTaxSample} from '../../services/receiptDocumentExport';
 import {UiButton} from '../ui/Controls';
+import {TaxPayModalFooterTarget} from '../ui/TaxPayModal';
+import {PaymentJourneyFooter} from '../ui/PaymentJourneyFooter';
 
 interface Props {
   language:'en'|'bn';
@@ -28,6 +31,7 @@ export function GiftTaxSampleDocument({language,input,kind,relationship,sampleRe
   const [error,setError]=useState(false);
   const [downloading,setDownloading]=useState(false);
   const paperRef=useRef<HTMLDivElement>(null);
+  const modalFooterTarget=useContext(TaxPayModalFooterTarget);
   const sampleHtml=()=>{
       const paper=paperRef.current;
       if(!paper)throw Error('Sample document not ready');
@@ -93,12 +97,29 @@ export function GiftTaxSampleDocument({language,input,kind,relationship,sampleRe
       :t('Sample payment record only — no settlement','শুধু নমুনা পেমেন্ট রেকর্ড — কোনো নিষ্পত্তি নয়')],
     ...(sampleReference?[[t('Sample reference','নমুনা রেফারেন্স'),sampleReference]]:[]),
   ];
+  const footerActions=(
+    <PaymentJourneyFooter
+      className="payment-flow-embedded__footer-actions no-print"
+      back={
+        modalFooterTarget ? undefined : (
+          <UiButton type="button" variant="outline" className="payment-lifecycle__secondary no-print" onClick={onBack}>
+            {t('Back to payment result','পেমেন্টের ফলে ফিরুন')}
+          </UiButton>
+        )
+      }
+      next={
+        <>
+          <UiButton type="button" variant="outline" className="receipt-view__action receipt-view__action--secondary" onClick={printSample}>
+            <Printer size={18} aria-hidden="true"/>{t('Print sample','নমুনা প্রিন্ট')}
+          </UiButton>
+          <UiButton type="button" className="tax-service-choice__continue" onClick={downloadSample} disabled={downloading} aria-busy={downloading}>
+            <Download size={18} aria-hidden="true"/>{t('Download sample','নমুনা ডাউনলোড')}
+          </UiButton>
+        </>
+      }
+    />
+  );
   return <div className="receipt-view receipt-view--page" data-testid="gift-tax-sample-certificate">
-    <div className="receipt-view__actions no-print">
-      <UiButton type="button" variant="outline" className="receipt-view__action receipt-view__action--secondary" onClick={downloadSample} disabled={downloading} aria-busy={downloading}><Download size={18} aria-hidden="true"/>{t('Download sample','নমুনা ডাউনলোড')}</UiButton>
-      <UiButton type="button" variant="outline" className="receipt-view__action receipt-view__action--secondary" onClick={printSample}>
-        <Printer size={18} aria-hidden="true"/>{t('Print sample','নমুনা প্রিন্ট')}</UiButton>
-    </div>
     {error&&<p role="alert">{t('Unable to download or print the sample. Try again.','নমুনা ডাউনলোড বা প্রিন্ট করা যায়নি। আবার চেষ্টা করুন।')}</p>}
     <div ref={paperRef} className="receipt-view__paper print-card" lang={language}>
       <article className="payment-certificate-document gift-tax-universal-sample space-y-4">
@@ -125,8 +146,6 @@ export function GiftTaxSampleDocument({language,input,kind,relationship,sampleRe
         </CertificateDocumentFooter>
       </article>
     </div>
-    <UiButton type="button" variant="outline" className="payment-lifecycle__secondary no-print" onClick={onBack}>
-      {t('Back to payment result','পেমেন্টের ফলে ফিরুন')}
-    </UiButton>
+    {modalFooterTarget ? createPortal(footerActions, modalFooterTarget) : footerActions}
   </div>;
 }

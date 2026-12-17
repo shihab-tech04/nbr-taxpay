@@ -1,9 +1,8 @@
 import { maskTinForDisplay } from '../../services/tinDisplay';
 import { maskDisplayName } from '../../utils/nameMask';
 import {useEffect, useRef, useState} from 'react';
-import {ChevronDown, ChevronRight} from 'lucide-react';
-import { UiButton } from '../ui/Controls';
-import { UiInput } from '../ui/Controls';
+import {ChevronDown, ChevronRight, Pencil, Trash2} from 'lucide-react';
+import { UiButton, UiIconButton, UiInput } from '../ui/Controls';
 import { TaxpayerIdentityCard } from '../ui/TaxpayerIdentityCard';
 import {TaxpayerTinLookup,TaxpayerTinSearchResultCard} from '../ui/TaxpayerTinLookup';
 import {demoTaxpayerCardClassificationLabel} from '../../services/demoIncomeTaxType';
@@ -245,6 +244,9 @@ export function SavedBeneficiaryPicker({language,allowMultiple,selectedTins,onCh
     {!loading&&!checkingIdentity&&!error&&selectedFallback&&<TaxpayerIdentityCard
         testId="one-time-tin-selection"
         className="rounded-lg border border-taxpay-border bg-white p-3"
+        contentClassName="flex items-start justify-between gap-3"
+        identityClassName="min-w-0 flex-1"
+        actionsClassName="flex shrink-0 items-center gap-2"
         nameClassName="mt-1 block text-sm font-semibold text-taxpay-text"
         identifierClassName="block text-sm text-taxpay-muted"
         name={<>
@@ -258,10 +260,14 @@ export function SavedBeneficiaryPicker({language,allowMultiple,selectedTins,onCh
         </>}
         identifier={maskTinForDisplay(selectedFallback.tin)}
         meta={<p className="mt-1 text-sm text-taxpay-muted">{tr('Not saved to your beneficiary lists. This does not grant access to private records.','আপনার উপকারভোগীর তালিকায় সংরক্ষিত নয়। এতে ব্যক্তিগত রেকর্ড দেখার অনুমতি মেলে না।')}</p>}
-        footer={<div className="mt-2 flex flex-wrap gap-2">
-          <UiButton type="button" variant="outline" className="min-h-10 text-sm font-semibold" onClick={changeFallback}>{tr('Change taxpayer','করদাতা পরিবর্তন')}</UiButton>
-          <UiButton type="button" variant="outline" className="min-h-10 text-sm font-semibold" onClick={removeFallback}>{tr('Remove from this payment','এই পেমেন্ট থেকে সরান')}</UiButton>
-        </div>}
+        actions={<>
+          <UiIconButton variant="secondary" aria-label={tr('Change taxpayer','করদাতা পরিবর্তন')} title={tr('Change taxpayer','করদাতা পরিবর্তন')} onClick={changeFallback}>
+            <Pencil size={18} aria-hidden="true" />
+          </UiIconButton>
+          <UiIconButton variant="danger" aria-label={tr('Remove from this payment','এই পেমেন্ট থেকে সরান')} title={tr('Remove from this payment','এই পেমেন্ট থেকে সরান')} onClick={removeFallback}>
+            <Trash2 size={18} aria-hidden="true" />
+          </UiIconButton>
+        </>}
       />}
     {!loading&&!checkingIdentity&&!error&&allowOneTimeFallback&&pendingFallbackTin&&!fallbackOpen&&<div className="rounded-lg border border-taxpay-border bg-white p-3" data-testid="one-time-tin-reconfirmation">
       <p className="text-sm text-taxpay-text">{tr('This payment TIN is not in your saved lists. Search and confirm it before continuing.','এই পেমেন্টের টিআইএনটি সংরক্ষিত তালিকায় নেই। এগোনোর আগে খুঁজে নিশ্চিত করুন।')}</p>

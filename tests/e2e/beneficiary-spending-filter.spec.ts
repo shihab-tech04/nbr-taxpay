@@ -23,7 +23,7 @@ test('profile-scoped tags reconcile dashboard family/friends/clients and filter 
     return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({success:true,data})});
   });
   await page.goto('/?action=taxpayer_login');
-  const login=page.getByRole('dialog',{name:'Log In to your Shohojkor Account'});
+  const login=page.getByRole('dialog',{name:'Login to your sohojkor account'});
   await login.locator('#taxpayer-login-user-id').fill(testLoginTin('user1'));
   await expect(login.locator('#taxpayer-login-user-id')).toHaveValue(testLoginTin('user1'));
   await login.getByLabel('Password',{exact:true}).fill('user1');
@@ -95,7 +95,7 @@ test('unclassified saved beneficiary payments remain unassigned with an actionab
     return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({success:true,data})});
   });
   await page.goto('/?action=taxpayer_login');
-  const login=page.getByRole('dialog',{name:'Log In to your Shohojkor Account'});
+  const login=page.getByRole('dialog',{name:'Login to your sohojkor account'});
   await login.locator('#taxpayer-login-user-id').fill(testLoginTin('user1'));
   await expect(login.locator('#taxpayer-login-user-id')).toHaveValue(testLoginTin('user1'));
   await login.getByLabel('Password',{exact:true}).fill('user1');

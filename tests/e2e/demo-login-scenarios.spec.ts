@@ -102,16 +102,16 @@ test('legacy URL offers account access without fabricated sign-out',async({page}
  await page.locator('[data-mobile-dock-more="true"]').click();
  const dialog=page.getByRole('dialog',{name:'Services & menu'});
  await expect(dialog.getByRole('button',{name:'Exit demonstration account'})).toHaveCount(0);
- const directLogin=dialog.getByRole('button',{name:'Log in'});
+ const directLogin=dialog.getByRole('button',{name:'Login'});
  if(await directLogin.isVisible()) await directLogin.click();
  else {
    await dialog.getByRole('button',{name:'Exit workspace'}).click();
-   await page.getByTestId('home2-root').getByRole('banner').getByRole('button',{name:'Log in',exact:true}).click();
+   await page.getByTestId('home2-root').getByRole('banner').getByRole('button',{name:'Login',exact:true}).click();
  }
- await expect(page.getByRole('dialog',{name:'Log In to your Shohojkor Account'})).toBeVisible();
+ await expect(page.getByRole('dialog',{name:'Login to your sohojkor account'})).toBeVisible();
  await expect(page).not.toHaveURL(/demoUser=/);
  await page.goto('/?action=landing');
- await expect(page.getByTestId('home2-root').getByRole('banner').getByRole('button',{name:'Log in'}))
+ await expect(page.getByTestId('home2-root').getByRole('banner').getByRole('button',{name:'Login'}))
    .toBeVisible();
 });
 
@@ -164,7 +164,7 @@ test('signed-in menu uses the approved Log out wording in English and Bengali',a
  expect(await page.evaluate(()=>sessionStorage.getItem('taxpay-taxpayer-preview-user'))).toBe('user1');
  await page.locator('[data-mobile-dock-more="true"]').click();
  const menu=page.getByRole('dialog',{name:'Services & menu'});
- await expect(menu.getByRole('button',{name:'Log out',exact:true})).toBeVisible();
+ await expect(menu.getByRole('button',{name:'Logout',exact:true})).toBeVisible();
  await expect(menu.getByRole('button',{name:'Sign out',exact:true})).toHaveCount(0);
  await menu.getByRole('button',{name:'বাংলা'}).click();
  const bnMenu=page.getByRole('dialog',{name:'সেবা ও মেনু'});

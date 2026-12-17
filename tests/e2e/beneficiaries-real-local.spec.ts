@@ -178,7 +178,7 @@ test('real account saves private beneficiary, reopens it, isolates another owner
   await expect(modal.getByRole('button',{name:'Continue',exact:true})).toBeEnabled();
   await modal.getByRole('button',{name:'Continue',exact:true}).click();
   await expect(modal.getByText('Continuing with your account')).toHaveCount(0);
-  await expect(page.getByRole('dialog',{name:/^(Log In to your Shohojkor Account|Sign In To Your Sohojkor Account)$/})).toHaveCount(0);
+  await expect(page.getByRole('dialog',{name:/^(Login to your sohojkor account|Sign In To Your Sohojkor Account)$/})).toHaveCount(0);
   const picker=modal.getByTestId('saved-beneficiary-picker');
   await expect(picker.getByRole('button',{name:'Manage beneficiaries'})).toBeVisible({timeout:15000});
   await expect(picker.getByRole('button',{name:/Family/})).toHaveAttribute('aria-expanded','true');
@@ -1133,7 +1133,7 @@ test('F-063 saved beneficiaries persist across owners sessions and resist cross-
     // Sign A out in its original browser, then switch that same browser to B.
     // No stale A row may survive the session boundary.
     await ownerAPage.goto('/?action=account_profile');
-    const signOut = ownerAPage.getByRole('button', { name: /^(?:Log out|লগআউট)$/ }).last();
+    const signOut = ownerAPage.getByRole('button', { name: /^(?:Logout|লগআউট)$/ }).last();
     await expect(signOut).toBeVisible();
     await signOut.click();
     await expect(ownerAPage).toHaveURL(/(?:[?&]action=home-2|\/$)/);

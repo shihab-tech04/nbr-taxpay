@@ -4,7 +4,7 @@ import { mkdir } from 'node:fs/promises';
 
 // PR preflight reads the previously published Pages build. Strict new copy remains required after deployment.
 const hostedLoginTitle = process.env.GITHUB_EVENT_NAME === 'pull_request'
-  ? /^(?:Log In to your Shohojkor Account|Sign In To Your Sohojkor Account)$/ : 'Log In to your Shohojkor Account';
+  ? /^(?:Login to your sohojkor account|Sign In To Your Sohojkor Account)$/ : 'Login to your sohojkor account';
 const hostedLoginAction = process.env.GITHUB_EVENT_NAME === 'pull_request' ? /^(?:Login|Sign In)$/ : 'Login';
 
 const pageUrl = process.env.TAXPAY_LIVE_URL;
@@ -139,7 +139,7 @@ try {
       const header = publicMobile.getByTestId('unified-top-nav');
       await expect(header).toBeVisible();
       await expect(header.getByTestId('home2-header-brand')).toBeVisible();
-      await expect(header.getByRole('button',{name:'Log in',exact:true})).toBeVisible();
+      await expect(header.getByRole('button',{name:'Login',exact:true})).toBeVisible();
       await expect(header.getByRole('button',{name:'Notifications'})).toHaveCount(0);
       await expect(header.getByRole('button')).toHaveCount(1);
       const publicDock = publicMobile.getByTestId('public-unified-bottom-nav');

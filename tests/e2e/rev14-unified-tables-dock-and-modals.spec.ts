@@ -357,7 +357,7 @@ test.describe('Rev14 Priority 3 — Multi-Consumer Modal 649/650/651 Boundary & 
     // Consumer 4: Taxpayer Login Dialog (public home -> Log in)
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto('/?action=home-2&lang=en');
-    await page.getByRole('button', { name: /Log in/i }).first().click();
+    await page.getByRole('button', { name: /Login/i }).first().click();
     for (const w of widths) {
       await assertModalBoundaryGeometry(page, w, w === 320 ? 568 : 740, 'TaxpayerLoginDialog');
     }

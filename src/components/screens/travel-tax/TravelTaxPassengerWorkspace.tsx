@@ -5,7 +5,7 @@ import {
   type TravelPassenger,
   type TravellerNationality,
 } from '../../../data/travelTax2026';
-import { UiButton, UiInput } from '../../ui/Controls';
+import { UiButton, UiIconButton, UiInput } from '../../ui/Controls';
 import { SelectedIdentityRail } from '../../ui/SelectedIdentityRail';
 import { TaxpayerIdentityCard } from '../../ui/TaxpayerIdentityCard';
 import { TravelTaxBdPassportFields } from './TravelTaxBdPassportFields';
@@ -314,14 +314,15 @@ export const TravelTaxPassengerWorkspace: React.FC<TravelTaxPassengerWorkspacePr
               onEditName={() => onBeginPassengerEdit(item)}
               editNameAriaLabel={tr('Edit ', 'সম্পাদনা ') + item.name}
               actions={
-                <UiButton
-                  variant="quiet"
+                <UiIconButton
+                  variant="danger"
                   className="travel-passenger-workspace__remove"
                   aria-label={tr('Remove ', 'সরান ') + item.name}
+                  title={tr('Remove passenger', 'যাত্রী সরান')}
                   onClick={() => onRemoveTravelPassenger(item)}
                 >
-                  <Trash2 size={17} />
-                </UiButton>
+                  <Trash2 size={17} aria-hidden="true" />
+                </UiIconButton>
               }
             />
           ))}

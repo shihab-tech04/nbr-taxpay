@@ -42,7 +42,7 @@ test('logged-out and signed-in mobile headers share the approved white shell wit
  await page.goto('/?action=user_guide');
  const publicHeader=page.getByTestId('unified-top-nav');
  await expect(publicHeader).toBeVisible();
- await expect(publicHeader.getByRole('button',{name:'Log in',exact:true})).toBeVisible();
+ await expect(publicHeader.getByRole('button',{name:'Login',exact:true})).toBeVisible();
  await expect(publicHeader.getByRole('button',{name:'Notifications'})).toHaveCount(0);
  const guestDock=page.getByTestId('public-unified-bottom-nav');
  await expect(guestDock).toBeVisible();
@@ -80,7 +80,7 @@ test('public mobile navigation keeps floating pill tabs and EN/BN without accoun
  const dock=page.getByTestId('public-unified-bottom-nav');
  await expect(dock).toBeVisible();
  await expect(dock.getByRole('button',{name:'Pay tax',exact:true})).toBeVisible();
- await expect(page.getByTestId('unified-top-nav').getByRole('button',{name:'Log in',exact:true})).toBeVisible();
+ await expect(page.getByTestId('unified-top-nav').getByRole('button',{name:'Login',exact:true})).toBeVisible();
  await expect(dock.getByRole('button',{name:'Beneficiaries'})).toHaveCount(0);
  await expect(page.getByRole('combobox',{name:'Demo role'})).toHaveCount(0);
  await setWorkspaceLanguage(page,'bn');
@@ -96,7 +96,7 @@ test('public information header and sections fit all requested widths',async({pa
   await expect(page.getByTestId('home2-root').getByRole('banner')).toBeVisible();
   await expect(page.getByTestId('home2-sohojkor-logo')).toBeVisible();
   await expect(page.locator('#public-home-title')).toBeVisible();
-  await expect(page.locator('.home2-slider2__actions').getByRole('link',{name:'Log in'})).toHaveCount(0);
+  await expect(page.locator('.home2-slider2__actions').getByRole('link',{name:'Login'})).toHaveCount(0);
   const heroActions=page.locator('.home2-slider2__actions');
   const pay=await page.getByTestId('home2-pay').boundingBox();
   const travel=await page.getByTestId('home2-other').boundingBox();
@@ -157,7 +157,7 @@ test('public guide remains reachable through the active desktop or mobile naviga
  await guide.click();
  await expect(page).toHaveURL(/action=user_guide/);
  await expect(page.getByRole('heading',{name:'Sohojkor user guide'})).toBeVisible();
- await expect(page.locator('.citizen-public-hero__actions').getByRole('link',{name:'Log in'})).toHaveCount(0);
+ await expect(page.locator('.citizen-public-hero__actions').getByRole('link',{name:'Login'})).toHaveCount(0);
 });
 
 test('leaving an active payment through the logo confirms before discarding entered details', async ({page}) => {
@@ -326,12 +326,12 @@ test('public header keeps unified layout within the approved width and routes to
  await page.setViewportSize({width:1600,height:900});
  await page.goto('/?action=landing');
  const home2Header=page.getByTestId('home2-root').getByRole('banner');
- await expect(home2Header.getByRole('button',{name:'Log in'})).toBeVisible();
+ await expect(home2Header.getByRole('button',{name:'Login'})).toBeVisible();
  await page.getByTestId('home2-card-guide-action').click();
  await expect(page.getByRole('heading',{name:'Sohojkor user guide'})).toBeVisible();
  const topNav=page.getByTestId('unified-top-nav');
  const home=topNav.getByTestId('home2-header-brand');
- const login=topNav.getByRole('button',{name:'Log in'});
+ const login=topNav.getByRole('button',{name:'Login'});
  await expect(home).toHaveAttribute('href',/\?action=home-2/);
  await expect(login).toBeVisible();
  const bounds=await page.locator('[data-public-page-shell="true"]').boundingBox();
@@ -350,7 +350,7 @@ test('public mobile navigation opens guide and report in EN/BN without exposing 
  await expect(page.getByRole('heading',{name:'Sohojkor user guide'})).toBeVisible();
  const dock=page.getByTestId('public-unified-bottom-nav');
  await expect(dock).toBeVisible();
- await expect(page.getByTestId('unified-top-nav').getByRole('button',{name:'Log in'})).toBeVisible();
+ await expect(page.getByTestId('unified-top-nav').getByRole('button',{name:'Login'})).toBeVisible();
  await expect(dock.getByRole('button',{name:'Beneficiaries'})).toHaveCount(0);
  await setWorkspaceLanguage(page,'bn');
  await expect(page.getByRole('heading',{name:'সহজকর ব্যবহার নির্দেশিকা'})).toBeVisible();

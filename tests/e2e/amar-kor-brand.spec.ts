@@ -34,7 +34,7 @@ test('approved Sohojkor branding stays consistent across public and taxpayer she
   await expect(home2).toHaveAttribute('lang', 'en');
   await expect(home2Logo).toBeVisible();
   await page.goto('/?action=taxpayer_login&lang=en');
-  await expect(page.getByRole('dialog', { name: 'Log In to your Shohojkor Account' })).toBeVisible();
+  await expect(page.getByRole('dialog', { name: 'Login to your sohojkor account' })).toBeVisible();
 });
 
 test('last published Sohojkor logo remains approved across desktop and mobile', async ({ page }) => {

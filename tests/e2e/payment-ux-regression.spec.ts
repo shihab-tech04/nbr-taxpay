@@ -123,7 +123,7 @@ test('online method categories reveal only relevant providers and reset the prev
   await expect(dialog.getByRole('heading', { name: 'Payment record saved' })).toBeVisible();
   await dialog.getByRole('button', { name:'Payment certificate' }).click();
   await expect(dialog.getByRole('button', { name: 'Download' })).toBeVisible();
-  await expect(dialog.getByRole('button', { name:'Print certificate' })).toBeVisible();
+  await expect(dialog.getByRole('button', { name:'Print certificate' })).toHaveCount(0);
   await dialog.getByRole('button', { name: 'Close payment services' }).click();
   await expect(dialog).toHaveCount(0);
 });

@@ -2,7 +2,7 @@ import { maskTinForDisplay } from '../../services/tinDisplay';
 import { maskDisplayName } from '../../utils/nameMask';
 import React, { useState } from 'react';
 import { Trash2 } from 'lucide-react';
-import { UiButton } from '../ui/Controls';
+import { UiButton, UiIconButton } from '../ui/Controls';
 import { SelectedIdentityRail } from '../ui/SelectedIdentityRail';
 import { TaxpayerIdentityCard } from '../ui/TaxpayerIdentityCard';
 import { AddOtherTaxpayersSection } from '../ui/AddOtherTaxpayersSection';
@@ -150,9 +150,9 @@ export function UnifiedTaxpayerWorkspace({
             name={<>{visibleName}{personTypeLabel && <span> · {personTypeLabel}</span>}</>}
             identifier={mask(person.tin)}
             identifierTag="small"
-            actions={<button className="unified-taxpayer-workspace__remove" aria-label={tx('Remove ', 'সরান ') + visibleName}
-              title={tx('Remove taxpayer', 'করদাতা সরান')} type="button"
-              onClick={()=>count ? setPendingRemoval(person.id):onRemove(person.id)}><Trash2 size={17}/></button>}
+            actions={<UiIconButton variant="danger" className="unified-taxpayer-workspace__remove" aria-label={tx('Remove ', 'সরান ') + visibleName}
+              title={tx('Remove taxpayer', 'করদাতা সরান')}
+              onClick={()=>count ? setPendingRemoval(person.id):onRemove(person.id)}><Trash2 size={17} aria-hidden="true"/></UiIconButton>}
             footer={(!personType || confirming) ? <>
               {!personType&&<p role="status" className="unified-taxpayer-workspace__error">{tx('Taxpayer type unverified. Remove this taxpayer to continue.', 'করদাতার ধরন যাচাই করা যায়নি। এগোতে এই করদাতাকে সরান।')}</p>}
               {confirming && <div className="unified-taxpayer-workspace__confirm" role="alert">

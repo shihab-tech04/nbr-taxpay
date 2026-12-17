@@ -11,7 +11,7 @@ test('public hero opens receipt lookup and its Travel Tax banner starts the jour
  page.on('request',r=>{if(new URL(r.url()).hostname.endsWith('.supabase.co'))hosted.push(r.url());});
  await page.goto('/?action=landing');
  const header=page.getByTestId('home2-root').getByRole('banner');
- await expect(header.getByRole('button',{name:'Log in'})).toBeVisible();
+ await expect(header.getByRole('button',{name:'Login'})).toBeVisible();
  await expect(page.locator('.citizen-public-hero__actions').getByRole('link',{name:'Login'})).toHaveCount(0);
  const homeSearch=page.getByTestId('home2-reference');
  await expect(homeSearch).toBeVisible();
@@ -351,7 +351,7 @@ test('guest receipt search is under the banner and opens receipt results in the 
  await expect(samples).toHaveCount(3);
  await samples.first().click();
  await expect(lookup.locator('.receipt-view--embedded')).toBeVisible();
- await expect(lookup.getByRole('button',{name:'Print certificate'})).toBeVisible();
+ await expect(lookup.getByRole('button',{name:'Print certificate'})).toHaveCount(0);
  await expect(lookup.getByRole('button',{name:'Download',exact:true})).toBeVisible();
  await expect(lookup.locator('.receipt-view__paper')).toBeVisible();
  await expect(page.getByTestId('home2-root')).toHaveCount(1);
@@ -376,7 +376,8 @@ test('Bangla homepage reference search keeps keyboard access and modal receipt d
  await expect(lookup.getByTestId('receipt-mobile-required')).toContainText('১১ সংখ্যার মোবাইল নম্বর');
  await expect(lookup.getByText('কোনো মিল পাওয়া যায়নি')).toHaveCount(0);
  await lookup.locator('.receipt-lookup__sample').first().click();
- await expect(lookup.getByRole('button',{name:'সনদ প্রিন্ট'})).toBeVisible();
+ await expect(lookup.getByRole('button',{name:'সনদ প্রিন্ট'})).toHaveCount(0);
+ await expect(lookup.getByRole('button',{name:'ডাউনলোড',exact:true})).toBeVisible();
  await expect(lookup.locator('.receipt-view__paper')).toBeVisible();
  const dimensions=await lookup.locator('.receipt-view__paper').evaluate(el=>({paper:el.getBoundingClientRect().width,viewport:innerWidth}));
  expect(dimensions.paper).toBeLessThanOrEqual(dimensions.viewport);
@@ -474,7 +475,7 @@ test('travel tax desktop summary stays anchored during the wizard, then full-wid
   await expect(modal.getByTestId('universal-certificate-header').getByRole('heading',{name:/^(?:Sample payment certificate|Payment certificate)$/})).toBeVisible({timeout:12000});
   await expect(modal.locator('.travel-flow__summary')).toHaveCount(0);
   await expect(modal.locator('.taxpay-modal__body .receipt-view--embedded')).toBeVisible();
-  await expect(modal.getByRole('button',{name:'Print certificate'})).toBeVisible();
+  await expect(modal.getByRole('button',{name:'Print certificate'})).toHaveCount(0);
   await expect(modal.getByRole('button',{name:'Download'})).toBeVisible();
 });
 
@@ -527,7 +528,7 @@ test('Travel Tax keeps workflow actions separate from receipt Download and Print
   await expect(footer.locator('.travel-flow__footer-actions')).toHaveCount(0);
   await expect(footer.locator('.receipt-view__actions')).toHaveCount(1);
   await expect(actions.getByRole('button',{name:'Download'})).toBeVisible();
-  await expect(actions.getByRole('button',{name:'Print certificate'})).toBeVisible();
+  await expect(actions.getByRole('button',{name:'Print certificate'})).toHaveCount(0);
   await expect(actions.getByRole('button',{name:'New payment'})).toHaveCount(0);
 });
 

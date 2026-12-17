@@ -175,7 +175,7 @@ test('Travel Tax sample result uses the shared compact walk-in receipt and accou
   await expect(modal.locator('.payment-flow-embedded--receipt')).toBeVisible();
   await expect(modal.locator('.receipt-view--walkin')).toBeVisible();
   await expect(modal.getByRole('button', { name: 'Download' })).toBeVisible();
-  await expect(modal.getByRole('button', { name:'Print certificate' })).toBeVisible();
+  await expect(modal.getByRole('button', { name:'Print certificate' })).toHaveCount(0);
   await modal.screenshot({path:info.outputPath('travel-challan-details.png'),animations:'disabled'});
   await expect(modal.getByTestId('payment-certificate-document')).toContainText(
     'not a government tax-credit certificate or proof of bank or Treasury settlement');

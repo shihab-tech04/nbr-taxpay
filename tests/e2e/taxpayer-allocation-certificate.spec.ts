@@ -350,7 +350,7 @@ for (const [language, project] of [['en', 'desktop-1280'], ['bn', 'mobile-320']]
 
     const receiptActions = page.locator('.receipt-view__actions--transaction');
     await expect(receiptActions).toBeVisible();
-    await expect(receiptActions.getByRole('button')).toHaveCount(4);
+    await expect(receiptActions.getByRole('button')).toHaveCount(3);
     await expect(receiptActions.getByRole('button', { name: downloadAction, exact: true })).toBeVisible();
     await expect(receiptActions.getByRole('button', {
       name: language === 'bn' ? 'আবার পরিশোধ' : 'Pay again', exact: true
@@ -360,7 +360,7 @@ for (const [language, project] of [['en', 'desktop-1280'], ['bn', 'mobile-320']]
     })).toBeVisible();
     await expect(page.getByRole('button',{name:receiptAction,exact:true})).toHaveCount(0);
     await expect(page.getByRole('button',{name:language==='bn'?'রসিদ প্রিন্ট':'Print receipt',exact:true})).toHaveCount(0);
-    await expect(receiptActions.getByRole('button',{name:language==='bn'?'সনদ প্রিন্ট':'Print certificate',exact:true})).toBeVisible();
+    await expect(receiptActions.getByRole('button',{name:language==='bn'?'সনদ প্রিন্ট':'Print certificate',exact:true})).toHaveCount(0);
     const certificate = page.getByTestId('payment-certificate-document');
     await expect(certificate).toBeVisible();
     await expect(certificate.getByTestId('certificate-simulation-disclaimer')).toHaveCount(0);
@@ -402,23 +402,9 @@ for (const [language, project] of [['en', 'desktop-1280'], ['bn', 'mobile-320']]
     expect(certificateBytes.subarray(0, 5).toString()).toBe('%PDF-');
     expect(certificateBytes.toString('latin1')).toContain('Sohojkor Payment Certificate ' + accountCertificateId);
 
-    await page.getByRole('button', {
+    await expect(page.getByRole('button', {
       name: language === 'bn' ? 'সনদ প্রিন্ট' : 'Print certificate', exact: true
-    }).click();
-    await expect.poll(()=>page.evaluate(()=>(window as unknown as {
-      __taxpayCertificatePrintPages:Array<{width:number;height:number;loaded:boolean}>
-    }).__taxpayCertificatePrintPages.length)).toBeGreaterThan(0);
-    const printed=await page.evaluate(()=>(window as unknown as {
-      __taxpayCertificatePrintPages:Array<{width:number;height:number;loaded:boolean}>
-    }).__taxpayCertificatePrintPages);
-    for(const printedPage of printed){
-      expect(printedPage.loaded).toBe(true);
-      expect(printedPage.width).toBeGreaterThan(0);
-      expect(printedPage.height/printedPage.width).toBeLessThanOrEqual(273/186);
-    }
-    expect(await page.evaluate(() => (window as unknown as { __taxpayFixturePrintCalls: number }).__taxpayFixturePrintCalls))
-      .toBe(0);
-    await expect(page.locator('iframe[title="Payment certificate print"]')).toHaveCount(0);
+    })).toHaveCount(0);
     expect(fixture.ledgerRequests.length).toBeGreaterThan(0);
   });
 }
@@ -440,7 +426,7 @@ test('F-168 / US-169 opens the reconciled payment certificate directly from reco
   await expect(document.getByTestId('payment-certificate-total')).toContainText('130');
   await expect(document.getByTestId('payment-certificate-document')).toContainText('Nusrat Jahan');
   await expect(document.getByRole('button', { name: 'Download', exact: true })).toBeVisible();
-  await expect(document.getByRole('button', { name: 'Print certificate', exact: true })).toBeVisible();
+  await expect(document.getByRole('button', { name: 'Print certificate', exact: true })).toHaveCount(0);
 });
 
 test('F-168 / US-169 restores the account payment register after a temporary document-read failure', async ({ page }, info) => {

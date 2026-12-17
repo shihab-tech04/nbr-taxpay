@@ -10,8 +10,8 @@ test('public Login opens the eTIN-style TaxPay-only popup; invalid credentials s
   await page.goto('/?action=landing');
   const home2=page.getByTestId('home2-root');
   await expect(home2).toBeVisible();
-  await home2.getByRole('banner').getByRole('button',{name:'Log in',exact:true}).click();
-  const dialog=page.getByRole('dialog',{name:'Log In to your Shohojkor Account'});
+  await home2.getByRole('banner').getByRole('button',{name:'Login',exact:true}).click();
+  const dialog=page.getByRole('dialog',{name:'Login to your sohojkor account'});
   await expect(dialog).toBeVisible();
   await expect(dialog).toHaveClass(/taxpay-modal/);
   await expect(dialog.locator('.taxpay-modal__footer .tax-service-choice__continue')).toBeVisible();
@@ -49,7 +49,7 @@ test('public Login opens the eTIN-style TaxPay-only popup; invalid credentials s
 
 test('user1-user30 selector filters, keyboard-selects, fills only QA credentials and dismisses',async({page})=>{
   await page.goto('/?action=taxpayer_login');
-  const dialog=page.getByRole('dialog',{name:'Log In to your Shohojkor Account'});
+  const dialog=page.getByRole('dialog',{name:'Login to your sohojkor account'});
   const input=dialog.getByLabel('TIN',{exact:true});
   await input.focus();
   await expect(input).toHaveAttribute('aria-expanded','true');
@@ -115,7 +115,7 @@ test('all ten matching ID/password pairs open their own taxpayer dashboard and p
   });
   for(let id=1;id<=10;id++){
     await page.goto('/?action=taxpayer_login');
-    const dialog=page.getByRole('dialog',{name:'Log In to your Shohojkor Account'});
+    const dialog=page.getByRole('dialog',{name:'Login to your sohojkor account'});
     await dialog.getByLabel('TIN',{exact:true}).fill(tinFor(id));
     await dialog.getByLabel('Password',{exact:true}).fill('user'+id);
     await dialog.getByRole('button',{name:'Login'}).click();
@@ -129,7 +129,7 @@ test('all ten matching ID/password pairs open their own taxpayer dashboard and p
     await expect(profile.locator('[data-profile-field]')).toHaveCount(24);
     // The same template, not an obsolete generic badge, belongs to all users.
     if(id!==1) await expect(profile.getByRole('button',{name:'Copy TIN'})).toBeDisabled();
-    await page.locator('.taxpayer-reference-rail').getByRole('button',{name:'Log out'}).click();
+    await page.locator('.taxpayer-reference-rail').getByRole('button',{name:'Logout'}).click();
     await expect(page.getByTestId('home2-root')).toBeVisible();
     expect(await page.evaluate(()=>sessionStorage.getItem('taxpay-taxpayer-preview-user'))).toBeNull();
   }
@@ -149,20 +149,20 @@ test('refresh keeps selected preview identity without turning URL into authentic
   await page.reload();
   await expect(page.getByRole('heading',{name:'Your tax overview',exact:true})).toBeVisible();
   await expect(page).not.toHaveURL(/demoUser=/);
-  await page.locator('.taxpayer-reference-rail').getByRole('button',{name:'Log out'}).click();
+  await page.locator('.taxpayer-reference-rail').getByRole('button',{name:'Logout'}).click();
   await page.goto('/?action=account_profile');
   if(process.env.WS06_COMPILED_DEMO==='true'){
     // Production explicitly denies private deep links after logout; the
     // development-only guest Profile screen is not its acceptance contract.
     await expect(page.locator('#public-home-title')).toBeVisible();
-    await expect(page.getByRole('dialog',{name:'Log In to your Shohojkor Account'})).toBeVisible();
+    await expect(page.getByRole('dialog',{name:'Login to your sohojkor account'})).toBeVisible();
     await expect(page.getByTestId('user1-synthetic-workspace')).toHaveCount(0);
     await expect(page.getByTestId('dashboard-unified-preview')).toHaveCount(0);
     await expect(page.getByTestId('user1-taxpayer-profile')).toHaveCount(0);
     // The approved public fictional-account chooser lists every test account;
     // its text is not proof of an authenticated profile. Check empty fields,
     // require the matching option only inside the public chooser, then close it.
-    const login=page.getByRole('dialog',{name:'Log In to your Shohojkor Account'});
+    const login=page.getByRole('dialog',{name:'Login to your sohojkor account'});
     const identity=login.getByLabel('TIN',{exact:true});
     await expect(identity).toBeEmpty();
     await expect(login.getByLabel('Password',{exact:true})).toBeEmpty();
@@ -183,7 +183,7 @@ test('refresh keeps selected preview identity without turning URL into authentic
 test('empty and mismatched passwords cannot sign in even with a valid TIN', async ({page},info) => {
   test.skip(info.project.name!=='desktop-1280','One password validation case');
   await page.goto('/?action=taxpayer_login');
-  const dialog=page.getByRole('dialog',{name:'Log In to your Shohojkor Account'});
+  const dialog=page.getByRole('dialog',{name:'Login to your sohojkor account'});
   await dialog.getByLabel('TIN',{exact:true}).fill(tinFor(1));
   await expect(dialog.getByRole('button',{name:'Login'})).toBeDisabled();
   await dialog.getByLabel('Password',{exact:true}).fill('user2');
@@ -237,7 +237,7 @@ test('account options float without resizing the login form or footer (desktop a
       await document.fonts.ready;
       await new Promise<void>(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve())));
     });
-    const dialog=page.getByRole('dialog',{name:'Log In to your Shohojkor Account'});
+    const dialog=page.getByRole('dialog',{name:'Login to your sohojkor account'});
     // The approved modal's 280ms entrance animation must finish before
     // checking the existing <3px dropdown no-reflow threshold.
     await dialog.evaluate(async element=>{
