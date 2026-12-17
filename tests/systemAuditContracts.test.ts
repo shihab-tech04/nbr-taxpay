@@ -151,3 +151,97 @@ test('All mobile modals (<= 900px) use bottom-anchored, full-width, zero-bottom-
     assert.match(source, /\bh-auto w-full max-w-full\b/, `${label} must be full width and native content height on mobile`);
   }
 });
+
+test('Stylesheets use the unified font system without hardcoded Poppins-only stacks, invalid font shorthand, or bare ui-monospace', () => {
+  const stylesDir = path.join(SRC_DIR, 'styles');
+  const cssFiles = fs.readdirSync(stylesDir).filter((name) => name.endsWith('.css'));
+  const violations: string[] = [];
+
+  for (const name of cssFiles) {
+    const raw = fs.readFileSync(path.join(stylesDir, name), 'utf8');
+    const content = raw.replace(/\/\*[\s\S]*?\*\//g, '');
+    if (/Poppins\s*,\s*system-ui/i.test(content)) {
+      violations.push(`src/styles/${name}: hardcoded Poppins, system-ui stack (use var(--font-text) or inherit)`);
+    }
+    if (/font\s*:\s*[^;]*\d+px[^;]*\binherit\b/i.test(content)) {
+      violations.push(`src/styles/${name}: invalid CSS font shorthand containing inherit`);
+    }
+    for (const line of content.split('\n')) {
+      if (/\bui-monospace\b/.test(line) && !line.includes('--font-numeric') && !line.includes('IBM Plex Mono')) {
+        violations.push(`src/styles/${name}: bare ui-monospace without var(--font-numeric) or IBM Plex Mono`);
+      }
+    }
+  }
+
+  const lawTooltip = fs.readFileSync(path.join(SRC_DIR, 'components/ui/PaymentHeadLawInfo.tsx'), 'utf8');
+  assert.match(lawTooltip, /fontFamily\s*:/, 'Portaled PaymentHeadLawInfo tooltip must inherit the unified font stack');
+
+  assert.deepEqual(violations, [], `Unified font system violations:\n${violations.join('\n')}`);
+});
+
+test('Non-print citizen components enforce 14px minimum typography and unified UI tables', () => {
+  const printOnlyFiles = new Set([
+    'src/components/common/PaymentCertificateDocument.tsx',
+    'src/components/common/CertificateDocumentFooter.tsx',
+    'src/components/common/UnreconciledPaymentDetails.tsx',
+    'src/components/screens/GiftTaxSampleDocument.tsx',
+    'src/components/screens/CertificatesView.tsx',
+  ]);
+  const tablePrimitiveFile = 'src/components/ui/TaxPayDataTable.tsx';
+  const typographyViolations: string[] = [];
+  const rawTableViolations: string[] = [];
+
+  for (const file of sourceFiles) {
+    const rel = path.relative(ROOT, file).replaceAll(path.sep, '/');
+    if (!rel.startsWith('src/components/')) continue;
+    const raw = fs.readFileSync(file, 'utf8');
+    if (!printOnlyFiles.has(rel)) {
+      if (/\b(?:text-xs|text-\[1[0-3]px\])\b/.test(raw)) {
+        typographyViolations.push(rel);
+      }
+      if (rel !== tablePrimitiveFile && /<table\b/.test(raw)) {
+        rawTableViolations.push(rel);
+      }
+    }
+  }
+
+  const correctionModal = fs.readFileSync(
+    path.join(SRC_DIR, 'components/ui/CorrectionRequestDetailsModal.tsx'),
+    'utf8',
+  );
+  assert.match(correctionModal, /<TaxPayUnifiedTable\b/, 'CorrectionRequestDetailsModal must render diffs with TaxPayUnifiedTable');
+
+  assert.deepEqual(typographyViolations, [], `Sub-14px typography classes found in non-print components: ${typographyViolations.join(', ')}`);
+  assert.deepEqual(rawTableViolations, [], `Raw <table> found outside TaxPayUnifiedTable/print documents: ${rawTableViolations.join(', ')}`);
+});
+
+test('Logged-in views share one unified heading chrome, card rhythm, layout order, and empty/error state system', () => {
+  const citizenCss = fs.readFileSync(path.join(SRC_DIR, 'styles/taxpay-citizen.css'), 'utf8');
+  const interactiveCss = fs.readFileSync(path.join(SRC_DIR, 'styles/taxpay-dashboard-interactive.css'), 'utf8');
+  const previewBento = fs.readFileSync(path.join(SRC_DIR, 'components/screens/PreviewDashboardBento.tsx'), 'utf8');
+  const drafts = fs.readFileSync(path.join(SRC_DIR, 'components/screens/DashboardPaymentDrafts.tsx'), 'utf8');
+  const correctionNotices = fs.readFileSync(path.join(SRC_DIR, 'components/screens/PreviewCorrectionNotifications.tsx'), 'utf8');
+  const serviceRecords = fs.readFileSync(path.join(SRC_DIR, 'components/screens/DemoServiceRecordsPanel.tsx'), 'utf8');
+  const paymentServices = fs.readFileSync(path.join(SRC_DIR, 'components/screens/PaymentServicesPage.tsx'), 'utf8');
+
+  assert.match(
+    citizenCss,
+    /\.taxpayer-account-heading\s*\{[^}]*background:\s*transparent;[^}]*border:\s*0;/,
+    'Account/Profile page heading must match borderless TaxpayerPageHeading chrome',
+  );
+  assert.doesNotMatch(
+    interactiveCss,
+    /\.taxpay-bento-analytics__clear\s*,\s*\.taxpay-bento-analytics__link\s*\{[^}]*border:\s*0/,
+    'Analytics clear/retry UiButton must keep its outline button chrome',
+  );
+  assert.match(
+    previewBento,
+    /'data-dashboard-empty':\s*!valid\s*\|\|\s*overviewTotal\s*===\s*0n\s*\?\s*'true'\s*:\s*'false'/,
+    'PreviewDashboardBento must keep unified empty/unavailable section order matching User1 and authenticated views',
+  );
+  assert.match(drafts, /<DashboardEmptyState\b[\s\S]*testId="dashboard-drafts-empty"/, 'DashboardPaymentDrafts empty state must use DashboardEmptyState');
+  assert.match(correctionNotices, /<TaxPayTableState\b/, 'PreviewCorrectionNotifications must use TaxPayTableState for loading/error/empty states');
+  assert.match(serviceRecords, /<TaxPayTableState\b/, 'DemoServiceRecordsPanel must use TaxPayTableState for loading/error/empty states');
+  assert.match(paymentServices, /<UiButton\b[^>]*variant="primary"/, 'PaymentServicesPage must use unified UiButton primary control');
+});
+

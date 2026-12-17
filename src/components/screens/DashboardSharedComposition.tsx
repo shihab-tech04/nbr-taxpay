@@ -286,6 +286,7 @@ export interface DashboardEmptyStateProps {
   icon: 'people' | 'journey' | 'draft' | 'request' | 'activity' | 'help';
   title?: string;
   detail: string;
+  action?: React.ReactNode;
   className?: string;
   testId?: string;
 }
@@ -299,6 +300,7 @@ export const DashboardEmptyState: React.FC<DashboardEmptyStateProps> = ({
   icon,
   title,
   detail,
+  action,
   className,
   testId,
 }) => (
@@ -325,6 +327,7 @@ export const DashboardEmptyState: React.FC<DashboardEmptyStateProps> = ({
     </span>
     {title ? <p className="taxpay-unified-empty__title">{title}</p> : null}
     <p className="taxpay-unified-empty__detail">{detail}</p>
+    {action ? <div className="mt-2">{action}</div> : null}
   </div>
 );
 

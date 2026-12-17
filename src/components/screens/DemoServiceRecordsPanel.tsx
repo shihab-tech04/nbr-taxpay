@@ -1,5 +1,5 @@
 import {TaxPayTransactionGrid,TransactionSummaryCell,TransactionPartyCell} from '../ui/TaxPayTransactionGrid';
-import {TaxPayAssessmentYearFilter} from '../ui/TaxPayDataTable';
+import {TaxPayAssessmentYearFilter,TaxPayTableState} from '../ui/TaxPayDataTable';
 import {tableStatusBadgeClass} from '../../services/tableStatusGroup';
 import {TaxPayModal} from '../ui/TaxPayModal';
 import React from 'react';
@@ -178,20 +178,21 @@ export const DemoServiceRecordsPanel: React.FC<DemoServiceRecordsPanelProps> = (
       </header>
 
       {status === 'loading' && (
-        <p className="rounded-xl bg-taxpay-surface-subtle px-4 py-6 text-sm text-taxpay-muted" role="status">
+        <TaxPayTableState>
           {tr('Loading stored service records…', 'সংরক্ষিত সেবার রেকর্ড লোড হচ্ছে…')}
-        </p>
+        </TaxPayTableState>
       )}
       {status === 'error' && (
-        <div className="rounded-xl border border-taxpay-error/30 bg-taxpay-error/10 px-4 py-5" role="alert">
-          <h3 className="text-sm font-semibold text-taxpay-error">{tr('Service records unavailable', 'সেবার রেকর্ড পাওয়া যাচ্ছে না')}</h3>
-          <p className="mt-1 text-sm text-taxpay-error">{error}</p>
-        </div>
+        <TaxPayTableState
+          tone="error"
+          title={tr('Service records unavailable', 'সেবার রেকর্ড পাওয়া যাচ্ছে না')}
+          description={error}
+        />
       )}
       {status === 'ready' && !profile && (
-        <p className="rounded-xl border border-taxpay-border bg-taxpay-surface-subtle px-4 py-5 text-sm text-taxpay-muted" role="status">
+        <TaxPayTableState>
           {tr('No profile found for this account.', 'এই অ্যাকাউন্টের প্রোফাইল পাওয়া যায়নি।')}
-        </p>
+        </TaxPayTableState>
       )}
       {status === 'ready' && profile && (
         <>
@@ -260,9 +261,9 @@ export const DemoServiceRecordsPanel: React.FC<DemoServiceRecordsPanelProps> = (
             {selectedRecord.relatedUserId&&<p className="mt-2 text-sm">{tr('Related account','সম্পর্কিত অ্যাকাউন্ট')}: {selectedRecord.relatedUserId}</p>}</div></TaxPayModal>
           )}
           {records.length === 0 ? (
-            <p className="rounded-xl border border-taxpay-border bg-taxpay-surface-subtle px-4 py-6 text-sm text-taxpay-muted" role="status">
+            <TaxPayTableState>
               {tr('No stored service activity is available for this account.', 'এই অ্যাকাউন্টে কোনো সংরক্ষিত সেবার কার্যক্রম নেই।')}
-            </p>
+            </TaxPayTableState>
           ) : (
             <>
               <div className="mt-3" data-testid="taxpay-service-record-register">

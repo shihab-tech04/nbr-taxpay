@@ -387,7 +387,7 @@ export function ReceivedPaymentNoticeRegister({profileId,authOwnerUid,language,c
             <p className="text-sm text-taxpay-muted">{tr('Payment head','পেমেন্ট খাত')}: <strong className="font-semibold text-taxpay-text">{receivedPaymentHeadLabel(selected,language)}</strong></p>
             <PaymentStatusBadge status={resolveRowStatus(selected)} language={language}/>
           </div>
-          {(selected.receiptReference||selected.paymentId)&&<p className="text-xs text-taxpay-muted break-all">{tr('Payment reference','পেমেন্ট রেফারেন্স')}: <span className="font-mono text-taxpay-text">{selected.receiptReference??selected.paymentId}</span></p>}
+          {(selected.receiptReference||selected.paymentId)&&<p className="text-sm text-taxpay-muted break-all">{tr('Payment reference','পেমেন্ট রেফারেন্স')}: <span className="font-mono-plex text-taxpay-text">{selected.receiptReference??selected.paymentId}</span></p>}
           <StatusHistoryTimeline
             entries={buildPaymentStatusHistory({
               paymentRecordedAt:selected.createdAt,

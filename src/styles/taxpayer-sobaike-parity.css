@@ -204,7 +204,8 @@
 }
 /* Unified register/table pages use a frameless page title directly on the #F0F2F5 canvas. */
 .taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) :is([data-taxpay-register-page="true"], .taxpayer-page-shell:has(.taxpay-office-register-frame), .taxpayer-page-shell:has(table.taxpay-unified-table)) > .taxpayer-page-heading,
-.taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) .taxpayer-page-heading.taxpayer-page-heading--frameless {
+.taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) .taxpayer-page-heading.taxpayer-page-heading--frameless,
+.taxpay-taxpayer-reference:not(.taxpay-taxpayer-flow) .taxpayer-page-heading.taxpayer-account-heading {
   padding: 0;
   gap: var(--taxpay-space-3, 12px);
   border: 0;

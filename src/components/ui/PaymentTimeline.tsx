@@ -97,7 +97,7 @@ export const PaymentTimeline: React.FC<PaymentTimelineProps> = ({
 
                   {entry.reference && (
                     <p
-                      className="block max-w-full truncate font-mono-plex text-[13px] text-[#64748b]"
+                      className="block max-w-full truncate font-mono-plex text-sm text-[#64748b]"
                       title={entry.reference}
                     >
                       {entry.reference}

@@ -37,19 +37,23 @@
   padding-bottom: 64px;
   color: var(--citizen-text);
 }
-.taxpay-citizen-shell .taxpayer-account-heading,
+.taxpay-citizen-shell .taxpayer-account-heading {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  box-shadow: none;
+}
 .taxpay-citizen-shell .taxpayer-account-panel {
   background: var(--citizen-surface);
   border: 1px solid var(--citizen-border);
-  border-radius: 13px;
-  padding: clamp(16px, 3vw, 24px);
+  border-radius: var(--taxpay-radius-card, 16px);
+  padding: var(--taxpay-space-card-pad, 16px);
   box-shadow: var(--taxpay-shadow-card);
 }
 .taxpay-citizen-shell .taxpayer-account-heading h1 {
   color: var(--citizen-text);
   font-family: inherit;
-  font-size: clamp(20px, 3vw, 27px);
-  font-weight: 700;
 }
 .taxpay-citizen-shell .taxpayer-account-heading p,
 .taxpay-citizen-shell .taxpayer-account-panel > p,
@@ -3247,14 +3251,14 @@
   border-bottom: 1px solid var(--citizen-border);
 }
 .travel-flow__person-header h3 {
-  margin: 0; font: 700 16px/1.5 Poppins,system-ui,sans-serif;
+  margin: 0; font-family: inherit; font-weight: 700; font-size: 16px; line-height: 1.5;
   color: var(--citizen-text);
 }
 .travel-flow__member-remove {
   display: inline-flex; align-items: center; justify-content: center;
   gap: 6px; min-height: 44px; padding: 8px 12px;
   color: var(--citizen-error); border: 1px solid var(--citizen-border);
-  border-radius: 9px; font: 650 14px/1.4 Poppins,system-ui,sans-serif;
+  border-radius: 9px; font-family: inherit; font-weight: 650; font-size: 14px; line-height: 1.4;
 }
 .travel-flow__member-remove:focus-visible,
 .travel-flow__add-member:focus-visible,
@@ -3272,7 +3276,7 @@
   min-height: 46px; margin-top: 14px; padding: 10px 14px; width: 100%;
   border: 1px solid var(--citizen-primary); border-radius: 9px;
   color: var(--citizen-primary-dark); background: var(--citizen-surface);
-  font: 700 14px/1.5 Poppins,system-ui,sans-serif;
+  font-family: inherit; font-weight: 700; font-size: 14px; line-height: 1.5;
 }
 .travel-flow__add-member:hover,
 .travel-flow__passport-action button:hover { background: var(--citizen-primary-light); }
@@ -3280,7 +3284,7 @@
   min-height: 46px; padding: 10px 12px; border: 1px solid var(--citizen-primary);
   border-radius: 9px; color: var(--citizen-primary-dark);
   background: var(--citizen-surface); text-align: center;
-  font: 700 14px/1.4 Poppins,system-ui,sans-serif;
+  font-family: inherit; font-weight: 700; font-size: 14px; line-height: 1.4;
 }
 .travel-flow__check {
   display: flex; align-items: center; gap: 10px;
@@ -3304,7 +3308,7 @@
 }
 .travel-flow__passenger-table {
   border-collapse: collapse; width: 100%; min-width: 370px;
-  font: 500 14px/1.5 Poppins,system-ui,sans-serif;
+  font-family: inherit; font-weight: 500; font-size: 14px; line-height: 1.5;
   color: var(--citizen-text);
 }
 .travel-flow__passenger-table :is(th,td) {
@@ -3476,7 +3480,10 @@
     border: 1px solid transparent;
     border-radius: 8px;
     color: var(--citizen-muted);
-    font: 600 14px/1.4 Poppins, system-ui, sans-serif;
+    font-family: inherit;
+    font-weight: 600;
+    font-size: 14px;
+    line-height: 1.4;
     background: transparent;
     text-align: center;
   }

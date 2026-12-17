@@ -191,7 +191,7 @@ export const CertificatesView: React.FC<{ activityTabs?: boolean }> = ({ activit
         description={CERTIFICATES_NOTICE_COPY[language].issuedNotice}
       />
       <h2 className="text-base font-semibold text-taxpay-text">{label('Receipts & payment records','রসিদ ও পেমেন্ট রেকর্ড')}</h2>
-      <section className="rounded-xl border border-taxpay-border bg-white p-4 sm:p-6" aria-labelledby="certificate-preview-title">
+      <section className="rounded-2xl border border-taxpay-border bg-white p-4 sm:p-5" aria-labelledby="certificate-preview-title">
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-3" role="group" aria-label={label('Choose a summary', 'সারসংক্ষেপ বাছুন')}>
           {previewOptions.map(option => (
             <UiButton key={option.id} type="button" variant="outline"

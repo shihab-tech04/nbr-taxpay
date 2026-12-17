@@ -362,7 +362,7 @@ export const PreviewDashboardBento:React.FC<Props>=({profileId,demoUserId,name,l
       gridTestId="taxpayer-overview-bento"
       gridAttributes={{
         'data-drafts-empty':draftCount===0?'true':'false',
-        'data-dashboard-empty':valid&&overviewTotal===0n?'true':'false',
+        'data-dashboard-empty':!valid||overviewTotal===0n?'true':'false',
       }}
       summaryPanelClassName={panel}
       heroAriaLabel={tr('Payment and request summary','পেমেন্ট ও আবেদনের সারসংক্ষেপ')}
@@ -416,7 +416,7 @@ export const PreviewDashboardBento:React.FC<Props>=({profileId,demoUserId,name,l
           key:'requests',
           label:tr('Correction requests','সংশোধনের আবেদন'),
           value:correctionCount??'—',
-          sublabel:tr('View requests','আবেদন দেখুন'),
+          sublabel:correctionCount===0?tr('No requests','কোনো আবেদন নেই'):undefined,
           onClick:()=>setTab('requests'),
         },
       ]}

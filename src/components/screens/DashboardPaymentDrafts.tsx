@@ -5,6 +5,7 @@ import { formatCurrency } from '../../services/numberFormat';
 import { UiButton } from '../ui/Controls';
 import { SavedDraftCard } from '../ui/SavedDraftCard';
 import { TaxPayTableState } from '../ui/TaxPayDataTable';
+import { DashboardEmptyState } from './DashboardSharedComposition';
 import { useAccountIdentity } from '../../services/accountIdentity';
 import { useTaxState } from '../../services/taxState';
 import { CATEGORY_LABELS } from '../../data/paymentHeads';
@@ -230,17 +231,17 @@ export const DashboardPaymentDrafts: React.FC<{
       ) : catalog.status === 'error' ? (
         <TaxPayTableState tone="error" title={copy.loadError} />
       ) : summarizedRows.length === 0 ? (
-        <div
-          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-dashed border-taxpay-border bg-white p-4"
-          data-testid="dashboard-drafts-empty"
-        >
-          <p className="text-sm text-taxpay-muted">{copy.emptyDescription}</p>
-          {onStartPayment ? (
+        <DashboardEmptyState
+          icon="draft"
+          title={language === 'bn' ? 'কোনো সংরক্ষিত খসড়া নেই' : 'No saved payment drafts'}
+          detail={copy.emptyDescription}
+          testId="dashboard-drafts-empty"
+          action={onStartPayment ? (
             <UiButton type="button" variant="outline" onClick={onStartPayment} className="text-sm">
               {copy.startPayment} <ArrowRight size={15} className="ml-1 inline" aria-hidden="true" />
             </UiButton>
-          ) : null}
-        </div>
+          ) : undefined}
+        />
       ) : (
         <div data-testid="dashboard-draft-cards" className="grid gap-3">
           {summarizedRows.map((item) => (

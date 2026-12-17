@@ -79,7 +79,7 @@ export function OtherTaxHeadRow({
             {bn ? head.bn || head.en : head.en}
           </span>
           {head.bn && (
-            <span lang={bn ? 'en' : 'bn'} className="block text-xs text-taxpay-muted mt-1">
+            <span lang={bn ? 'en' : 'bn'} className="block text-sm text-taxpay-muted mt-1">
               {bn ? head.en : head.bn}
             </span>
           )}

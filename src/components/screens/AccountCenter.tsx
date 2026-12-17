@@ -305,7 +305,7 @@ export function AccountCenter({ page }: { page: AccountPage }) {
   ) : null;
   return (
     <TaxpayerPageShell as="section" className="taxpayer-account-center" lang={language} aria-labelledby="taxpay-account-title">
-      <TaxpayerPageHeading id="taxpay-account-title" className="taxpayer-account-heading"
+      <TaxpayerPageHeading id="taxpay-account-title" className="taxpayer-account-heading taxpayer-page-heading--frameless"
         title={title} />
       <nav className="taxpayer-account-tabs" aria-label={language === 'bn' ? 'অ্যাকাউন্ট পৃষ্ঠা' : 'Account pages'}>
         {(['profile','notifications'] as const).map(route => (
@@ -316,7 +316,7 @@ export function AccountCenter({ page }: { page: AccountPage }) {
           </button>
         ))}
       </nav>
-      {loading ? <p role="status" className="taxpayer-account-panel">{language === 'bn' ? 'অ্যাকাউন্ট যাচাই হচ্ছে…' : 'Checking account…'}</p>
+      {loading ? <section className="taxpayer-account-panel"><TaxPayTableState>{language === 'bn' ? 'অ্যাকাউন্ট যাচাই হচ্ছে…' : 'Checking account…'}</TaxPayTableState></section>
         : !user ? (
           <section className="taxpayer-account-panel">
             <h2>{sampleOnly ? t.demo : t.accountAccess}</h2>
@@ -362,8 +362,8 @@ export function AccountCenter({ page }: { page: AccountPage }) {
         ) : (
           <>
             {page === 'profile' && <AccountRecentActivity ownerUid={user.id} language={language}/>}
-            {page === 'profile' && registrationStatus==='loading' && <p role="status" className="taxpayer-account-panel">{language==='bn'?'করদাতার নিবন্ধন তথ্য যাচাই হচ্ছে…':'Checking taxpayer registration information…'}</p>}
-            {page === 'profile' && registrationStatus==='error' && <div className="taxpayer-account-panel"><p role="alert">{language==='bn'?'নিবন্ধন তথ্য পাওয়া যায়নি। আবার চেষ্টা করুন।':'Registration information could not be loaded. Retry.'}</p><UiButton variant="outline" onClick={()=>setRegistrationRetry(value=>value+1)}>{t.retry}</UiButton></div>}
+            {page === 'profile' && registrationStatus==='loading' && <section className="taxpayer-account-panel"><TaxPayTableState>{language==='bn'?'করদাতার নিবন্ধন তথ্য যাচাই হচ্ছে…':'Checking taxpayer registration information…'}</TaxPayTableState></section>}
+            {page === 'profile' && registrationStatus==='error' && <section className="taxpayer-account-panel"><TaxPayTableState tone="error" description={language==='bn'?'নিবন্ধন তথ্য পাওয়া যায়নি। আবার চেষ্টা করুন।':'Registration information could not be loaded. Retry.'} action={<UiButton variant="outline" onClick={()=>setRegistrationRetry(value=>value+1)}>{t.retry}</UiButton>}/></section>}
             {page === 'profile' && <TaxpayerTinInformation key={user.id} language={language} record={registrationRecord} accountDetails={accountDetails} />}
             {page === 'notifications' && (
               <section className="taxpayer-account-panel taxpay-office-register-frame">

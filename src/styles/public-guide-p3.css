@@ -19,7 +19,10 @@
   border-radius: .55rem;
   background: var(--citizen-primary, #2c5ead);
   color: #fff;
-  font: 500 .875rem/1.4 Poppins, system-ui, sans-serif;
+  font-family: inherit;
+  font-weight: 500;
+  font-size: .875rem;
+  line-height: 1.4;
   cursor: pointer;
 }
 .public-guide-action:hover { background: var(--citizen-primary-dark, #1e4484); }
@@ -51,7 +54,7 @@
   margin: 0 auto;
   padding: 0;
   color: var(--citizen-text);
-  font-family: Poppins, system-ui, sans-serif;
+  font-family: var(--font-text);
 }
 .public-glossary-card {
   padding: clamp(1rem, 2.5vw, 1.5rem);
@@ -89,8 +92,8 @@
   color: var(--citizen-text);
 }
 .public-glossary-search svg { flex: none; color: var(--citizen-primary-dark); }
-.public-glossary-search input { width: 100%; min-width: 0; border: 0; outline: 0; color: var(--citizen-text); font: 400 .875rem/1.4 Poppins, system-ui, sans-serif; }
-.public-glossary-field select { font: 400 .875rem/1.4 Poppins, system-ui, sans-serif; }
+.public-glossary-search input { width: 100%; min-width: 0; border: 0; outline: 0; color: var(--citizen-text); font-family: inherit; font-weight: 400; font-size: .875rem; line-height: 1.4; }
+.public-glossary-field select { font-family: inherit; font-weight: 400; font-size: .875rem; line-height: 1.4; }
 .public-glossary-terms { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .85rem; }
 .public-glossary-term { display: flex; flex-direction: column; gap: .55rem; min-width: 0; padding: 1rem; border: 1px solid var(--citizen-border); border-radius: .7rem; background: #fff; }
 .public-glossary-term-head { display: flex; align-items: flex-start; justify-content: space-between; gap: .7rem; }

@@ -124,7 +124,7 @@ export const ApprovedCorrectionProjectionCard: React.FC<{
           [tr('Payment head', 'কর খাত'), appliedCorrection.headCode ? formatReadablePaymentHead(appliedCorrection.headCode, language) : '—'],
         ].map(([label, value]) => (
           <div key={label} className="min-w-0 break-words">
-            <dt className="text-xs font-normal text-taxpay-muted">{label}</dt>
+            <dt className="text-sm font-normal text-taxpay-muted">{label}</dt>
             <dd className="mt-1 text-sm font-normal text-[#172033]">{value}</dd>
           </div>
         ))}

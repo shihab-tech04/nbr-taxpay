@@ -133,11 +133,11 @@ export function PaymentHeadLawInfo(props: Props) {
       <Info size={16} aria-hidden="true" />
     </button>
     {open && createPortal(
-      <span ref={tooltip} id={id} role="tooltip" data-testid={information?"gift-exemption-tooltip":isLedger?"ledger-law-tooltip":"payment-head-law-tooltip"}
+      <span ref={tooltip} id={id} lang={language} role="tooltip" data-testid={information?"gift-exemption-tooltip":isLedger?"ledger-law-tooltip":"payment-head-law-tooltip"}
         data-law-status={reference ? 'reference-verified' : simulation?.historicalNotice ? 'historical-only' : 'unverified'}
         data-law-crosswalk="unverified" data-law-source={reference?.sourceUrl ?? simulation?.historicalNotice?.sourceUrl}
         className="block rounded-lg border border-slate-200 bg-white p-3 text-left text-sm font-normal leading-relaxed text-slate-700 shadow-lg"
-        style={{position:'fixed',zIndex:3000,visibility:'hidden',maxHeight:'calc(100dvh - 24px)',overflowY:'auto',...(information?{fontFamily:bn?"'Noto Sans Bengali', 'Poppins', sans-serif":"var(--font-text)"}:{})}}
+        style={{position:'fixed',zIndex:3000,visibility:'hidden',maxHeight:'calc(100dvh - 24px)',overflowY:'auto',fontFamily:bn?"'Noto Sans Bengali', 'Poppins', sans-serif":"var(--font-text)"}}
         onPointerEnter={clearClose} onPointerLeave={scheduleClose}>
         {information?<><strong className="block text-sm text-taxpay-dark">{information.title}</strong>{information.content}</>:<>
         <strong className="block text-sm text-taxpay-dark">{bn ? 'আইনি তথ্য' : 'Law information'}</strong>

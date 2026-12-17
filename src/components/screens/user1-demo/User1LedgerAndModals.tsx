@@ -230,8 +230,8 @@ export const User1TransactionDetailModal: React.FC<User1TransactionDetailModalPr
           </section>
         ) : (
           <section className="space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#e2e8f0] bg-[#f8fafc]/70 px-4 py-2.5">
-              <span className="text-[13px] font-normal text-[#64748b]">
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-taxpay-border bg-taxpay-surface-subtle px-4 py-2.5">
+              <span className="text-sm font-normal text-taxpay-muted">
                 {tr('Current payment status', 'বর্তমান পেমেন্টের অবস্থা')}
               </span>
               <PaymentStatusBadge status={currentStatus} language={language} testId="transaction-detail-status-badge" />

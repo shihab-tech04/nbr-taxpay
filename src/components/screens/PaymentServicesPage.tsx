@@ -3,6 +3,7 @@ import { ArrowRight } from 'lucide-react';
 import { useTaxState } from '../../services/taxState';
 import { TAXPAY_ENTRY_CHOICES } from './PaymentServiceChoiceDialog';
 import { TaxpayerPageHeading, TaxpayerPageShell } from '../layout/TaxpayerPageStructure';
+import { UiButton } from '../ui/Controls';
 
 /** A directory of actual payment categories, not the retired connection-status mockup. */
 export const PaymentServicesPage: React.FC = () => {
@@ -13,9 +14,9 @@ export const PaymentServicesPage: React.FC = () => {
   return <TaxpayerPageShell className="taxpayer-payment-services mx-auto max-w-6xl space-y-4 pb-12">
     <TaxpayerPageHeading title={tr('Choose a tax payment service', 'কর পরিশোধের সেবা নির্বাচন করুন')}
       description={tr('Choose who you are paying for, select Tax with Return or Other Tax, then follow the taxpayer details, purpose and amount steps.', 'প্রথমে কার কর পরিশোধ করছেন এবং রিটার্নসহ কর বা অন্যান্য কর বেছে নিন। এরপর করদাতার তথ্য, খাত ও পরিমাণের ধাপ অনুসরণ করুন।')}
-      actions={<button type="button" className="taxpayer-service-directory__primary" onClick={() => setPaymentServiceChoiceOpen(true)}>
+      actions={<UiButton type="button" variant="primary" className="taxpayer-service-directory__primary" onClick={() => setPaymentServiceChoiceOpen(true)}>
         {tr('Select a service', 'সেবা নির্বাচন করুন')} <ArrowRight size={18} aria-hidden="true" />
-      </button>} />
+      </UiButton>} />
     <section className="taxpayer-service-directory__grid" aria-label={tr('Two tax payment services', 'দুটি কর পরিশোধ সেবা')}>
       {TAXPAY_ENTRY_CHOICES.map(({ id, Icon, en, bn: bangla, detailEn, detailBn }, index) => (
         <article className="taxpayer-service-directory__card" data-payment-service={id} key={id}>

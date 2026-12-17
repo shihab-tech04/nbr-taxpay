@@ -1954,7 +1954,7 @@
   width: 100%;
   overflow: hidden;
   background: var(--citizen-surface);
-  font-family: Poppins, system-ui, sans-serif;
+  font-family: inherit;
 }
 .taxpay-citizen-shell .taxpay-modal[data-payment-stage="true"][data-public-service="travel"] .travel-flow[data-step="1"],
 .taxpay-citizen-shell .taxpay-modal[data-payment-stage="true"][data-public-service="travel"] .tax-service-choice--travel > .travel-flow[data-step="1"] {
@@ -2014,10 +2014,13 @@
   color: var(--citizen-primary-dark);
 }
 .taxpay-citizen-shell .taxpay-modal[data-payment-stage="true"][data-public-service="travel"] .travel-flow__summary-title h3 {
-  font: 700 16px/1.4 Poppins, system-ui, sans-serif;
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 16px;
+  line-height: 1.4;
 }
 .taxpay-citizen-shell .taxpay-modal[data-payment-stage="true"][data-public-service="travel"] .travel-flow__total {
-  font-family: Poppins, system-ui, sans-serif;
+  font-family: inherit;
   font-size: clamp(20px, 2.1vw, 26px);
   line-height: 1.4;
   overflow-wrap: anywhere;
@@ -2078,7 +2081,10 @@
   background: transparent;
 }
 .taxpay-citizen-shell .taxpay-modal[data-payment-stage="true"][data-public-service="travel"] .travel-flow__panel .payment-form-section__heading h2 {
-  font: 700 15px/1.5 Poppins, system-ui, sans-serif;
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 15px;
+  line-height: 1.5;
   color: var(--citizen-text);
 }
 .taxpay-citizen-shell .taxpay-modal[data-payment-stage="true"][data-public-service="travel"] .travel-flow__panel .payment-form-section__body {
@@ -2098,7 +2104,10 @@
   font-size: 14px;
 }
 .taxpay-citizen-shell .taxpay-modal[data-payment-stage="true"][data-public-service="travel"] .travel-flow__route-price strong {
-  font: 700 14px/1.5 Poppins, system-ui, sans-serif;
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 14px;
+  line-height: 1.5;
 }
 .taxpay-citizen-shell .taxpay-modal[data-payment-stage="true"][data-public-service="travel"] .travel-flow__footer-content {
   width: 100%;
@@ -2138,7 +2147,10 @@
   max-width: 100%;
   min-height: 46px;
   border-radius: 9px;
-  font: 700 14px/1.5 Poppins, system-ui, sans-serif;
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 14px;
+  line-height: 1.5;
 }
 .taxpay-citizen-shell .taxpay-modal[data-payment-stage="true"][data-public-service="travel"] .travel-flow__footer-actions:not(:has(.payment-journey-footer__leading)) .payment-journey-footer__next {
   flex: 1 1 auto;
@@ -2774,7 +2786,10 @@
 }
 .taxpay-citizen-shell .taxpay-modal[data-public-service="travel"] .travel-flow__contact h3 {
   margin: 0 0 10px;
-  font: 700 15px/1.5 Poppins, system-ui, sans-serif;
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 15px;
+  line-height: 1.5;
 }
 .taxpay-citizen-shell .taxpay-modal[data-public-service="travel"] .travel-flow__contact-readonly {
   margin: 0;
@@ -2802,7 +2817,10 @@
 }
 .taxpay-citizen-shell .taxpay-modal[data-public-service="travel"] .travel-flow__party-summary-heading h3 {
   margin: 0;
-  font: 700 15px/1.5 Poppins, system-ui, sans-serif;
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 15px;
+  line-height: 1.5;
 }
 .taxpay-citizen-shell .taxpay-modal[data-public-service="travel"] .travel-flow__party-summary-heading strong {
   flex: 0 0 auto;
@@ -2813,7 +2831,10 @@
   border-radius: 999px;
   color: var(--citizen-text);
   background: var(--citizen-surface);
-  font: 700 13px/1.4 Poppins, system-ui, sans-serif;
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 14px;
+  line-height: 1.4;
 }
 .taxpay-citizen-shell .taxpay-modal[data-public-service="travel"] .travel-flow__party-empty {
   min-width: 0;
@@ -2915,7 +2936,10 @@
 }
 .taxpay-citizen-shell .taxpay-modal[data-public-service="travel"] .travel-flow__zero-tax-result h3 {
   margin: 0 0 10px;
-  font: 700 17px/1.5 Poppins, system-ui, sans-serif;
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 17px;
+  line-height: 1.5;
   color: var(--citizen-text);
 }
 .taxpay-citizen-shell .taxpay-modal[data-public-service="travel"] .travel-flow__zero-tax-result [role="status"] {
@@ -2938,13 +2962,13 @@
 }
 .taxpay-citizen-shell :is(.taxpay-modal[data-public-service="travel"],.travel-flow) .travel-passenger-workspace {
   display:grid;grid-template-columns:minmax(0,1.55fr) minmax(270px,.95fr);
-  min-width:0; width:100%; min-height:100%; font-family:Poppins,system-ui,sans-serif;
+  min-width:0; width:100%; min-height:100%; font-family:inherit;
 }
 .taxpay-citizen-shell :is(.taxpay-modal[data-public-service="travel"],.travel-flow) .travel-passenger-workspace__editor {
   min-width:0;padding:23px 26px 20px;background:#fff;
 }
 .taxpay-citizen-shell :is(.taxpay-modal[data-public-service="travel"],.travel-flow) .travel-passenger-workspace__editor > h2 {
-  margin:0 0 12px;font:700 16px/1.45 Poppins,system-ui,sans-serif;color:#17243c;
+  margin:0 0 12px;font-family:inherit;font-weight:700;font-size:16px;line-height:1.45;color:#17243c;
 }
 .taxpay-citizen-shell :is(.taxpay-modal[data-public-service="travel"],.travel-flow) .travel-passenger-workspace__help {
   margin:0 0 22px;font-size:14px;color:#68788e;
@@ -2954,7 +2978,7 @@
 }
 .taxpay-citizen-shell :is(.taxpay-modal[data-public-service="travel"],.travel-flow) .travel-passenger-workspace__rail-title {
   display:flex;align-items:center;gap:12px;min-height:56px;padding:15px 18px;margin:0;
-  border-bottom:1px solid #dbe3ef;font:700 14px/1.5 Poppins,system-ui,sans-serif;color:#22354d;
+  border-bottom:1px solid #dbe3ef;font-family:inherit;font-weight:700;font-size:14px;line-height:1.5;color:#22354d;
 }
 .taxpay-citizen-shell :is(.taxpay-modal[data-public-service="travel"],.travel-flow) .travel-passenger-workspace__rail-title span {
   margin-left:auto;padding:4px 9px;border-radius:99px;background:#eef1f4;font-size:14px;

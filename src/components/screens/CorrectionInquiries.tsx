@@ -472,7 +472,7 @@ export const CorrectionInquiries:React.FC<Props>=({authenticatedUserId,language,
                    const previousState=event.previous_state?labels.officeReviewStates[event.previous_state as keyof typeof labels.officeReviewStates]??labels.statusUnavailable:null;
                    return <li key={event.event_id} className="rounded-xl border border-[#e2e8f0] bg-white p-3 text-sm" data-event-id={event.event_id}>
                      <p className="font-semibold text-taxpay-text">{action}</p>
-                     <time dateTime={event.occurred_at} className="block text-xs text-taxpay-muted">{formatUiDateTime(event.occurred_at,language,{timeZone:'Asia/Dhaka',fallback:event.occurred_at})}</time>
+                     <time dateTime={event.occurred_at} className="block text-sm text-taxpay-muted">{formatUiDateTime(event.occurred_at,language,{timeZone:'Asia/Dhaka',fallback:event.occurred_at})}</time>
                      <p className="mt-1 text-taxpay-text">{labels.historyActor}: {actor} · {labels.historySource}: {source} · {labels.historyRevision}: {event.revision}</p>
                      {previousState&&<p className="text-taxpay-muted">{labels.historyState}: {previousState} → {nextState}</p>}
                      {!previousState&&<p className="text-taxpay-muted">{labels.historyState}: {nextState}</p>}
@@ -493,7 +493,7 @@ export const CorrectionInquiries:React.FC<Props>=({authenticatedUserId,language,
         ?'প্রাপ্ত পেমেন্টের রেফারেন্স ও অনুরোধের ধরন পূরণ করা হয়েছে। তথ্য যাচাই করে কারণ লিখে জমা দিন। পেমেন্টের মালিকানা সার্ভার যাচাই করবে।'
         :'The received-payment reference and request type are prefilled. Check the details, add your reason and submit. The server will verify account ownership.'}
     </p>}
-    <div className="rounded-xl border border-taxpay-border bg-white p-4 sm:p-6 space-y-4">
+    <div className="rounded-2xl border border-taxpay-border bg-white p-4 sm:p-5 space-y-4">
      {form}
      {message&&<p role="status" aria-live="polite" className="rounded-lg border border-taxpay-border p-3 text-sm break-words">{message}</p>}
     </div>
@@ -501,7 +501,7 @@ export const CorrectionInquiries:React.FC<Props>=({authenticatedUserId,language,
    </TaxpayerPageShell>;
   }
   return <section id={dashboard?'dashboard-correction-requests':undefined} tabIndex={dashboard?-1:undefined}
-   className={embedded?'space-y-4':'rounded-xl border border-taxpay-border bg-white p-4 sm:p-6 space-y-5'}
+   className={embedded?'space-y-4':'rounded-2xl border border-taxpay-border bg-white p-4 sm:p-5 space-y-5'}
    aria-label={embedded?labels.title:undefined} aria-labelledby={embedded?undefined:'inquiry-title'}>
    {!embedded&&<header className="space-y-2">
     <h2 id="inquiry-title" className="text-xl font-semibold text-taxpay-text">{language==='bn'?'সংশোধনের আবেদন':'Correction requests'}</h2>

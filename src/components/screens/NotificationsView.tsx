@@ -216,7 +216,7 @@ export const NotificationsView:React.FC=()=>{
       if(isCurrentNoticeOwner(requestOwner,currentNoticeIdentity.current))setBusyNotice(null);
     }
   };
-  if(authLoading)return <TaxpayerPageShell className="mx-auto max-w-7xl space-y-4 pb-12" lang={language}><TaxpayerPageHeading title={label('Notifications','বিজ্ঞপ্তি')}/><section className="taxpay-office-register-frame rounded-xl border border-taxpay-border bg-white"><TaxPayTableState>{label('Checking account…','অ্যাকাউন্ট যাচাই হচ্ছে…')}</TaxPayTableState></section></TaxpayerPageShell>;
+  if(authLoading)return <TaxpayerPageShell className="mx-auto max-w-7xl space-y-4 pb-12" lang={language}><TaxpayerPageHeading title={label('Notifications','বিজ্ঞপ্তি')}/><section className="taxpay-office-register-frame rounded-2xl border border-taxpay-border bg-white"><TaxPayTableState>{label('Checking account…','অ্যাকাউন্ট যাচাই হচ্ছে…')}</TaxPayTableState></section></TaxpayerPageShell>;
   const visiblePayments=previewPaymentEvents.filter(p=>(paymentPerspectiveFilter==='all'||p.perspective===paymentPerspectiveFilter)&&
     (p.transactionId+" "+p.payer+" "+p.state+" "+p.createdAt.slice(0,10)).toLocaleLowerCase().includes(paymentSearch.trim().toLocaleLowerCase()));
   if(previewAccount&&!authenticatedUser)return <TaxpayerPageShell data-taxpay-register-page="true" className="mx-auto max-w-7xl space-y-4 pb-12" lang={language}>
@@ -323,7 +323,7 @@ export const NotificationsView:React.FC=()=>{
   // without a fictional simulator profile. The AccountCenter has its own
   // authenticated owner-only SQL query, so never block that private inbox.
   if(privateMode&&!id){
-    if(!bindingReady)return <TaxpayerPageShell className="mx-auto max-w-7xl space-y-4 pb-12" lang={language}><TaxpayerPageHeading title={label('Protected notifications','সুরক্ষিত বিজ্ঞপ্তি')}/><section className="taxpay-office-register-frame rounded-xl border border-taxpay-border bg-white"><TaxPayTableState>{label('Checking account…','অ্যাকাউন্ট যাচাই হচ্ছে…')}</TaxPayTableState></section></TaxpayerPageShell>;
+    if(!bindingReady)return <TaxpayerPageShell className="mx-auto max-w-7xl space-y-4 pb-12" lang={language}><TaxpayerPageHeading title={label('Protected notifications','সুরক্ষিত বিজ্ঞপ্তি')}/><section className="taxpay-office-register-frame rounded-2xl border border-taxpay-border bg-white"><TaxPayTableState>{label('Checking account…','অ্যাকাউন্ট যাচাই হচ্ছে…')}</TaxPayTableState></section></TaxpayerPageShell>;
     return <AccountCenter page="notifications"/>;
   }
   if(!id)return <AccountCenter page="notifications"/>;

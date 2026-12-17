@@ -3,6 +3,7 @@ import {useTaxState} from '../../services/taxState';
 import {useCorrectionNotices,markCorrectionNoticeRead,correctionNoticeTitle,listPreviewCorrections} from '../../services/previewCorrections';
 import {UiButton} from '../ui/Controls';
 import {TaxPayModal} from '../ui/TaxPayModal';
+import {TaxPayTableState} from '../ui/TaxPayDataTable';
 import {listReceivedPaymentNotices} from '../../services/demoReceivedPaymentNotices';
 import {queueReceivedPaymentCaseIntent} from '../../services/receivedPaymentCaseIntent';
 import {formatUiDateTime} from '../../utils/timeFormat';
@@ -27,9 +28,9 @@ export function PreviewCorrectionNotifications(){
     navigate('corrections',{reportReturn:'account_notifications'});
   }catch{setError(true);}finally{setBusy(null);}
  };
- return <section className="taxpayer-records-panel rounded-xl border border-taxpay-border bg-white p-4 sm:p-6 space-y-3" aria-label={tr('Correction notifications','সংশোধনের বিজ্ঞপ্তি')} data-testid="correction-notifications">
+ return <section className="taxpayer-records-panel rounded-2xl border border-taxpay-border bg-white p-4 sm:p-5 space-y-3" aria-label={tr('Correction notifications','সংশোধনের বিজ্ঞপ্তি')} data-testid="correction-notifications">
  <div className="taxpay-table-toolbar"><h2 className="text-base font-semibold">{tr('Correction notifications','সংশোধনের বিজ্ঞপ্তি')}</h2><UiButton variant="outline" type="button" onClick={notices.retry}>{tr('Refresh','রিফ্রেশ')}</UiButton></div>
- {notices.phase==='loading'?<p role="status">{tr('Loading notifications…','বিজ্ঞপ্তি লোড হচ্ছে…')}</p>:notices.phase==='error'?<p role="alert">{tr('Correction notifications unavailable. Try again.','বিজ্ঞপ্তি পাওয়া যায়নি। আবার চেষ্টা করুন।')}</p>:notices.items.length===0?<p role="status">{tr('No correction notifications yet.','এখনো সংশোধনের বিজ্ঞপ্তি নেই।')}</p>:<ul className="divide-y divide-taxpay-border">
+ {notices.phase==='loading'?<TaxPayTableState>{tr('Loading notifications…','বিজ্ঞপ্তি লোড হচ্ছে…')}</TaxPayTableState>:notices.phase==='error'?<TaxPayTableState tone="error">{tr('Correction notifications unavailable. Try again.','বিজ্ঞপ্তি পাওয়া যায়নি। আবার চেষ্টা করুন।')}</TaxPayTableState>:notices.items.length===0?<TaxPayTableState>{tr('No correction notifications yet.','এখনো সংশোধনের বিজ্ঞপ্তি নেই।')}</TaxPayTableState>:<ul className="divide-y divide-taxpay-border">
  {notices.items.map(n=>{
  const openRow=()=>{if(busy!==null)return;setSelected({owner:previewAccount.id,eventId:n.eventId});setError(false);};
  return <li key={n.eventId} role="button" tabIndex={busy!==null?-1:0} aria-disabled={busy!==null}

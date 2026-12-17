@@ -9,6 +9,7 @@ import {
 import { transactionYearLabel } from '../../../services/transactionTableSummary';
 import type { Language } from '../../../types/tax';
 import { TaxPayModal } from '../../ui/TaxPayModal';
+import { UiButton } from '../../ui/Controls';
 import { PaymentStatusBadge } from '../../ui/PaymentStatusBadge';
 import { StatusHistoryTimeline } from '../../ui/StatusHistoryTimeline';
 import type {
@@ -53,8 +54,8 @@ export function PaymentActivityDetailModal({
 
   return (
     <TaxPayModal title={txt('Payment details', 'পেমেন্টের বিবরণ')} onClose={onClose} hideFooter className="taxpayer-transaction-detail">
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#e2e8f0] bg-[#f8fafc]/70 px-4 py-2.5">
-        <span className="text-[13px] font-normal text-[#64748b]">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-taxpay-border bg-taxpay-surface-subtle px-4 py-2.5">
+        <span className="text-sm font-normal text-taxpay-muted">
           {txt('Current payment status', 'বর্তমান পেমেন্টের অবস্থা')}
         </span>
         <PaymentStatusBadge status={currentStatus} language={language} testId="activity-detail-status-badge" />
@@ -101,22 +102,24 @@ export function PaymentActivityDetailModal({
       </section>
       <div className="mt-4 flex flex-wrap justify-end gap-2">
         {canPayAgain(selectedPayment, userId ?? '', view) && (
-          <button
+          <UiButton
             type="button"
+            variant="outline"
             data-testid="pay-again-details"
             onClick={() => onPayAgain(selectedPayment)}
-            className="min-h-11 rounded-lg border border-taxpay-border px-4 text-sm text-taxpay-primary"
+            className="text-sm"
           >
             {txt('Pay again', 'আবার পরিশোধ')}
-          </button>
+          </UiButton>
         )}
-        <button
+        <UiButton
           type="button"
+          variant="outline"
           onClick={() => onRequestCorrection(selectedPayment.id)}
-          className="min-h-11 rounded-lg border border-taxpay-border px-4 text-sm text-taxpay-primary"
+          className="text-sm"
         >
           {txt('Request correction', 'সংশোধনের আবেদন')}
-        </button>
+        </UiButton>
       </div>
     </TaxPayModal>
   );

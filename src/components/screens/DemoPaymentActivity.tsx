@@ -366,7 +366,11 @@ export const DemoPaymentActivity:React.FC<{activityTabs?:boolean}>=({activityTab
     finally{setSaving(false);}
   },[id,lines,nonce,saving,language,privateMode,previewMode,parentCategory]);
 
-  if(authLoading)return <div className="mx-auto max-w-5xl p-6"><p role="status">{txt('Checking protected account…','সুরক্ষিত অ্যাকাউন্ট যাচাই হচ্ছে…')}</p></div>;
+  if(authLoading)return <TaxpayerPageShell className="mx-auto max-w-5xl space-y-4 pb-12" lang={language}>
+    <section className="rounded-2xl border border-taxpay-border bg-white p-4 sm:p-5">
+      <TaxPayTableState>{txt('Checking protected account…','সুরক্ষিত অ্যাকাউন্ট যাচাই হচ্ছে…')}</TaxPayTableState>
+    </section>
+  </TaxpayerPageShell>;
   // Anonymous simulator RPCs were revoked. Fail closed with an explicit sign-in
   // journey, rather than attempting a permanently rejected public transaction.
   if(!authenticatedUser&&!previewMode)return <TaxpayerPageShell className="mx-auto max-w-5xl space-y-4 pb-12" lang={language}>
@@ -381,7 +385,9 @@ export const DemoPaymentActivity:React.FC<{activityTabs?:boolean}>=({activityTab
       title={txt('Protected payment account','সুরক্ষিত পেমেন্ট অ্যাকাউন্ট')}
       description={txt('Ask your account administrator to assign a taxpayer profile.','একটি করদাতা প্রোফাইল নির্ধারণের জন্য আপনার অ্যাকাউন্ট প্রশাসকের সাথে যোগাযোগ করুন।')}
     />
-    <p role="status" className="rounded-xl border border-taxpay-border bg-white p-5 text-sm text-taxpay-muted">{bindingError||txt('Checking your verified account assignment…','আপনার যাচাইকৃত অ্যাকাউন্ট নির্ধারণ পরীক্ষা করা হচ্ছে…')}</p>
+    <section className="rounded-2xl border border-taxpay-border bg-white p-4 sm:p-5">
+      <TaxPayTableState>{bindingError||txt('Checking your verified account assignment…','আপনার যাচাইকৃত অ্যাকাউন্ট নির্ধারণ পরীক্ষা করা হচ্ছে…')}</TaxPayTableState>
+    </section>
   </TaxpayerPageShell>;
   const scopedRows=rows.map(tx=>{
     if(view!=='beneficiary'||!id||tx.payer===id)return tx;

@@ -2,6 +2,7 @@ import React, {useEffect,useState} from 'react';
 import {Check, Copy, Download, UserRound} from 'lucide-react';
 import {MaskedProfileValue, sensitiveProfileKind} from '../ui/MaskedProfileValue';
 import {UiButton} from '../ui/Controls';
+import {TaxPayTableState} from '../ui/TaxPayDataTable';
 import {TAXPAYER_PROFILE_DISPLAY_LAYOUT,TAXPAYER_PROFILE_FIELD_ORDER,type ProfileFieldRow} from '../../contracts/taxpayerProfileFieldLayout';
 import {user1FictionalTinValue} from '../../data/user1FictionalTinProfile';
 import type {TaxpayerTinField,TaxpayerTinProfile} from '../../contracts/taxpayerTinProfile';
@@ -113,7 +114,7 @@ export function User1TaxpayerProfile({language,account}:{language:Language;accou
       })}
     </dl>
   </>;
-  const panel=(title:Label,children:React.ReactNode)=><section className="flex h-full min-w-0 flex-col rounded-xl border border-taxpay-border bg-white p-4 sm:p-5">
+  const panel=(title:Label,children:React.ReactNode)=><section className="flex h-full min-w-0 flex-col rounded-2xl border border-taxpay-border bg-white p-4 sm:p-5">
     <h3 className="taxpay-profile-section-heading mb-4 border-b border-taxpay-border pb-3 text-taxpay-text">{tr(title)}</h3>
     {children}
   </section>;
@@ -154,8 +155,8 @@ export function User1TaxpayerProfile({language,account}:{language:Language;accou
     }
   };
   if(!allowed){
-    return <section className="rounded-xl border border-taxpay-border bg-white p-5" data-testid="user1-taxpayer-profile">
-      <p role="alert">{bn?'এই অ্যাকাউন্টের জন্য করদাতার প্রোফাইল পাওয়া যায়নি।':'Taxpayer profile is not available for this account.'}</p>
+    return <section className="rounded-2xl border border-taxpay-border bg-white p-4 sm:p-5" data-testid="user1-taxpayer-profile">
+      <TaxPayTableState tone="error">{bn?'এই অ্যাকাউন্টের জন্য করদাতার প্রোফাইল পাওয়া যায়নি।':'Taxpayer profile is not available for this account.'}</TaxPayTableState>
     </section>;
   }
   return <div data-testid="user1-taxpayer-profile" className="space-y-4" aria-label={tr(['Taxpayer profile','করদাতার প্রোফাইল'])}>
@@ -200,7 +201,7 @@ export function User1TaxpayerProfile({language,account}:{language:Language;accou
       </div>
     </section>
     {registrationNotLinked&&<section data-testid="registration-not-linked" role="status"
-      className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-taxpay-border bg-white px-4 py-3 sm:px-5">
+      className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-taxpay-border bg-white px-4 py-3 sm:px-5">
       <div className="min-w-0 space-y-1">
         <p className="text-sm font-semibold text-taxpay-text">
           {tr(['Registration record not linked','নিবন্ধনের রেকর্ড সংযুক্ত নেই'])}
@@ -218,7 +219,7 @@ export function User1TaxpayerProfile({language,account}:{language:Language;accou
       </UiButton>
     </section>}
     {status==='loading'&&<p role="status" className="text-sm text-taxpay-muted">{tr(['Loading registration details…','নিবন্ধন তথ্য লোড হচ্ছে…'])}</p>}
-    {status==='error'&&<div role="alert" className="flex flex-wrap items-center gap-3 rounded-xl border border-taxpay-border bg-white px-4 py-3 text-sm text-taxpay-muted">
+    {status==='error'&&<div role="alert" className="flex flex-wrap items-center gap-3 rounded-2xl border border-taxpay-border bg-white px-4 py-3 text-sm text-taxpay-muted">
       <span>{tr(['Registration details are temporarily unavailable. Account information remains visible.','নিবন্ধনের তথ্য সাময়িকভাবে পাওয়া যাচ্ছে না। অ্যাকাউন্টের তথ্য দেখানো হচ্ছে।'])}</span>
       <UiButton type="button" variant="outline" onClick={()=>setReload(v=>v+1)} className="text-sm">{tr(['Retry','আবার চেষ্টা'])}</UiButton>
     </div>}
