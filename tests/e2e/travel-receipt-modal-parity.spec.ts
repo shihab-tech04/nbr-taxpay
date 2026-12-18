@@ -1,3 +1,4 @@
+import { expectApprovedPaymentCertificate } from './approved-payment-certificate-checks';
 import { fillTravelDetails } from './travel-tax-test-helper';
 import { expect, test } from '@playwright/test';
 import { openTravelTaxFromBanner } from './public-travel-tax-entry';
@@ -27,7 +28,7 @@ test('Travel Tax settled record shares modal and has only Download/Print without
   const receipt=dialog.locator('.taxpay-modal__body .receipt-view--embedded');
   await expect(receipt).toBeVisible({timeout:12000});
   await expect(receipt.getByRole('heading',{name:/^(?:Sample payment certificate|Payment certificate)$/})).toBeVisible();
-  await expect(receipt).toContainText('not a government tax-credit certificate or proof of bank or Treasury settlement.');
+  await expectApprovedPaymentCertificate(receipt.getByTestId('payment-certificate-document'));
   await expect(dialog.locator('.travel-flow,.travel-flow__summary')).toHaveCount(0);
   await expect(dialog.locator('.taxpay-modal__footer .receipt-view__actions')).toHaveCount(1);
   const footer=dialog.locator('.taxpay-modal__footer');

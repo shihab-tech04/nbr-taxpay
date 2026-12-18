@@ -1,3 +1,4 @@
+import { expectApprovedPaymentCertificate } from './approved-payment-certificate-checks';
 import { expect, test } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 
@@ -153,7 +154,7 @@ for (const language of ['en', 'bn'] as const) {
     await expect(receivedRow).toBeVisible();
     await receivedRow.focus();
     await receivedRow.press('Enter');
-    const details=page.getByRole('dialog',{name:bangla?'পেমেন্টের বিস্তারিত':'Payment details'});
+    const details=page.getByRole('dialog',{name:bangla?'পেমেন্ট সনদ':'Payment certificate',exact:true});
     if(mode==='certificate'){
       const document=details.getByTestId('payment-certificate-document');
       await expect(document).toBeVisible();
@@ -178,9 +179,7 @@ for (const language of ['en', 'bn'] as const) {
       await expect(line.locator('td').nth(3)).toHaveText(fixture!.assessmentYear);
       await expect(line.locator('td').nth(4)).toHaveText(amount);
       await expect(document.getByTestId('payment-certificate-total-row')).toHaveText(amount);
-      await expect(document.getByTestId('certificate-record-type')).toBeVisible();
-      await expect(document).toContainText(bangla?'ট্রেজারি স্ক্রল ইস্যু হয়নি':'No Treasury scroll issued');
-      await expect(document).toContainText(bangla?'সরকারি কর-ক্রেডিট সনদ':'not a government tax-credit certificate');
+      await expectApprovedPaymentCertificate(document);
       await expect(details.getByRole('button',{name:bangla?'সংশোধনের আবেদন':'Apply for correction',exact:true})).toBeVisible();
       await expect(details.getByRole('button',{name:bangla?'আবার পরিশোধ':'Pay again',exact:true})).toHaveCount(0);
       const download=details.getByRole('button',{name:bangla?'ডাউনলোড':'Download',exact:true});
@@ -198,7 +197,12 @@ for (const language of ['en', 'bn'] as const) {
       await expect(details.getByRole('button',{name:bangla?'সনদ প্রিন্ট':'Print certificate',exact:true})).toHaveCount(0);
       await expect(details.getByRole('status').filter({hasText:bangla?'এই রেকর্ডের সনদ পাওয়া যায়নি।':'A certificate is not available for this record.'})).toBeVisible();
     }
-    await expect(details.getByRole('button',{name:bangla?'পেমেন্ট রিপোর্ট করুন':'Report payment',exact:true})).toBeVisible();
+    const footer=details.locator('.taxpay-modal__footer');
+    await expect(footer).toHaveCount(1);
+    await expect(footer).toBeVisible();
+    await expect(footer.getByRole('button',{name:bangla?'পেমেন্ট রিপোর্ট করুন':'Report payment',exact:true})).toBeVisible();
+    await expect(footer.getByRole('button',{name:bangla?'সংশোধনের আবেদন':'Apply for correction',exact:true})).toBeVisible();
+    await expect(footer.getByRole('button',{name:bangla?'আবার পরিশোধ':'Pay again',exact:true})).toHaveCount(0);
     await details.getByRole('button',{name:bangla?'বন্ধ করুন':'Close modal',exact:true}).click();
   });
 }

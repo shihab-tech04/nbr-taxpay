@@ -184,7 +184,7 @@ for(const language of ['en','bn'] as const){
   await expect(activityRows).toHaveCount(1);
   await expect(activityRows).toBeVisible();
   await activityRows.click();
-  await expect(page.getByRole('dialog',{name:bn?'পেমেন্টের বিস্তারিত':'Payment details'})).toContainText(reference);
+  await expect(page.getByRole('dialog',{name:bn?'পেমেন্ট সনদ':'Payment certificate',exact:true})).toContainText(reference);
   await expect.poll(async()=>{
     const state=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)??'{}').notices?.[0]??null,storageKey);
     return state?.isRead===true&&typeof state?.acknowledgedAt==='string';
@@ -197,7 +197,7 @@ for(const language of ['en','bn'] as const){
   await page.getByTestId('recipient-activity-payments').getByRole('searchbox').fill(reference);
   await expect(activityRows).toHaveCount(1);
   await activityRows.click();
-  await expect(page.getByRole('dialog',{name:bn?'পেমেন্টের বিস্তারিত':'Payment details'})).toContainText(reference);
+  await expect(page.getByRole('dialog',{name:bn?'পেমেন্ট সনদ':'Payment certificate',exact:true})).toContainText(reference);
   const reloadedNotice=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)??'{}').notices?.[0]??null,storageKey);
   expect(reloadedNotice).toMatchObject({eventId:paymentId+':'+allocationId,isRead:true,isDismissed:true});
   expect(reloadedNotice.acknowledgedAt).toBe(storedNotice.acknowledgedAt);

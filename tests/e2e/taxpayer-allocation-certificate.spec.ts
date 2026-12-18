@@ -1,3 +1,4 @@
+import { expectApprovedPaymentCertificate } from './approved-payment-certificate-checks';
 import { readFile } from 'node:fs/promises';
 import { expect, test, type Page } from '@playwright/test';
 
@@ -236,13 +237,18 @@ async function installCertificateAccountFixture(
       await route.fulfill({ status: 204, headers, body: '' });
       return;
     }
-    expect(request.headers().authorization).toBe('Bearer ' + accessToken);
+    // CMS uses its dedicated public client even when the isolated test endpoint
+    // is shared. Require its public credential; never accept a taxpayer token
+    // for CMS or a publishable credential for any owner-scoped endpoint.
     if (url.pathname === '/rest/v1/taxpay_site_logo' ||
         url.pathname === '/rest/v1/taxpay_site_banners') {
       expect(request.method()).toBe('GET');
+      expect(request.headers().authorization).toBe('Bearer ' + process.env.VITE_SUPABASE_PUBLISHABLE_KEY);
+      expect(request.headers().authorization).not.toBe('Bearer ' + accessToken);
       await route.fulfill({ status: 200, headers, body: '[]' });
       return;
     }
+    expect(request.headers().authorization).toBe('Bearer ' + accessToken);
     if (url.pathname === '/auth/v1/user') {
       await route.fulfill({
         status: 200, headers,
@@ -364,7 +370,7 @@ for (const [language, project] of [['en', 'desktop-1280'], ['bn', 'mobile-320']]
     const certificate = page.getByTestId('payment-certificate-document');
     await expect(certificate).toBeVisible();
     await expect(certificate.getByTestId('certificate-simulation-disclaimer')).toHaveCount(0);
-    await expect(certificate.getByTestId('certificate-record-type')).toBeVisible();
+    await expectApprovedPaymentCertificate(certificate);
     const metadata=certificate.locator('.payment-certificate-document__paid-by-card');
     await expect(metadata).toBeVisible();
     await expect(metadata.locator('dt')).toHaveCount(4);

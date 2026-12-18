@@ -543,7 +543,9 @@ for(const language of ['en','bn'] as const){
       const paymentReceipt=page.getByRole('dialog',{name:language==='bn'?'পেমেন্ট সনদ':'Payment Certificate'});
       await expect(paymentReceipt).toContainText(paymentId);
       const receiptButtons=paymentReceipt.locator('.taxpay-modal__footer .receipt-view__action-group button');
-      await expect(receiptButtons).toHaveCount(4);
+      await expect(receiptButtons).toHaveCount(3);
+      await expect(paymentReceipt.getByRole('button',{name:language==='bn'?'সনদ প্রিন্ট':'Print certificate',exact:true})).toHaveCount(0);
+      await expect(paymentReceipt.getByTestId('account-pay-again-receipt')).toBeVisible();
       await expect(paymentReceipt.getByTestId('receipt-apply-correction')).toBeEnabled();
       await expect(paymentReceipt.getByRole('button',{name:language==='bn'?'ডাউনলোড':'Download'})).toBeVisible();
       await expect(paymentReceipt.getByTestId('account-save-beneficiary-receipt')).toHaveCount(0);

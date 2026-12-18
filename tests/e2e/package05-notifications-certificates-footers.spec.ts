@@ -566,7 +566,7 @@ for (const language of ['en', 'bn'] as const) {
       sessionStorage.setItem('korbritto.demo-profile-session.v1', JSON.stringify(s));
     }, settings);
 
-    // 7. F03: ReceivedPaymentNoticeRegister Payment details modal -> single footer owner, independent contract count (5 with readToggle, 4 in legacy ACK mode), print check, read toggle + reload persistence, and Apply for correction handoff
+    // 7. F03: ReceivedPaymentNoticeRegister Payment certificate modal -> single footer owner, independent contract count (5 with readToggle, 4 in legacy ACK mode), print check, read toggle + reload persistence, and Apply for correction handoff
     await page.goto(`/?action=history&activityView=received&lang=${language}`);
     const reopenedCardsModal = page.getByRole('dialog').filter({ has: page.getByTestId('received-payment-card-list') });
     await expect(reopenedCardsModal).toBeVisible();
@@ -589,7 +589,7 @@ for (const language of ['en', 'bn'] as const) {
     await findGiftAllocation();
     await giftRow.click();
 
-    const detailModal = page.getByRole('dialog', { name: tr('Payment details', 'পেমেন্টের বিস্তারিত') });
+    const detailModal = page.getByRole('dialog', { name: tr('Payment certificate', 'পেমেন্ট সনদ'), exact: true });
     await expect(detailModal).toBeVisible();
     await expect(detailModal.getByTestId('payment-certificate-document')).toBeVisible();
     await expect(detailModal.getByText('REF-7001', { exact: true }).first()).toBeVisible();
@@ -892,7 +892,7 @@ for (const language of ['en', 'bn'] as const) {
       .locator('tbody tr[data-clickable-row="true"]:visible, li.taxpay-mobile-table-card[role="button"]:visible')
       .first();
     await row.click();
-    const detailModal = page.getByRole('dialog', { name: tr('Payment details', 'পেমেন্টের বিস্তারিত') });
+    const detailModal = page.getByRole('dialog', { name: tr('Payment certificate', 'পেমেন্ট সনদ'), exact: true });
     await expect(detailModal).toBeVisible();
     // The Activity row is one authorized allocation, not the 16-line notification parent.
     await expect(detailModal.getByTestId('payment-certificate-line-row')).toHaveCount(1);

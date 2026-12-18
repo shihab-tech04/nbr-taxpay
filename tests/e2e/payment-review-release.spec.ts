@@ -1,3 +1,4 @@
+import { expectApprovedPaymentCertificate } from './approved-payment-certificate-checks';
 import {openTaxpayerPayTax} from './taxpayer-travel-menu-helper';
 import { fillTravelDetails, fillForeignPassenger } from './travel-tax-test-helper';
 import { expect, test } from '@playwright/test';
@@ -94,7 +95,7 @@ test('public knowledge hub and sample taxpayer home stay coherent in EN/BN at ap
   if (viewport === 'mobile-320' || viewport === 'desktop-1280') await audit();
 
   await switchToBangla();
-  await expect(page.getByRole('heading', { name: 'সংক্ষিপ্ত বিবরণ' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'আপনার করের সারসংক্ষেপ' })).toBeVisible();
   await expect(page.getByRole('region', { name: 'পেমেন্ট রেকর্ডের সারসংক্ষেপ' })).toContainText('নথিভুক্ত আয়কর');
   await expect(page.getByText(/যাচাইকৃত করদায় ও ক্রেডিট সংযুক্ত নয়/)).toHaveCount(0);
   await expect(page.getByRole('heading', { name: 'পেমেন্টের বিভাজন' })).toBeVisible();
@@ -218,7 +219,7 @@ test('guest payment remains a bilingual, accessible simulation at mobile and des
   await page.getByRole('button', { name: 'পেমেন্ট সনদ' }).click();
   await expect(page.getByTestId('universal-certificate-header').getByRole('heading', { name: 'পেমেন্ট সনদ' })).toBeVisible();
   await expectResponsiveReceipt(page, info.project.name);
-  await expect(page.getByText('ট্রেজারি স্ক্রল ইস্যু হয়নি')).toBeVisible();
+  await expectApprovedPaymentCertificate(page.getByTestId('payment-certificate-document'));
   await expect(page.getByText('সরকারি অর্থ স্থানান্তর হয়নি।')).toHaveCount(0);
 
   // The new receipt opens in an animated modal. Run the contrast audit after
@@ -252,7 +253,7 @@ test('guest payment remains a bilingual, accessible simulation at mobile and des
   await setWorkspaceLanguage(page, 'en');
   await page.getByRole('button', { name:'Payment certificate' }).click();
   await expect(page.getByRole('dialog', { name: 'Sohojkor payment certificate' })).toBeVisible();
-  await expect(page.getByText('No Treasury scroll issued')).toBeVisible();
+  await expectApprovedPaymentCertificate(page.getByTestId('payment-certificate-document'));
 });
 
 test('taxpayer Pay Tax modal preserves amounts through review and simulated receipt', async ({ page }, info) => {
@@ -427,6 +428,6 @@ test('Travel Tax follows approved Land/Water, multi-passenger bilingual preview 
   await expect(page.getByTestId('payment-certificate-document').locator('tbody tr')).toHaveCount(1);
   await expect(page.getByTestId('universal-certificate-header').getByRole('heading', { name: /^(নমুনা )?পেমেন্ট সনদ$/, exact: true })).toBeInViewport();
   await expect(page.getByTestId('payment-certificate-document')).toBeVisible();
-  await expect(page.getByText('সরকারি কর-ক্রেডিট সনদ বা ব্যাংক/ট্রেজারি নিষ্পত্তির প্রমাণ নয়।')).toBeVisible();
+  await expectApprovedPaymentCertificate(page.getByTestId('payment-certificate-document'));
   if (info.project.name === 'mobile-320') expect(await pageWidth(page)).toBeLessThanOrEqual(322);
 });
