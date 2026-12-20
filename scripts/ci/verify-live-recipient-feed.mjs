@@ -286,7 +286,7 @@ try{
    await expect(page).toHaveURL(/action=corrections/,{timeout:30000});
    const form=page.getByRole('dialog',{name:/^(Report payment|পেমেন্ট রিপোর্ট করুন)$/});
    await expect(form).toBeVisible({timeout:30000});
-   await expect(form).toContainText(selected.receiptReference);
+   await expect(form).toContainText(selected.receiptReference,{timeout:30000});
    await expect(form.locator('dl dt')).toHaveCount(6);
    await expect(form).toContainText('Payment status');
    const intent=await page.evaluate(()=>JSON.parse(sessionStorage.getItem('sohojkor.received-payment-case-intent.v1')??'null'));

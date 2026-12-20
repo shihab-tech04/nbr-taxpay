@@ -139,9 +139,10 @@ try {
       const header = publicMobile.getByTestId('unified-top-nav');
       await expect(header).toBeVisible();
       await expect(header.getByTestId('home2-header-brand')).toBeVisible();
+      await expect(header.getByTestId('unified-nav-language')).toBeVisible();
       await expect(header.getByRole('button',{name:'Login',exact:true})).toBeVisible();
       await expect(header.getByRole('button',{name:'Notifications'})).toHaveCount(0);
-      await expect(header.getByRole('button')).toHaveCount(1);
+      await expect(header.getByRole('button')).toHaveCount(2);
       const publicDock = publicMobile.getByTestId('public-unified-bottom-nav');
       await expect(publicDock).toBeVisible();
       for(const item of ['Home','Guide','Report','Pay tax'])
@@ -149,10 +150,10 @@ try {
       await expect(publicDock.getByRole('button',{name:'Beneficiaries'})).toHaveCount(0);
       const frame = await publicMobile.evaluate(()=>{
         const brand = document.querySelector('[data-testid="home2-header-brand"]')?.getBoundingClientRect();
-        const login = document.querySelector('[data-testid="unified-top-nav"] button')?.getBoundingClientRect();
+        const headerButtons = Array.from(document.querySelectorAll('[data-testid="unified-top-nav"] button')).map(btn => btn.getBoundingClientRect());
         const dock = document.querySelector('[data-testid="public-unified-bottom-nav"]')?.getBoundingClientRect();
         return {
-          brandClearsLogin: Boolean(brand && login && brand.right <= login.left + 2),
+          brandClearsLogin: Boolean(brand && headerButtons.length === 2 && headerButtons.every(rect => brand.right <= rect.left + 2 && rect.right <= innerWidth + 2)),
           dockVisibleInViewport: Boolean(dock && dock.bottom <= innerHeight + 2 && dock.left >= -2 && dock.right <= innerWidth + 2),
           overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
         };
