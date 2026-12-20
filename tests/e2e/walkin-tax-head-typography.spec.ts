@@ -49,7 +49,7 @@ test('approved Payment Head group typography and selection survive desktop/mobil
     await advanceTax.locator('summary').click();
     await expect(advanceTax.locator('[data-head-row] > label > span.text-sm').first()).toHaveCSS('font-size', '16px');
     if (width === 1280) await modal.screenshot({ path: 'test-results/sohojkor-v5-candidate-tax-head-open-desktop.png', animations: 'disabled' });
-    await expect(advanceTax.locator('[data-head-row] span.text-xs').first()).toHaveCSS('font-size', '14px');
+    await expect(advanceTax.locator('[data-head-row] span.text-taxpay-muted').first()).toHaveCSS('font-size', '14px');
     expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(2);
     await advanceTax.locator('summary').click();
   }
