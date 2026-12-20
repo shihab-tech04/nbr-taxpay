@@ -90,7 +90,7 @@ test('independent popup dismissal leaves register unread after reload ('+mode+')
  await expect(row).toBeVisible();
  expect(readCalls).toBe(0);
  await row.click();
- const detail=page.getByRole('dialog',{name:'Payment details'});
+ const detail=page.getByRole('dialog',{name:'Payment certificate',exact:true});
  const document=detail.getByTestId('payment-certificate-document');
  await expect(document).toBeVisible();
  await expect(document).toContainText('Verified recipient fixture');

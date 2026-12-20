@@ -509,7 +509,7 @@ try{
     accountUrl.searchParams.set('action','taxpayer_home');
     accountUrl.searchParams.set('lang','en');
     await accountPage.goto(accountUrl.toString(),{waitUntil:'domcontentloaded',timeout:45000});
-    const login=accountPage.getByRole('dialog',{name:/Log in to your Sohojkor account|Sign In To Your Sohojkor Account/i});
+    const login=accountPage.getByRole('dialog',{name:process.env.GITHUB_EVENT_NAME==='pull_request'?/Log in to your Sohojkor account|Login to your sohojkor account|Sign In To Your Sohojkor Account/i:'Log in to your Sohojkor account'});
     await expect(login).toBeVisible({timeout:30000});
     // These are the same fictional User1 credentials and approved demo OTP
     // used by scripts/verify-live-public-auth.mjs, not real taxpayer credentials.

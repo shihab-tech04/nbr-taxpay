@@ -5,7 +5,7 @@ import {readFile} from 'node:fs/promises';
 // Read-only hosted check. It consumes existing fictional recipient data and never
 // changes production notices, creates payments or submits a report.
 const hostedLoginTitle=process.env.GITHUB_EVENT_NAME==='pull_request'
-  ?/^(?:Log in to your Sohojkor account|Sign In To Your Sohojkor Account)$/
+  ?/^(?:Log in to your Sohojkor account|Login to your sohojkor account|Sign In To Your Sohojkor Account)$/
   :'Log in to your Sohojkor account';
 const hostedLoginAction=process.env.GITHUB_EVENT_NAME==='pull_request'?/^(?:Login|Sign In)$/:'Login';
 const base=new URL(process.env.TAXPAY_LIVE_URL);
@@ -120,7 +120,7 @@ try{
     await expect(row).not.toHaveClass(/taxpay-transaction-unread/);
     await expect(page.getByTestId('received-payment-card-list')).toHaveCount(0);
     await row.click();
-    const detail=page.getByRole('dialog',{name:'Payment details'});
+    const detail=page.getByRole('dialog',{name:strictLiveUi?'Payment certificate':/^(?:Payment certificate|Payment details)$/});
     await expect(detail).toBeVisible();
     const document=detail.getByTestId('payment-certificate-document');
     await expect.poll(async()=>await document.count()+await detail.getByTestId('received-notice-status').count()).toBeGreaterThan(0);

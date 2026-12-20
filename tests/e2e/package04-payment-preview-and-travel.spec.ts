@@ -300,7 +300,7 @@ test('Gift Tax Final Preview (dynamic 3/4 stages, masked parties, attribution) a
   }
   // Toggle exemption in Step 1 to verify dynamic 3-stage zero-tax behavior omits Facilitator Details card
   await giftReview.getByRole('button', { name: 'দাতা / গ্রহীতা' }).click();
-  await donee.getByRole('button', { name: 'পরিবর্তন করুন' }).click();
+  await donee.getByRole('button', { name: 'গ্রহীতা সম্পাদনা করুন' }).click();
   await donee.getByTestId('gift-tax-claim-exemption').check();
   await donee.getByRole('button', { name: 'পরিবর্তন সংরক্ষণ করুন' }).click();
   await gift.getByRole('button', { name: 'দান ও করের তথ্যে এগিয়ে যান' }).click();

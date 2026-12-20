@@ -1,3 +1,4 @@
+import { expectApprovedPaymentCertificate } from './approved-payment-certificate-checks';
 import { expect, test } from '@playwright/test';
 
 test('public payment status opens in the existing light-shell modal, not the legacy blue page', async ({ page }) => {
@@ -40,7 +41,7 @@ test('public payment status opens in the existing light-shell modal, not the leg
   await expect(modal.getByTestId('certificate-verification')).toHaveCount(0);
   await expect(modal.locator('.receipt-view__paper')).not.toContainText('Demo receipt only');
   await expect(modal.locator('.receipt-view__paper')).not.toContainText('Simulation record');
-  await expect(modal.getByTestId('certificate-record-type')).toContainText('Simulated payment');
+  await expectApprovedPaymentCertificate(modal.getByTestId('payment-certificate-document'));
   await expect(modal.getByRole('button', { name: 'Back to search' })).toHaveCount(0);
   await expect(modal.locator('.receipt-view__action-group button')).toHaveCount(1);
   await modal.getByRole('button', { name: 'Close modal' }).click();

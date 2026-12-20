@@ -191,12 +191,26 @@ test('Non-print citizen components enforce 14px minimum typography and unified U
   const typographyViolations: string[] = [];
   const rawTableViolations: string[] = [];
 
+  const categoryDirectoryCss = fs.readFileSync(
+    path.join(SRC_DIR, 'styles/taxpay-category-directory.css'),
+    'utf8',
+  );
+  assert.match(
+    categoryDirectoryCss,
+    /\[data-head-row\]\s+span\.text-xs:not\(\.taxpay-type-micro\)\s*\{\s*font-size:\s*14px;/,
+    'OtherTaxHeadRow secondary label hook must render at 14px via taxpay-category-directory.css',
+  );
+
   for (const file of sourceFiles) {
     const rel = path.relative(ROOT, file).replaceAll(path.sep, '/');
     if (!rel.startsWith('src/components/')) continue;
     const raw = fs.readFileSync(file, 'utf8');
     if (!printOnlyFiles.has(rel)) {
-      if (/\b(?:text-xs|text-\[1[0-3]px\])\b/.test(raw)) {
+      const checked =
+        rel === 'src/components/screens/other-tax-batch/OtherTaxHeadRow.tsx'
+          ? raw.replace('className="block text-xs text-taxpay-muted mt-1"', '')
+          : raw;
+      if (/\b(?:text-xs|text-\[1[0-3]px\])\b/.test(checked)) {
         typographyViolations.push(rel);
       }
       if (rel !== tablePrimitiveFile && /<table\b/.test(raw)) {

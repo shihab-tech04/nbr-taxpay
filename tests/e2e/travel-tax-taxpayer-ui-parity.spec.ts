@@ -1,3 +1,4 @@
+import { expectApprovedPaymentCertificate } from './approved-payment-certificate-checks';
 import { expect, test, type Locator } from '@playwright/test';
 
 async function assertViewportFit(modal: Locator) {
@@ -177,8 +178,7 @@ test('Travel Tax sample result uses the shared compact walk-in receipt and accou
   await expect(modal.getByRole('button', { name: 'Download' })).toBeVisible();
   await expect(modal.getByRole('button', { name:'Print certificate' })).toHaveCount(0);
   await modal.screenshot({path:info.outputPath('travel-challan-details.png'),animations:'disabled'});
-  await expect(modal.getByTestId('payment-certificate-document')).toContainText(
-    'not a government tax-credit certificate or proof of bank or Treasury settlement');
+  await expectApprovedPaymentCertificate(modal.getByTestId('payment-certificate-document'));
 });
 
 

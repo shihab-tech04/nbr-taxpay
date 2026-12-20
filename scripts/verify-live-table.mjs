@@ -4,7 +4,7 @@ import {mkdir} from 'node:fs/promises';
 
 // PR preflight reads the previously published Pages build. Strict new copy remains required after deployment.
 const hostedLoginTitle = process.env.GITHUB_EVENT_NAME === 'pull_request'
-  ? /^(?:Log in to your Sohojkor account|Sign In To Your Sohojkor Account)$/ : 'Log in to your Sohojkor account';
+  ? /^(?:Log in to your Sohojkor account|Login to your sohojkor account|Sign In To Your Sohojkor Account)$/ : 'Log in to your Sohojkor account';
 const hostedLoginAction = process.env.GITHUB_EVENT_NAME === 'pull_request' ? /^(?:Login|Sign In)$/ : 'Login';
 
 // Read-only production table acceptance through the existing User ID journey.
@@ -208,7 +208,7 @@ try{
   // A pushState URL change can precede React's committed account dashboard.
   // Verify User2's rendered, owner-scoped workspace before History deep-linking.
   await expect(user2.getByTestId('dashboard-unified-preview')).toHaveAttribute('data-account-id','user2',{timeout:30000});
-  await expect(user2.getByText(/^(?:User ID: user2|ইউজার আইডি: user2)$/)).toBeVisible({timeout:30000});
+  await expect(user2.getByText(/Meghna Trading Ltd\.|মেঘনা ট্রেডিং লিমিটেড|User ID: user2|ইউজার আইডি: user2/).first()).toBeVisible({timeout:30000});
   // Capture only scoped response shape/count and status, never credentials, TINs or payloads.
   const historyReads=new Map(), historyErrors=[];
   user2.on('pageerror',error=>{

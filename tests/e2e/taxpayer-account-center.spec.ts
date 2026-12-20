@@ -188,7 +188,7 @@ test('mobile Services & menu sign-out is readable and actually ends the preview 
   await page.locator('[data-mobile-dock-more="true"]').click();
   const sheet = page.getByRole('dialog', { name: 'Services & menu' });
   const logout = sheet.locator('.citizen-dialog-signout');
-  await expect(logout).toHaveText('Log out');
+  await expect(logout).toHaveText('Logout');
   await expect(logout).toHaveCSS('color', 'rgb(255, 255, 255)');
   await expect(logout.locator('svg')).toBeVisible();
   await expect(logout).toBeEnabled();

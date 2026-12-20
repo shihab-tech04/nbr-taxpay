@@ -1,3 +1,4 @@
+import { expectApprovedPaymentCertificate } from './approved-payment-certificate-checks';
 import { openLegacyTaxServiceChoice } from './pay-tax-entry-helper';
 import {mockSubmittedPaymentSqlReadback} from './mock-submitted-payment-readback';
 import { expect, test, type Page } from '@playwright/test';
@@ -94,7 +95,7 @@ test('online Step 3 requires channel, method and reviewed details before advanci
   await expect(dialog.getByRole('heading', { name:'Payment Certificate' })).toHaveCount(0);
   await dialog.getByRole('button', { name:'Payment Certificate' }).click();
   await expect(dialog.getByTestId('universal-certificate-header').getByRole('heading', { name:/^(?:Sample payment certificate|Payment certificate)$/ })).toBeVisible();
-  await expect(dialog.getByTestId('certificate-record-type')).toBeVisible();
+  await expectApprovedPaymentCertificate(dialog.getByTestId('payment-certificate-document'));
   const receiptPaper = dialog.locator('.receipt-view__paper');
   await expect(receiptPaper).toBeVisible();
   // Optional after-payment sign-in never blocks accessing the guest receipt.
@@ -110,7 +111,7 @@ test('online Step 3 requires channel, method and reviewed details before advanci
       '.payment-certificate-document__header',
       '.payment-certificate-document__references',
       '.payment-certificate-document__paid-by-card',
-      '.payment-certificate-document__footer',
+      '.payment-certificate-document__section--verification',
     ];
     const elements = selectors.map(selector => paper.querySelector(selector));
     return elements.every((element, index) => element && (index === 0 ||
