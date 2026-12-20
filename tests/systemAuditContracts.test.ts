@@ -197,7 +197,7 @@ test('Non-print citizen components enforce 14px minimum typography and unified U
   );
   assert.match(
     categoryDirectoryCss,
-    /\[data-head-row\]\s+span\.text-xs:not\(\.taxpay-type-micro\)\s*\{\s*font-size:\s*14px;/,
+    /\[data-head-row\]\s+span\.(?:text-xs|text-taxpay-muted):not\(\.taxpay-type-micro\)[^{]*\{\s*font-size:\s*14px;/,
     'OtherTaxHeadRow secondary label hook must render at 14px via taxpay-category-directory.css',
   );
 

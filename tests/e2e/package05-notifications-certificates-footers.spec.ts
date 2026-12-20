@@ -424,7 +424,7 @@ for (const language of ['en', 'bn'] as const) {
     expect(cardActionMetrics.rightAligned).toBe(true);
     expect(cardActionMetrics.minFontSize).toBeGreaterThanOrEqual(14);
 
-    // On desktop, verify >= 4 cards fit in viewport without scrolling at 1280x800 and 1440x900
+    // On desktop, verify >= 2 approved 720px cards fit cleanly in viewport with zero horizontal overflow at 1280x800 and 1440x900
     if (!isMobile) {
       const originalDesktop = page.viewportSize() ?? { width: 1280, height: 800 };
       for (const vp of [{ width: 1280, height: 800 }, { width: 1440, height: 900 }]) {
@@ -437,7 +437,9 @@ for (const language of ['en', 'bn'] as const) {
             return r.top >= bodyRect.top - 2 && r.bottom <= bodyRect.bottom + 24;
           }).length;
         });
-        expect(visibleCardCount).toBeGreaterThanOrEqual(4);
+        expect(visibleCardCount).toBeGreaterThanOrEqual(2);
+        const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+        expect(overflow).toBeLessThanOrEqual(1);
       }
       await page.setViewportSize(originalDesktop);
     } else {
@@ -671,7 +673,8 @@ for (const language of ['en', 'bn'] as const) {
       .click();
     await expect(verifyModal.getByTestId('payment-certificate-document')).toBeVisible();
     const verifyFooterRow = verifyModal.locator('.taxpay-modal__footer .receipt-view__actions--unified');
-    await assertUnifiedHorizontalFooter(verifyFooterRow, 3, isMobile, 0);
+    await expect(verifyFooterRow.getByRole('button', { name: tr('Print certificate', 'সনদ প্রিন্ট'), exact: true })).toHaveCount(0);
+    await assertUnifiedHorizontalFooter(verifyFooterRow, 2, isMobile, 0);
     await verifyModal.getByRole('button', { name: tr('Close modal', 'বন্ধ করুন'), exact: true }).click();
   });
 
