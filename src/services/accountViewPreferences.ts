@@ -1,4 +1,3 @@
-import {supabase} from './supabaseClient';
 import type {Language} from '../types/tax';
 
 /** Visual preferences only. Never use user-editable metadata for taxpayer ownership or permissions. */
@@ -52,7 +51,7 @@ export function saveAccountViewPreference(
   unsavedPreferences.set(ownerUid,outstanding);
   const prior=preferenceWrites.get(ownerUid)??Promise.resolve();
   const next=prior.catch(()=>undefined).then(async()=>{
-    const db=supabase;
+    const {supabase: db} = await import('./supabaseClient');
     if(!db)throw new Error('Sign in to save account preferences.');
     const {data:identity,error:identityError}=await db.auth.getUser();
     if(identityError||identity.user?.id!==ownerUid)throw new Error('Account changed. Sign in again.');

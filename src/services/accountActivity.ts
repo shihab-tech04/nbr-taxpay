@@ -1,4 +1,3 @@
-import {supabase} from './supabaseClient';
 import {
   activityCursorFilter,
   buildActivityPage,
@@ -10,6 +9,12 @@ import {
 } from './accountActivityPage';
 
 export type {AccountActivityType,AccountActivityItem,AccountActivityCursor,AccountActivityPage};
+
+async function loadSupabase() {
+  const {supabase} = await import('./supabaseClient');
+  if(!supabase)throw new Error('Account activity storage unavailable.');
+  return supabase;
+}
 
 const allowedTypes:ReadonlySet<string>=new Set([
   'PAGE_OPENED','LANGUAGE_CHANGED','BENEFICIARY_LIST_SELECTED',
@@ -24,8 +29,7 @@ export function accountActivityIsSafe(type:string,route:string|null):boolean {
 }
 
 async function currentOwner(ownerUid:string):Promise<void>{
-  const db=supabase;
-  if(!db)throw new Error('Account activity storage unavailable.');
+  const db=await loadSupabase();
   const {data,error}=await db.auth.getUser();
   if(error||data.user?.id!==ownerUid)throw new Error('Account session changed.');
 }
@@ -45,8 +49,7 @@ export async function recordAccountActivity(
   const pending=pendingEvents.get(key);
   if(pending){await pending;await currentOwner(ownerUid);return;}
   const write=async()=>{
-    const db=supabase;
-    if(!db)throw new Error('Account activity storage unavailable.');
+    const db=await loadSupabase();
     await currentOwner(ownerUid);
     const {data:inserted,error:insertError}=await db.from('taxpay_account_activity')
       .insert({owner_uid:ownerUid,event_type:eventType,route})
@@ -65,8 +68,7 @@ export async function recordAccountActivity(
 
 /** Owner-only keyset page; preserve full timestamp precision and break ties by UUID. */
 export async function loadAccountActivityPage(ownerUid:string,cursor:AccountActivityCursor|null=null):Promise<AccountActivityPage>{
-  const db=supabase;
-  if(!db)throw new Error('Account activity storage unavailable.');
+  const db=await loadSupabase();
   const filter=cursor?activityCursorFilter(cursor):null;
   await currentOwner(ownerUid);
   let query=db.from('taxpay_account_activity')

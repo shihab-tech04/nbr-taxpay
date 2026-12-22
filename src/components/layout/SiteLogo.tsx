@@ -1,6 +1,6 @@
 import { useSyncExternalStore, useState, type ImgHTMLAttributes } from 'react';
 import defaultWordmark from '../../assets/korbritto-brand-locked.svg';
-import { publicCmsClient as supabase } from '../../services/publicCmsClient';
+import { loadPublicCmsClient } from '../../services/publicCmsClient';
 import { brandingReadsAllowed, noteBrandingResponse } from '../../services/brandingCmsHealth';
 import { createCmsSnapshot } from '../../services/cmsSnapshot';
 import { latestCmsPublication, subscribeToCmsPublications } from '../../services/cmsPublicationNotices';
@@ -16,6 +16,7 @@ let stopLogoUpdates: (() => void) | undefined;
 function snapshot() { return logoUrl; }
 
 async function fetchPublishedLogo() {
+  const supabase = await loadPublicCmsClient();
   if (!supabase) return { url: logoUrl, version: latestVersion };
   const { data, error, status } = await supabase.from('taxpay_site_logo')
     .select('image_path,version').eq('id', 'primary').maybeSingle();

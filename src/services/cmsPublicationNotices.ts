@@ -1,4 +1,3 @@
-import { createClient } from '@supabase/supabase-js';
 import { CMS_PUBLIC_ENDPOINT, ORIGINAL_CMS_URL } from './publicCmsClient';
 import { brandingReadsAllowed, noteBrandingResponse } from './brandingCmsHealth';
 
@@ -59,6 +58,8 @@ function start() {
       if (Date.now() < Number(localStorage.getItem(pauseKey))) return;
     } catch { /* A blocked storage API must not interfere with the lock. */ }
     // This public subscriber has no account session or auth refresh of its own.
+    const { createClient } = await import('@supabase/supabase-js');
+    if (lifetime.signal.aborted || !brandingReadsAllowed()) return;
     const client = createClient(url, publishableKey, {
       auth: { storageKey: noticeName, persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
       realtime: { reconnectAfterMs: attempt => Math.min(30_000 * 2 ** (attempt - 1), 240_000) + Math.random() * 10_000 },

@@ -1,8 +1,10 @@
 import { createContext, createElement, useContext, useEffect, useState, type ReactNode } from 'react';
 import type { User } from '@supabase/supabase-js';
 import {isPersistentAuthChange} from './taxpayAuthStorage';
-import { supabase } from './supabaseClient';
+import {TAXPAY_PUBLIC_ENDPOINT} from '../config/publicBackend';
 import {flushAccountViewPreferences} from './accountViewPreferences';
+
+const authConfigured = Boolean(TAXPAY_PUBLIC_ENDPOINT.url && TAXPAY_PUBLIC_ENDPOINT.publishableKey);
 
 /**
  * Application Auth identity ONLY. Never infer eTIN ownership, NBR taxpayer
@@ -10,42 +12,55 @@ import {flushAccountViewPreferences} from './accountViewPreferences';
  */
 function useResolvedAccountIdentity() {
   const [user, setUser] = useState<User | null>(null);
-  const [loading, setLoading] = useState(Boolean(supabase));
+  const [loading, setLoading] = useState(authConfigured);
 
   useEffect(() => {
-    const client = supabase;
-    if (!client) { setLoading(false); return; }
+    if (!authConfigured) { setLoading(false); return; }
     let active = true;
     let revision = 0;
-    const { data } = client.auth.onAuthStateChange((_event, session) => {
-      if (_event==='SIGNED_IN' && session?.user?.id) {
-        // Session-level welcome only. This never claims the Auth user owns a TIN.
-        try{sessionStorage.setItem('sohojkor.verified-auth-welcome.v1',session.user.id);}
-        catch{/* Never depend on local storage for authentication. */}
-      }
-      revision++;
-      if (active) { setUser(session?.user ?? null); setLoading(false); }
-    });
-    const resolveUser = () => {
-      const current=++revision;
-      void client.auth.getUser().then(({data:result,error})=>{
-        if(!active || current!==revision)return;
-        setUser(error ? null : result.user);
-        setLoading(false);
-      }).catch(()=>{
-        if(!active || current!==revision)return;
-        setUser(null);
-        setLoading(false);
+    let unsubscribe: (() => void) | null = null;
+    let removeStorageListener: (() => void) | null = null;
+    void import('./supabaseClient').then(({ supabase: client }) => {
+      if (!active) return;
+      if (!client) { setLoading(false); return; }
+      const { data } = client.auth.onAuthStateChange((_event, session) => {
+        if (_event==='SIGNED_IN' && session?.user?.id) {
+          // Session-level welcome only. This never claims the Auth user owns a TIN.
+          try{sessionStorage.setItem('sohojkor.verified-auth-welcome.v1',session.user.id);}
+          catch{/* Never depend on local storage for authentication. */}
+        }
+        revision++;
+        if (active) { setUser(session?.user ?? null); setLoading(false); }
       });
-    };
-    const revalidate = (event:StorageEvent) => {
-      if (!isPersistentAuthChange(event)) return;
-      setLoading(true);
+      unsubscribe = () => data.subscription.unsubscribe();
+      const resolveUser = () => {
+        const current=++revision;
+        void client.auth.getUser().then(({data:result,error})=>{
+          if(!active || current!==revision)return;
+          setUser(error ? null : result.user);
+          setLoading(false);
+        }).catch(()=>{
+          if(!active || current!==revision)return;
+          setUser(null);
+          setLoading(false);
+        });
+      };
+      const revalidate = (event:StorageEvent) => {
+        if (!isPersistentAuthChange(event)) return;
+        setLoading(true);
+        resolveUser();
+      };
+      window.addEventListener('storage',revalidate);
+      removeStorageListener = () => window.removeEventListener('storage',revalidate);
       resolveUser();
+    }).catch(() => {
+      if (active) { setUser(null); setLoading(false); }
+    });
+    return () => {
+      active = false;
+      removeStorageListener?.();
+      unsubscribe?.();
     };
-    window.addEventListener('storage',revalidate);
-    resolveUser();
-    return () => { active = false; window.removeEventListener('storage',revalidate); data.subscription.unsubscribe(); };
   }, []);
 
   return { user, loading };
@@ -71,6 +86,8 @@ export function useAccountIdentity():ApplicationIdentity {
 
 /** Logout is a local-session Auth operation, not a demo role-switch. */
 export async function signOutApplicationAccount(): Promise<{ ok: boolean; error?: string }> {
+  if (!authConfigured) return { ok: false, error: 'Authentication is not configured.' };
+  const { supabase } = await import('./supabaseClient');
   if (!supabase) return { ok: false, error: 'Authentication is not configured.' };
   // Do not silently lose the last language/list update when a user signs out
   // immediately. Keep the verified session until the owner-scoped preference

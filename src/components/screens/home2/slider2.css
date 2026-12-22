@@ -457,7 +457,7 @@
   }
   .home2-import-root .home2-slider2__actions {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1.32fr) minmax(0, 1fr);
     gap: 8px;
     margin-top: auto;
     padding: 6px;

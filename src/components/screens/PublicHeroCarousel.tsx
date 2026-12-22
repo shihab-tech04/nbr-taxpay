@@ -5,7 +5,8 @@ import returnTaxIllustration from '../../assets/taxpay-hero-return-v9.webp';
 import advanceTaxIllustration from '../../assets/taxpay-hero-advance-v9.webp';
 import withholdingTaxIllustration from '../../assets/taxpay-hero-withholding-v9.webp';
 import travelTaxIllustration from '../../assets/taxpay-hero-travel-v9.webp';
-import { publicCmsClient as supabase } from '../../services/publicCmsClient';
+import type { SupabaseClient } from '@supabase/supabase-js';
+import { loadPublicCmsClient } from '../../services/publicCmsClient';
 import { brandingReadsAllowed, noteBrandingResponse } from '../../services/brandingCmsHealth';
 import { createCmsSnapshot } from '../../services/cmsSnapshot';
 import { latestCmsPublication, subscribeToCmsPublications } from '../../services/cmsPublicationNotices';
@@ -171,7 +172,7 @@ function incomeTaxHeroAction(action: string | undefined, bn: boolean): string {
   return action!;
 }
 
-function publicBannerImage(path: string | null, fallback: string): string {
+function publicBannerImage(supabase: SupabaseClient | null, path: string | null, fallback: string): string {
   if (!path || !supabase) return fallback;
   // The known published image is already part of the app's immutable, checked
   // bundle. Avoid repeated 4MB+ Supabase Storage egress on carousel rotation.
@@ -181,6 +182,7 @@ function publicBannerImage(path: string | null, fallback: string): string {
 }
 
 async function fetchPublishedBanners(): Promise<BannerSlide[]> {
+  const supabase = await loadPublicCmsClient();
   // Isolated development/Playwright runs intentionally disable Supabase.
   // Keep deterministic local artwork for visual regression only; production
   // must never resurrect unpublished CMS banners when the backend is absent.
@@ -204,8 +206,8 @@ async function fetchPublishedBanners(): Promise<BannerSlide[]> {
       descriptionEn: row.description_en, descriptionBn: row.description_bn,
       mobileDescriptionEn: row.mobile_description_en, mobileDescriptionBn: row.mobile_description_bn,
       actionEn: row.action_en, actionBn: row.action_bn,
-      image: publicBannerImage(row.desktop_image_path, categoryImage),
-      mobileImage: row.mobile_image_path ? publicBannerImage(row.mobile_image_path, categoryImage) : undefined,
+      image: publicBannerImage(supabase, row.desktop_image_path, categoryImage),
+      mobileImage: row.mobile_image_path ? publicBannerImage(supabase, row.mobile_image_path, categoryImage) : undefined,
       backgroundColor: row.background_color, headingColor: row.heading_color,
       bodyColor: row.body_color, outlineColor: row.outline_color,
     };

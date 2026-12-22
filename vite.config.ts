@@ -50,6 +50,20 @@ function thirdPartyBundleSafetyPlugin(): Plugin {
 export default defineConfig({
   base: process.env.GITHUB_PAGES === 'true' ? '/nbr-taxpay/' : '/',
   plugins: [react(), tailwindcss(), thirdPartyBundleSafetyPlugin()],
+  build: {
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          groups: [
+            {
+              name: 'supabaseClient',
+              test: /node_modules[\\/]@supabase[\\/]/,
+            },
+          ],
+        },
+      },
+    },
+  },
   optimizeDeps: {
     include: [
       'react',
