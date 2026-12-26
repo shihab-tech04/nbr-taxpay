@@ -20,6 +20,7 @@ CREATE TABLE public.taxpay_site_logo (
 );
 
 \i supabase/migrations/20261107165907_taxpay_site_logo_crop_dimensions_20261107.sql
+\i supabase/migrations/20261216200538_taxpay_site_logo_complete_metadata.sql
 
 -- Copy the actual post-migration check to an isolated table, then exercise it.
 CREATE TEMP TABLE cms_logo_dimension_test (
@@ -62,3 +63,22 @@ BEGIN
 END $$;
 
 SELECT 'PASS: approved 1469 x 496 crop persists; invalid aspect ratios remain rejected' AS result;
+
+
+DO $$
+DECLARE i integer; rejected boolean;
+BEGIN
+  FOR i IN 1..6 LOOP
+    rejected:=false;
+    BEGIN
+      UPDATE cms_logo_dimension_test SET image_path=case when (i&1)<>0 then 'logos/00000000-0000-0000-0000-000000000001.png' end,
+        image_width=case when (i&2)<>0 then 1469 end, image_height=case when (i&4)<>0 then 496 end;
+    EXCEPTION WHEN check_violation THEN rejected:=true; END;
+    IF NOT rejected THEN RAISE EXCEPTION 'Incomplete logo metadata accepted: %',i; END IF;
+  END LOOP;
+  UPDATE cms_logo_dimension_test SET image_path=null,image_width=null,image_height=null;
+  IF NOT FOUND THEN RAISE EXCEPTION 'Bundled logo fallback not persisted'; END IF;
+  UPDATE cms_logo_dimension_test SET image_path='logos/00000000-0000-0000-0000-000000000001.png',image_width=1469,image_height=496;
+  IF NOT FOUND THEN RAISE EXCEPTION 'Complete logo not persisted'; END IF;
+END $$;
+SELECT 'PASS: six partial logo combinations rejected, fallback and approved crop accepted' AS result;

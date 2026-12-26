@@ -33,7 +33,9 @@ CREATE TRIGGER test_banner_version BEFORE UPDATE ON public.taxpay_site_banners
 FOR EACH ROW EXECUTE FUNCTION public.test_banner_version();
 GRANT SELECT,INSERT,UPDATE,DELETE ON public.taxpay_site_banners TO service_role;
 \i supabase/migrations/20261107071500_office_authenticated_taxpay_banner_bridge.sql
+\i supabase/migrations/20261108110000_banner_image_palette_colors.sql
 \i supabase/migrations/20261109152000_banner_conflict_pt409_postgrest14_retry.sql
+\i supabase/migrations/20261216181546_taxpay_banner_palette_null_group.sql
 DO $$ BEGIN
 IF has_function_privilege('anon','public.taxpay_office_save_banner(jsonb,bigint,integer)','EXECUTE') THEN RAISE EXCEPTION 'anon can write'; END IF;
 IF has_function_privilege('authenticated','public.taxpay_office_save_banner(jsonb,bigint,integer)','EXECUTE') THEN RAISE EXCEPTION 'customer can write'; END IF;
@@ -79,3 +81,29 @@ DO $$ BEGIN
   END;
 END $$;
 SELECT 'PASS: CMS bridge role, version, order and canonical banner restrictions' AS result;
+
+-- Exercise the actual migrated table through the authenticated server-side RPC.
+SET ROLE service_role;
+DO $$
+DECLARE payload jsonb; saved public.taxpay_site_banners%rowtype; i integer; rejected boolean;
+BEGIN
+  SELECT to_jsonb(b) INTO payload FROM public.taxpay_site_banners b WHERE id='return';
+  payload := payload || jsonb_build_object('id','palette-test','published',false,'background_color','#EEF4FF','heading_color','#214887','body_color','#4D6486','outline_color','#315DAA');
+  SELECT * INTO saved FROM public.taxpay_office_save_banner(payload,null,3);
+  IF num_nonnulls(saved.background_color,saved.heading_color,saved.body_color,saved.outline_color)<>4 THEN RAISE EXCEPTION 'Complete palette not persisted'; END IF;
+  FOR i IN 1..14 LOOP
+    rejected:=false;
+    BEGIN
+      PERFORM public.taxpay_office_save_banner(payload || jsonb_build_object('background_color',case when (i&1)<>0 then '#EEF4FF' end,'heading_color',case when (i&2)<>0 then '#214887' end,'body_color',case when (i&4)<>0 then '#4D6486' end,'outline_color',case when (i&8)<>0 then '#315DAA' end),saved.version,3);
+    EXCEPTION WHEN check_violation THEN rejected:=true; END;
+    IF NOT rejected THEN RAISE EXCEPTION 'Incomplete palette accepted: %',i; END IF;
+  END LOOP;
+  rejected:=false;
+  BEGIN PERFORM public.taxpay_office_save_banner(payload || jsonb_build_object('heading_color','invalid'),saved.version,3); EXCEPTION WHEN check_violation THEN rejected:=true; END;
+  IF NOT rejected THEN RAISE EXCEPTION 'Invalid hex accepted'; END IF;
+  SELECT * INTO saved FROM public.taxpay_office_save_banner(payload || jsonb_build_object('background_color',null,'heading_color',null,'body_color',null,'outline_color',null),saved.version,3);
+  IF num_nonnulls(saved.background_color,saved.heading_color,saved.body_color,saved.outline_color)<>0 THEN RAISE EXCEPTION 'Fallback palette not persisted'; END IF;
+  DELETE FROM public.taxpay_site_banners WHERE id='palette-test';
+END $$;
+RESET ROLE;
+SELECT 'PASS: complete palette, 14 partial combinations rejected, invalid hex rejected, fallback accepted' AS result;
