@@ -29,7 +29,14 @@ for (const language of ['en','bn'] as const) {
    await expect(dialog.getByTestId('demo-otp-input')).toHaveCount(0);
    await expect(dialog.getByRole('alert')).toContainText(bn?'টিআইএন বা পাসওয়ার্ড সঠিক নয়।':'Incorrect TIN or password.');
 
-   await userId.fill(tinFor(1));
+   // Changing the identifier clears the password. Reject cross-profile credentials.
+   await userId.fill('user1');
+   await password.fill('user2');
+   await submit.click();
+   await expect(dialog.getByRole('alert')).toBeVisible();
+   await expect(dialog.getByTestId('demo-otp-input')).toHaveCount(0);
+
+   await userId.fill(project==='desktop-1280' ? 'user1' : tinFor(1));
    await password.fill('user1');
    await submit.click();
    const otp=dialog.getByTestId('demo-otp-input');
